@@ -71,6 +71,12 @@ function requireAdmin(req, res, next) {
 // Public Website & SEO / AI Crawler Routes (GEO / AEO)
 // ----------------------------------------------------
 
+
+//stoping website to go on sleep 
+app.get("/health", (req, res)=>{
+  res.status(200).send("ok");
+});
+
 // Robots.txt
 app.get('/robots.txt', (req, res) => {
   res.type('text/plain');
