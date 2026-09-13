@@ -1,0 +1,5 @@
+# Ignore all unrelated sibling projects in this parent workspace
+# Only track WebSolverCafe in this repository
+/*
+!/websolverCafe
+!/.gitignore
