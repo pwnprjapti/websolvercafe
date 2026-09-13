@@ -1,0 +1,117 @@
+<div id="aiAssistantWidget" class="fixed bottom-6 right-6 z-50">
+  
+  <!-- Floating Chat Trigger Button -->
+  <button
+    id="aiAssistantToggle"
+    type="button"
+    class="relative group p-3.5 rounded-full bg-[#0A1526] border border-blue-500/40 shadow-2xl shadow-black/80 hover:scale-105 active:scale-95 transition-all flex items-center justify-center cursor-pointer"
+    aria-label="Open AI Assistant"
+  >
+    <!-- Status Ping -->
+    <span class="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+      <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-blue-500"></span>
+    </span>
+
+    <span class="text-xl text-blue-400 group-hover:text-sky-300 transition-colors">🤖</span>
+
+    <!-- Tooltip on Hover -->
+    <div class="hidden sm:block absolute right-full mr-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl bg-[#060B14] border border-blue-500/30 text-[11px] font-semibold text-white whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-lg pointer-events-none">
+      Ask AI Assistant
+    </div>
+  </button>
+
+  <!-- Floating Chat Panel -->
+  <div
+    id="aiChatPanel"
+    class="hidden w-[92vw] sm:w-96 rounded-3xl bg-[#0A1526] border border-blue-500/40 shadow-2xl shadow-black/90 overflow-hidden flex flex-col h-[520px] backdrop-blur-2xl transition-all"
+  >
+    <!-- Header -->
+    <div class="p-4 bg-[#060B14] border-b border-white/10 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="relative p-2 rounded-xl bg-[#0A1526] border border-blue-500/30 text-blue-400">
+          <span>🤖</span>
+          <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#060B14]"></span>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold text-white font-heading">
+            WebSolverCafe Assistant
+          </h4>
+          <p class="text-[10px] text-blue-400 flex items-center gap-1 font-medium">
+            <span>✨</span>
+            <span>AI-powered consultation</span>
+          </p>
+        </div>
+      </div>
+
+      <button
+        id="aiAssistantClose"
+        type="button"
+        class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer text-sm font-bold"
+      >
+        ✕
+      </button>
+    </div>
+
+    <!-- Messages Body -->
+    <div id="aiChatMessages" class="flex-1 p-4 overflow-y-auto space-y-3.5 text-xs">
+      <div class="flex gap-2.5 justify-start">
+        <div class="w-6 h-6 rounded-lg bg-[#060B14] border border-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 mt-0.5 text-xs">
+          🤖
+        </div>
+        <div class="p-3 rounded-2xl max-w-[80%] leading-relaxed bg-[#060B14]/90 border border-white/10 text-slate-200 rounded-tl-xs">
+          <p>Hello! I am the WebSolverCafe AI Assistant. Ask me anything about our custom web apps, mobile solutions, UI/UX, or pricing.</p>
+          <span class="block text-[9px] mt-1 text-slate-500">Just now</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Suggestion Chips -->
+    <div class="px-4 py-2 border-t border-white/5 bg-[#060B14]/60">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 text-[10px]">
+        <button type="button" class="ai-quick-prompt whitespace-nowrap px-2.5 py-1 rounded-full bg-[#0A1526] hover:bg-blue-500/10 border border-white/10 hover:border-blue-500/40 text-slate-300 hover:text-sky-300 transition-colors cursor-pointer">
+          What services do you offer?
+        </button>
+        <button type="button" class="ai-quick-prompt whitespace-nowrap px-2.5 py-1 rounded-full bg-[#0A1526] hover:bg-blue-500/10 border border-white/10 hover:border-blue-500/40 text-slate-300 hover:text-sky-300 transition-colors cursor-pointer">
+          Tell me about AI automation
+        </button>
+        <button type="button" class="ai-quick-prompt whitespace-nowrap px-2.5 py-1 rounded-full bg-[#0A1526] hover:bg-blue-500/10 border border-white/10 hover:border-blue-500/40 text-slate-300 hover:text-sky-300 transition-colors cursor-pointer">
+          How much does a project cost?
+        </button>
+        <button type="button" class="ai-quick-prompt whitespace-nowrap px-2.5 py-1 rounded-full bg-[#0A1526] hover:bg-blue-500/10 border border-white/10 hover:border-blue-500/40 text-slate-300 hover:text-sky-300 transition-colors cursor-pointer">
+          What is your timeline?
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer Input Form -->
+    <div class="p-3 bg-[#060B14] border-t border-white/10 space-y-2">
+      <form id="aiChatForm" class="flex items-center gap-2">
+        <input
+          id="aiChatInput"
+          type="text"
+          placeholder="Ask anything..."
+          class="flex-1 px-3.5 py-2 rounded-xl bg-[#0A1526] border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-blue-400"
+        />
+        <button
+          type="submit"
+          class="p-2 rounded-xl btn-gold cursor-pointer"
+        >
+          ➤
+        </button>
+      </form>
+
+      <!-- Quick WhatsApp Connect in Chat -->
+      <a
+        href="https://wa.me/<%= siteSettings.whatsappNumber %>?text=Hello%20WebSolverCafe,%20I%20was%20chatting%20with%20your%20AI%20Assistant%20and%20want%20to%20speak%20with%20a%20human."
+        target="_blank"
+        class="w-full py-1.5 rounded-lg text-[10px] font-bold text-white bg-whatsapp-600/90 hover:bg-whatsapp-500 flex items-center justify-center gap-1.5 transition-colors cursor-pointer text-decoration-none"
+      >
+        <span>💬</span>
+        <span>Talk with a human on WhatsApp</span>
+      </a>
+    </div>
+
+  </div>
+
+</div>

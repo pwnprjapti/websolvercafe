@@ -1,0 +1,618 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import mongoose from 'mongoose';
+import dotenv from 'dotenv';
+
+import { Service } from '../models/Service.js';
+import { Portfolio } from '../models/Portfolio.js';
+import { OurProject } from '../models/OurProject.js';
+import { Testimonial } from '../models/Testimonial.js';
+import { Lead } from '../models/Lead.js';
+import { Setting } from '../models/Setting.js';
+
+dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const DB_PATH = path.join(__dirname, '..', 'data', 'database.json');
+const BACKUP_PATH = path.join(__dirname, '..', 'data', 'database.backup.json');
+
+// Ensure database file exists for local fallback
+function initLocalDb() {
+  if (!fs.existsSync(DB_PATH)) {
+    if (fs.existsSync(BACKUP_PATH)) {
+      fs.copyFileSync(BACKUP_PATH, DB_PATH);
+    } else {
+      fs.writeFileSync(DB_PATH, JSON.stringify({ siteSettings: {}, stats: [], services: [], portfolio: [], ourProjects: [], testimonials: [], leads: [] }, null, 2));
+    }
+  }
+  if (!fs.existsSync(BACKUP_PATH) && fs.existsSync(DB_PATH)) {
+    fs.copyFileSync(DB_PATH, BACKUP_PATH);
+  }
+}
+
+initLocalDb();
+
+export function getLocalDb() {
+  try {
+    const raw = fs.readFileSync(DB_PATH, 'utf8');
+    return JSON.parse(raw);
+  } catch (e) {
+    return { siteSettings: {}, stats: [], services: [], portfolio: [], ourProjects: [], testimonials: [], leads: [] };
+  }
+}
+
+export function saveLocalDb(data) {
+  try {
+    fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), 'utf8');
+  } catch (e) {
+    console.error('[Database] Failed to write local DB:', e.message);
+  }
+}
+
+// ----------------------------------------------------
+// MongoDB Connection & Auto-Seeding
+// ----------------------------------------------------
+let isConnecting = false;
+
+export function isMongoConnected() {
+  return mongoose.connection.readyState === 1;
+}
+
+export function getMongoStatus() {
+  switch (mongoose.connection.readyState) {
+    case 0: return 'disconnected';
+    case 1: return 'connected';
+    case 2: return 'connecting';
+    case 3: return 'disconnecting';
+    default: return 'unknown';
+  }
+}
+
+export async function connectMongo() {
+  if (isMongoConnected() || isConnecting) return;
+  
+  const uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/websolvercafe';
+  isConnecting = true;
+
+  try {
+    await mongoose.connect(uri, {
+      serverSelectionTimeoutMS: 3000,
+      connectTimeoutMS: 3000
+    });
+    isConnecting = false;
+    console.log(`[MongoDB] Connected successfully to: ${mongoose.connection.host}/${mongoose.connection.name}`);
+    await seedMongoIfEmpty();
+  } catch (err) {
+    isConnecting = false;
+    console.warn(`[MongoDB] Notice: Could not connect to MongoDB (${err.message}). Using local JSON database (data/database.json) fallback.`);
+  }
+}
+
+// Auto-seed MongoDB from database.json if collections are empty
+async function seedMongoIfEmpty() {
+  try {
+    const serviceCount = await Service.countDocuments();
+    if (serviceCount > 0) return; // Already seeded
+
+    console.log('[MongoDB] Collections empty, seeding initial data from database.json...');
+    const local = getLocalDb();
+
+    if (local.services && local.services.length) {
+      await Service.insertMany(local.services);
+    }
+    if (local.portfolio && local.portfolio.length) {
+      await Portfolio.insertMany(local.portfolio);
+    }
+    if (local.ourProjects && local.ourProjects.length) {
+      await OurProject.insertMany(local.ourProjects);
+    }
+    if (local.testimonials && local.testimonials.length) {
+      await Testimonial.insertMany(local.testimonials);
+    }
+    if (local.leads && local.leads.length) {
+      await Lead.insertMany(local.leads);
+    }
+    
+    // Setting
+    await Setting.findOneAndUpdate(
+      { key: 'global_settings' },
+      {
+        key: 'global_settings',
+        siteSettings: {
+          whatsappNumber: process.env.WHATSAPP_NUMBER || local.siteSettings?.whatsappNumber || '919999999999',
+          contactEmail: process.env.CONTACT_EMAIL || local.siteSettings?.contactEmail || 'contact@websolvercafe.com',
+          officeAddress: process.env.OFFICE_ADDRESS || local.siteSettings?.officeAddress || 'Behind Makroniya Railway Station, Sagar, MP, India',
+          companyName: process.env.COMPANY_NAME || local.siteSettings?.companyName || 'WebSolverCafe',
+          tagline: process.env.COMPANY_TAGLINE || local.siteSettings?.tagline || 'SOLVE • BUILD • GROW'
+        },
+        adminPassword: process.env.ADMIN_PASSWORD || local.adminPassword || 'admin123',
+        stats: local.stats || []
+      },
+      { upsert: true, new: true }
+    );
+
+    console.log('[MongoDB] Database seeding completed successfully.');
+  } catch (err) {
+    console.error('[MongoDB] Seeding error:', err.message);
+  }
+}
+
+// Initialize connection attempt in background
+connectMongo();
+
+// ----------------------------------------------------
+// Services CRUD (Async Hybrid)
+// ----------------------------------------------------
+export async function getServices() {
+  if (isMongoConnected()) {
+    try {
+      return await Service.find().sort({ createdAt: -1 }).lean();
+    } catch (e) {
+      console.error('[MongoDB] getServices error:', e.message);
+    }
+  }
+  return getLocalDb().services || [];
+}
+
+export async function addService(serviceData) {
+  const newId = 'srv-' + Date.now();
+  const slug = serviceData.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  const doc = {
+    ...serviceData,
+    id: newId,
+    slug
+  };
+
+  if (isMongoConnected()) {
+    try {
+      const created = await Service.create(doc);
+      return created.toObject();
+    } catch (e) {
+      console.error('[MongoDB] addService error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  local.services.unshift(doc);
+  saveLocalDb(local);
+  return doc;
+}
+
+export async function updateService(id, updated) {
+  if (isMongoConnected()) {
+    try {
+      await Service.findOneAndUpdate({ id }, updated);
+      return;
+    } catch (e) {
+      console.error('[MongoDB] updateService error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  local.services = local.services.map(s => s.id === id ? { ...s, ...updated, id } : s);
+  saveLocalDb(local);
+}
+
+export async function deleteService(id) {
+  if (isMongoConnected()) {
+    try {
+      await Service.findOneAndDelete({ id });
+      return;
+    } catch (e) {
+      console.error('[MongoDB] deleteService error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  local.services = local.services.filter(s => s.id !== id);
+  saveLocalDb(local);
+}
+
+// ----------------------------------------------------
+// Portfolio Projects CRUD (Async Hybrid)
+// ----------------------------------------------------
+export async function getPortfolio() {
+  if (isMongoConnected()) {
+    try {
+      return await Portfolio.find().sort({ createdAt: -1 }).lean();
+    } catch (e) {
+      console.error('[MongoDB] getPortfolio error:', e.message);
+    }
+  }
+  return getLocalDb().portfolio || [];
+}
+
+export async function addProject(projectData) {
+  const newId = 'proj-' + Date.now();
+  const doc = { ...projectData, id: newId };
+
+  if (isMongoConnected()) {
+    try {
+      const created = await Portfolio.create(doc);
+      return created.toObject();
+    } catch (e) {
+      console.error('[MongoDB] addProject error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  local.portfolio.unshift(doc);
+  saveLocalDb(local);
+  return doc;
+}
+
+export async function updateProject(id, updated) {
+  if (isMongoConnected()) {
+    try {
+      await Portfolio.findOneAndUpdate({ id }, updated);
+      return;
+    } catch (e) {
+      console.error('[MongoDB] updateProject error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  local.portfolio = local.portfolio.map(p => p.id === id ? { ...p, ...updated, id } : p);
+  saveLocalDb(local);
+}
+
+export async function deleteProject(id) {
+  if (isMongoConnected()) {
+    try {
+      await Portfolio.findOneAndDelete({ id });
+      return;
+    } catch (e) {
+      console.error('[MongoDB] deleteProject error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  local.portfolio = local.portfolio.filter(p => p.id !== id);
+  saveLocalDb(local);
+}
+
+// ----------------------------------------------------
+// Our In-House Projects CRUD (Async Hybrid)
+// ----------------------------------------------------
+export async function getOurProjects() {
+  if (isMongoConnected()) {
+    try {
+      return await OurProject.find().sort({ createdAt: -1 }).lean();
+    } catch (e) {
+      console.error('[MongoDB] getOurProjects error:', e.message);
+    }
+  }
+  return getLocalDb().ourProjects || [];
+}
+
+export async function addOurProject(projectData) {
+  const newId = 'ihp-' + Date.now();
+  const doc = { ...projectData, id: newId };
+
+  if (isMongoConnected()) {
+    try {
+      const created = await OurProject.create(doc);
+      return created.toObject();
+    } catch (e) {
+      console.error('[MongoDB] addOurProject error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.ourProjects) local.ourProjects = [];
+  local.ourProjects.unshift(doc);
+  saveLocalDb(local);
+  return doc;
+}
+
+export async function updateOurProject(id, updated) {
+  if (isMongoConnected()) {
+    try {
+      await OurProject.findOneAndUpdate({ id }, updated);
+      return;
+    } catch (e) {
+      console.error('[MongoDB] updateOurProject error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.ourProjects) local.ourProjects = [];
+  local.ourProjects = local.ourProjects.map(p => p.id === id ? { ...p, ...updated, id } : p);
+  saveLocalDb(local);
+}
+
+export async function deleteOurProject(id) {
+  if (isMongoConnected()) {
+    try {
+      await OurProject.findOneAndDelete({ id });
+      return;
+    } catch (e) {
+      console.error('[MongoDB] deleteOurProject error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.ourProjects) local.ourProjects = [];
+  local.ourProjects = local.ourProjects.filter(p => p.id !== id);
+  saveLocalDb(local);
+}
+
+// ----------------------------------------------------
+// Testimonials CRUD (Async Hybrid)
+// ----------------------------------------------------
+export async function getTestimonials() {
+  if (isMongoConnected()) {
+    try {
+      return await Testimonial.find().sort({ createdAt: -1 }).lean();
+    } catch (e) {
+      console.error('[MongoDB] getTestimonials error:', e.message);
+    }
+  }
+  return getLocalDb().testimonials || [];
+}
+
+export async function addTestimonial(testData) {
+  const newId = 'test-' + Date.now();
+  const doc = { ...testData, id: newId };
+
+  if (isMongoConnected()) {
+    try {
+      const created = await Testimonial.create(doc);
+      return created.toObject();
+    } catch (e) {
+      console.error('[MongoDB] addTestimonial error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  local.testimonials.unshift(doc);
+  saveLocalDb(local);
+  return doc;
+}
+
+export async function updateTestimonial(id, updated) {
+  if (isMongoConnected()) {
+    try {
+      await Testimonial.findOneAndUpdate({ id }, updated);
+      return;
+    } catch (e) {
+      console.error('[MongoDB] updateTestimonial error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  local.testimonials = local.testimonials.map(t => t.id === id ? { ...t, ...updated, id } : t);
+  saveLocalDb(local);
+}
+
+export async function deleteTestimonial(id) {
+  if (isMongoConnected()) {
+    try {
+      await Testimonial.findOneAndDelete({ id });
+      return;
+    } catch (e) {
+      console.error('[MongoDB] deleteTestimonial error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  local.testimonials = local.testimonials.filter(t => t.id !== id);
+  saveLocalDb(local);
+}
+
+// ----------------------------------------------------
+// Leads CRUD (Async Hybrid)
+// ----------------------------------------------------
+export async function getLeads() {
+  if (isMongoConnected()) {
+    try {
+      return await Lead.find().sort({ createdAt: -1 }).lean();
+    } catch (e) {
+      console.error('[MongoDB] getLeads error:', e.message);
+    }
+  }
+  return getLocalDb().leads || [];
+}
+
+export async function addLead(leadData) {
+  const newId = 'lead-' + Date.now();
+  const doc = {
+    ...leadData,
+    id: newId,
+    createdAt: new Date().toLocaleString(),
+    status: 'new'
+  };
+
+  if (isMongoConnected()) {
+    try {
+      const created = await Lead.create(doc);
+      return created.toObject();
+    } catch (e) {
+      console.error('[MongoDB] addLead error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.leads) local.leads = [];
+  local.leads.unshift(doc);
+  saveLocalDb(local);
+  return doc;
+}
+
+export async function updateLeadStatus(id, status) {
+  if (isMongoConnected()) {
+    try {
+      await Lead.findOneAndUpdate({ id }, { status });
+      return;
+    } catch (e) {
+      console.error('[MongoDB] updateLeadStatus error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  local.leads = local.leads.map(l => l.id === id ? { ...l, status } : l);
+  saveLocalDb(local);
+}
+
+export async function deleteLead(id) {
+  if (isMongoConnected()) {
+    try {
+      await Lead.findOneAndDelete({ id });
+      return;
+    } catch (e) {
+      console.error('[MongoDB] deleteLead error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  local.leads = local.leads.filter(l => l.id !== id);
+  saveLocalDb(local);
+}
+
+// ----------------------------------------------------
+// Settings & Stats
+// ----------------------------------------------------
+export async function getSettings() {
+  const envSettings = {
+    whatsappNumber: process.env.WHATSAPP_NUMBER || '919999999999',
+    contactEmail: process.env.CONTACT_EMAIL || 'contact@websolvercafe.com',
+    officeAddress: process.env.OFFICE_ADDRESS || 'Behind Makroniya Railway Station, Sagar, Madhya Pradesh, India - 470004',
+    companyName: process.env.COMPANY_NAME || 'WebSolverCafe',
+    tagline: process.env.COMPANY_TAGLINE || 'SOLVE • BUILD • GROW'
+  };
+
+  if (isMongoConnected()) {
+    try {
+      const doc = await Setting.findOne({ key: 'global_settings' }).lean();
+      if (doc && doc.siteSettings) {
+        return { ...envSettings, ...doc.siteSettings };
+      }
+    } catch (e) {
+      console.error('[MongoDB] getSettings error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  return { ...envSettings, ...(local.siteSettings || {}) };
+}
+
+export async function updateSettings(newSettings) {
+  if (isMongoConnected()) {
+    try {
+      await Setting.findOneAndUpdate(
+        { key: 'global_settings' },
+        { $set: { siteSettings: newSettings } },
+        { upsert: true }
+      );
+    } catch (e) {
+      console.error('[MongoDB] updateSettings error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  local.siteSettings = { ...(local.siteSettings || {}), ...newSettings };
+  saveLocalDb(local);
+}
+
+export async function getStats() {
+  if (isMongoConnected()) {
+    try {
+      const doc = await Setting.findOne({ key: 'global_settings' }).lean();
+      if (doc && doc.stats && doc.stats.length) {
+        return doc.stats;
+      }
+    } catch (e) {
+      console.error('[MongoDB] getStats error:', e.message);
+    }
+  }
+
+  return getLocalDb().stats || [];
+}
+
+export async function updateStats(newStats) {
+  if (isMongoConnected()) {
+    try {
+      await Setting.findOneAndUpdate(
+        { key: 'global_settings' },
+        { $set: { stats: newStats } },
+        { upsert: true }
+      );
+    } catch (e) {
+      console.error('[MongoDB] updateStats error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  local.stats = newStats;
+  saveLocalDb(local);
+}
+
+// ----------------------------------------------------
+// Admin Password Verification
+// ----------------------------------------------------
+export async function verifyAdminPassword(password) {
+  // First priority: check .env variable
+  if (process.env.ADMIN_PASSWORD && password === process.env.ADMIN_PASSWORD) {
+    return true;
+  }
+
+  if (isMongoConnected()) {
+    try {
+      const doc = await Setting.findOne({ key: 'global_settings' }).lean();
+      if (doc && doc.adminPassword) {
+        return password === doc.adminPassword;
+      }
+    } catch (e) {
+      console.error('[MongoDB] verifyAdminPassword error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  return password === (local.adminPassword || 'admin123');
+}
+
+export async function updateAdminPassword(newPassword) {
+  if (isMongoConnected()) {
+    try {
+      await Setting.findOneAndUpdate(
+        { key: 'global_settings' },
+        { $set: { adminPassword: newPassword } },
+        { upsert: true }
+      );
+    } catch (e) {
+      console.error('[MongoDB] updateAdminPassword error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  local.adminPassword = newPassword;
+  saveLocalDb(local);
+}
+
+// ----------------------------------------------------
+// Reset Defaults
+// ----------------------------------------------------
+export async function resetDefaults() {
+  if (fs.existsSync(BACKUP_PATH)) {
+    fs.copyFileSync(BACKUP_PATH, DB_PATH);
+  }
+
+  if (isMongoConnected()) {
+    try {
+      await Promise.all([
+        Service.deleteMany({}),
+        Portfolio.deleteMany({}),
+        OurProject.deleteMany({}),
+        Testimonial.deleteMany({}),
+        Lead.deleteMany({}),
+        Setting.deleteMany({})
+      ]);
+      await seedMongoIfEmpty();
+    } catch (e) {
+      console.error('[MongoDB] resetDefaults error:', e.message);
+    }
+  }
+}

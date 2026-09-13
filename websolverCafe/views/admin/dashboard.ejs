@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | <%= siteSettings.companyName %></title>
+  <link rel="icon" type="image/png" href="/images/logo-emblem.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .admin-tab-content { display: none; }
+    .admin-tab-content.active { display: block; }
+  </style>
+</head>
+<body class="bg-[#060B14] text-slate-100 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Top Admin Bar -->
+  <header class="bg-[#0A1526] border-b border-blue-500/20 px-4 sm:px-8 py-3.5 flex items-center justify-between sticky top-0 z-40">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-white p-1 shadow-md flex items-center justify-center border border-blue-400/30">
+        <img src="/images/logo-emblem.png" alt="WebSolverCafe" class="w-full h-full object-contain" />
+      </div>
+      <div>
+        <h2 class="text-sm font-black text-white font-heading flex items-center gap-1.5">
+          <span>WEBSOLVER<span class="text-blue-500">CAFE</span> Control Panel</span>
+          <span class="text-[9px] uppercase px-1.5 py-0.5 rounded bg-blue-500/20 text-sky-300 font-mono font-bold">
+            Admin
+          </span>
+        </h2>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <!-- Database Status Badge -->
+      <% if (typeof mongoConnected !== 'undefined' && mongoConnected) { %>
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-[11px] font-mono text-emerald-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>🍃 MongoDB Active</span>
+        </span>
+      <% } else { %>
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-sky-950/60 border border-blue-500/40 text-[11px] font-mono text-sky-300" title="Running on local JSON fallback while waiting for MongoDB connection">
+          <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+          <span>📁 Local JSON Storage</span>
+        </span>
+      <% } %>
+
+      <a
+        href="/"
+        target="_blank"
+        class="px-3.5 py-1.5 rounded-xl bg-[#060B14] border border-white/10 text-xs font-semibold text-slate-200 hover:text-blue-400 hover:border-blue-500/30 transition-colors flex items-center gap-1.5 text-decoration-none"
+      >
+        <span>View Live Site</span>
+        <span>↗</span>
+      </a>
+
+      <a
+        href="/admin/logout"
+        class="px-3.5 py-1.5 rounded-xl bg-red-950/40 border border-red-500/30 text-xs font-semibold text-red-400 hover:bg-red-900/60 transition-colors text-decoration-none"
+      >
+        Log Out
+      </a>
+    </div>
+  </header>
+
+  <!-- Notification Banner -->
+  <% if (typeof msg !== 'undefined' && msg) { %>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 w-full">
+      <div class="p-3 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 text-xs text-emerald-300 flex items-center justify-between">
+        <span>✓ <%= msg %></span>
+        <button onclick="this.parentElement.remove()" class="text-emerald-400 font-bold px-2">✕</button>
+      </div>
+    </div>
+  <% } %>
+
+  <!-- Main Container -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    
+    <!-- Navigation Tabs Bar -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-2 border-b border-white/5 no-scrollbar">
+      <button
+        onclick="switchTab('leads')"
+        id="tabBtn-leads"
+        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer btn-gold shadow-md"
+      >
+        <span>👥 Client Inquiries</span>
+        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-black/20 text-black">
+          <%= leads.length %>
+        </span>
+      </button>
+
+      <button
+        onclick="switchTab('services')"
+        id="tabBtn-services"
+        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
+      >
+        <span>⚡ Services Manager</span>
+        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
+          <%= services.length %>
+        </span>
+      </button>
+
+      <button
+        onclick="switchTab('portfolio')"
+        id="tabBtn-portfolio"
+        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
+      >
+        <span>📁 Portfolio Projects</span>
+        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
+          <%= portfolio.length %>
+        </span>
+      </button>
+
+      <button
+        onclick="switchTab('our-projects')"
+        id="tabBtn-our-projects"
+        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
+      >
+        <span>🚀 Our In-House Projects</span>
+        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
+          <%= (ourProjects || []).length %>
+        </span>
+      </button>
+
+      <button
+        onclick="switchTab('testimonials')"
+        id="tabBtn-testimonials"
+        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
+      >
+        <span>⭐ Testimonials</span>
+        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
+          <%= testimonials.length %>
+        </span>
+      </button>
+
+      <button
+        onclick="switchTab('settings')"
+        id="tabBtn-settings"
+        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
+      >
+        <span>⚙️ Site Settings</span>
+      </button>
+    </div>
+
+    <!-- ================= TAB 1: LEADS ================= -->
+    <div id="tabContent-leads" class="admin-tab-content active space-y-6">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-xl font-bold text-white font-heading">
+            Client Inquiries & Leads (<%= leads.length %>)
+          </h3>
+          <p class="text-xs text-slate-400">
+            Real-time submissions captured from Hero and Contact forms.
+          </p>
+        </div>
+      </div>
+
+      <% if (leads.length === 0) { %>
+        <div class="p-12 text-center rounded-3xl bg-[#0B1F33]/50 border border-white/5 space-y-3">
+          <p class="text-sm font-bold text-white">No inquiries yet</p>
+          <p class="text-xs text-slate-400">Submissions from the website will appear here automatically.</p>
+        </div>
+      <% } else { %>
+        <div class="grid grid-cols-1 gap-4">
+          <% leads.forEach(function(lead) { %>
+            <div class="p-6 rounded-3xl bg-[#0B1F33]/90 border border-white/10 hover:border-gold-500/30 transition-all space-y-4 shadow-xl">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                <div class="space-y-0.5">
+                  <div class="flex items-center gap-2">
+                    <h4 class="text-base font-bold text-white font-heading"><%= lead.name %></h4>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider <%= lead.status === 'new' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : lead.status === 'contacted' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-400' %>">
+                      <%= lead.status %>
+                    </span>
+                  </div>
+                  <p class="text-xs text-gold-400 font-medium"><%= lead.websiteType %></p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <!-- Status Change Form -->
+                  <form action="/admin/leads/status/<%= lead.id %>" method="POST" class="inline">
+                    <select
+                      name="status"
+                      onchange="this.form.submit()"
+                      class="px-3 py-1.5 rounded-xl bg-[#060F1A] border border-white/10 text-xs text-slate-300 focus:outline-none focus:border-gold-400"
+                    >
+                      <option value="new" <%= lead.status === 'new' ? 'selected' : '' %>>Mark as New</option>
+                      <option value="contacted" <%= lead.status === 'contacted' ? 'selected' : '' %>>Mark as Contacted</option>
+                      <option value="closed" <%= lead.status === 'closed' ? 'selected' : '' %>>Mark as Closed</option>
+                    </select>
+                  </form>
+
+                  <!-- Direct WhatsApp Button -->
+                  <% 
+                    const cleanMobile = (lead.mobile || '').replace(/[^0-9]/g, '');
+                    const waMsg = encodeURIComponent('Hello ' + lead.name + ', thank you for reaching out to WebSolverCafe regarding your ' + lead.websiteType + ' project!');
+                  %>
+                  <a
+                    href="https://wa.me/<%= cleanMobile %>?text=<%= waMsg %>"
+                    target="_blank"
+                    class="px-3 py-1.5 rounded-xl bg-whatsapp-600 hover:bg-whatsapp-500 text-white text-xs font-bold transition-colors flex items-center gap-1.5 text-decoration-none"
+                    title="Open WhatsApp Chat"
+                  >
+                    <span>💬 WhatsApp</span>
+                  </a>
+
+                  <!-- Delete Lead -->
+                  <form action="/admin/leads/delete/<%= lead.id %>" method="POST" onsubmit="return confirm('Delete this inquiry?');" class="inline">
+                    <button
+                      type="submit"
+                      class="p-1.5 rounded-xl bg-red-950/40 border border-red-500/20 text-red-400 hover:bg-red-900/60 transition-colors cursor-pointer"
+                      title="Delete Lead"
+                    >
+                      🗑️
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <!-- Details Grid -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="p-3 rounded-2xl bg-[#060F1A] border border-white/5 space-y-0.5">
+                  <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Email Address</span>
+                  <a href="mailto:<%= lead.email %>" class="text-white hover:text-gold-400 transition-colors truncate block">
+                    <%= lead.email %>
+                  </a>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-[#060F1A] border border-white/5 space-y-0.5">
+                  <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Mobile Number</span>
+                  <span class="text-white font-mono"><%= lead.mobile %></span>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-[#060F1A] border border-white/5 space-y-0.5">
+                  <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Preferred Channel / Time</span>
+                  <span class="text-gold-300 font-medium"><%= lead.preferredContact %> • <%= lead.createdAt %></span>
+                </div>
+              </div>
+
+              <!-- Message Text -->
+              <div class="p-3.5 rounded-2xl bg-[#060F1A]/70 border border-white/5 text-xs text-slate-300 leading-relaxed">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Project Requirements:</span>
+                <p><%= lead.businessDetails %></p>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- ================= TAB 2: SERVICES ================= -->
+    <div id="tabContent-services" class="admin-tab-content space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-bold text-white font-heading">
+            Services Manager (<%= services.length %>)
+          </h3>
+          <p class="text-xs text-slate-400">
+            Add, update, or remove services displayed on the home page and dropdown.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="toggleServiceAddForm()"
+          class="btn-gold px-4 py-2 rounded-xl text-xs font-bold cursor-pointer"
+        >
+          + Add New Service
+        </button>
+      </div>
+
+      <!-- Add Service Form Box (Hidden by default) -->
+      <div id="addServiceBox" class="hidden p-6 sm:p-8 rounded-3xl bg-[#0B1F33] border border-gold-500/40 space-y-4">
+        <h4 class="text-base font-bold text-white font-heading">Add New Service</h4>
+        <form action="/admin/services/add" method="POST" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Service Title *</label>
+              <input type="text" name="title" required placeholder="e.g. AI Agents & Automation" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Subtitle *</label>
+              <input type="text" name="subtitle" required placeholder="e.g. Scalable intelligence for modern business" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Icon Type</label>
+              <select name="iconName" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400">
+                <option value="Globe">Globe (Web)</option>
+                <option value="Smartphone">Smartphone (Android)</option>
+                <option value="Apple">Apple (iOS)</option>
+                <option value="Bot">Bot (AI)</option>
+                <option value="Code2">Code2 (Full-stack)</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Timeline SLA *</label>
+              <input type="text" name="timeline" required placeholder="e.g. 3 - 6 Weeks" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Short Description (Card) *</label>
+            <input type="text" name="shortDesc" required placeholder="Brief 1-line overview" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Full Description (Modal popup)</label>
+            <textarea name="fullDesc" rows="3" placeholder="In-depth architectural overview..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400 resize-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Deliverables (comma-separated)</label>
+              <input type="text" name="deliverables" placeholder="Custom Dev, API Integrations, Full QA" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Tech Tags (comma-separated)</label>
+              <input type="text" name="techTags" placeholder="Node.js, React, Python, Docker" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 pt-2">
+            <button type="submit" class="btn-gold px-6 py-2.5 rounded-xl text-xs font-bold cursor-pointer">Save Service</button>
+            <button type="button" onclick="toggleServiceAddForm()" class="px-4 py-2.5 rounded-xl text-xs text-slate-400 hover:text-white bg-white/5 cursor-pointer">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Services Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <% services.forEach(function(service) { %>
+          <div class="p-6 rounded-3xl bg-[#0B1F33]/90 border border-white/10 hover:border-gold-500/30 transition-all space-y-4 shadow-xl flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl"><% if (service.iconName === 'Smartphone') { %>📱<% } else if (service.iconName === 'Apple') { %>🍎<% } else if (service.iconName === 'Bot') { %>🤖<% } else if (service.iconName === 'Globe') { %>🌐<% } else { %>⚡<% } %></span>
+                <span class="text-[11px] font-mono text-gold-300 px-3 py-1 rounded-full bg-[#060F1A] border border-gold-500/20"><%= service.timeline %></span>
+              </div>
+              <h4 class="text-lg font-bold text-white font-heading"><%= service.title %></h4>
+              <p class="text-xs text-gold-400/90 font-medium"><%= service.subtitle %></p>
+              <p class="text-xs text-slate-300"><%= service.shortDesc %></p>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <% (service.techTags || []).forEach(function(t) { %>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#060F1A] text-slate-300 border border-white/5"><%= t %></span>
+                <% }); %>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-white/5 flex items-center justify-end gap-2">
+              <form action="/admin/services/delete/<%= service.id %>" method="POST" onsubmit="return confirm('Delete service <%= service.title %>?');">
+                <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-950/40 border border-red-500/30 text-xs font-semibold text-red-400 hover:bg-red-900/60 transition-colors cursor-pointer">
+                  Delete
+                </button>
+              </form>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+
+    <!-- ================= TAB 3: PORTFOLIO ================= -->
+    <div id="tabContent-portfolio" class="admin-tab-content space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-bold text-white font-heading">
+            Portfolio Projects (<%= portfolio.length %>)
+          </h3>
+          <p class="text-xs text-slate-400">
+            Showcase your best software, web, mobile, and AI deliverables.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="toggleProjectAddForm()"
+          class="btn-gold px-4 py-2 rounded-xl text-xs font-bold cursor-pointer"
+        >
+          + Add New Project
+        </button>
+      </div>
+
+      <!-- Add Project Form Box (Hidden by default) -->
+      <div id="addProjectBox" class="hidden p-6 sm:p-8 rounded-3xl bg-[#0B1F33] border border-gold-500/40 space-y-4">
+        <h4 class="text-base font-bold text-white font-heading">Add New Portfolio Project</h4>
+        <form action="/admin/portfolio/add" method="POST" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Project Title *</label>
+              <input type="text" name="title" required placeholder="e.g. FinTrack Enterprise Dashboard" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Client Name *</label>
+              <input type="text" name="client" required placeholder="e.g. Vanguard Capital Partners" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Category *</label>
+              <select name="category" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400">
+                <option value="web">Custom Web Dev</option>
+                <option value="mobile">Android & iOS App</option>
+                <option value="ai">AI & Automation</option>
+                <option value="enterprise">Enterprise Web App</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Category Label *</label>
+              <input type="text" name="categoryLabel" required placeholder="e.g. Enterprise Web App" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Image URL (Unsplash or direct asset) *</label>
+            <input type="url" name="image" required placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Project Description *</label>
+            <textarea name="description" rows="3" required placeholder="Comprehensive details about the solution..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400 resize-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Key Business Result / Metric *</label>
+              <input type="text" name="results" required placeholder="e.g. +180% Qualified VIP Inquiries" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Technologies (comma-separated) *</label>
+              <input type="text" name="technologies" required placeholder="React, Node.js, PostgreSQL, Docker" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Live Website URL</label>
+              <input type="url" name="liveUrl" placeholder="https://example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Play Store / App Store URL</label>
+              <input type="url" name="playStoreUrl" placeholder="https://play.google.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 pt-2">
+            <button type="submit" class="btn-gold px-6 py-2.5 rounded-xl text-xs font-bold cursor-pointer">Save Project</button>
+            <button type="button" onclick="toggleProjectAddForm()" class="px-4 py-2.5 rounded-xl text-xs text-slate-400 hover:text-white bg-white/5 cursor-pointer">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Portfolio Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <% portfolio.forEach(function(p) { %>
+          <div class="rounded-3xl bg-[#0B1F33]/90 border border-white/10 hover:border-gold-500/30 transition-all overflow-hidden flex flex-col justify-between shadow-xl">
+            <div class="h-44 overflow-hidden relative">
+              <img src="<%= p.image %>" alt="<%= p.title %>" class="w-full h-full object-cover" />
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#060F1A]/90 border border-gold-500/30 text-gold-300 backdrop-blur-md">
+                <%= p.categoryLabel %>
+              </span>
+            </div>
+            <div class="p-5 space-y-3 flex-1 flex flex-col justify-between">
+              <div class="space-y-2">
+                <h4 class="text-base font-bold text-white font-heading"><%= p.title %></h4>
+                <p class="text-[11px] text-gold-400 font-semibold"><%= p.client %></p>
+                <p class="text-xs text-slate-300 line-clamp-2"><%= p.description %></p>
+                <p class="text-xs text-emerald-400 font-semibold">📈 <%= p.results %></p>
+              </div>
+
+              <div class="pt-3 border-t border-white/5 flex items-center justify-between">
+                <div class="flex flex-wrap gap-1">
+                  <% (p.technologies || []).slice(0, 2).forEach(function(t) { %>
+                    <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#060F1A] text-slate-400"><%= t %></span>
+                  <% }); %>
+                </div>
+                <form action="/admin/portfolio/delete/<%= p.id %>" method="POST" onsubmit="return confirm('Delete project <%= p.title %>?');">
+                  <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-950/40 border border-red-500/30 text-[11px] text-red-400 hover:bg-red-900/60 cursor-pointer">
+                    Delete
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+
+    <!-- ================= TAB: OUR IN-HOUSE PROJECTS ================= -->
+    <div id="tabContent-our-projects" class="admin-tab-content space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-bold text-white font-heading">
+            Our In-House Projects (<%= (ourProjects || []).length %>)
+          </h3>
+          <p class="text-xs text-slate-400">
+            Showcase agency-built software products, internal tools, and AI lab innovations (not made for external clients).
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="toggleOurProjectAddForm()"
+          class="btn-gold px-4 py-2 rounded-xl text-xs font-bold cursor-pointer"
+        >
+          + Add In-House Project
+        </button>
+      </div>
+
+      <!-- Add In-House Project Form Box (Hidden by default) -->
+      <div id="addOurProjectBox" class="hidden p-6 sm:p-8 rounded-3xl bg-[#0B1F33] border border-blue-500/40 space-y-4">
+        <h4 class="text-base font-bold text-white font-heading">Add New In-House Project / Product</h4>
+        <form action="/admin/our-projects/add" method="POST" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Project / Product Name *</label>
+              <input type="text" name="title" required placeholder="e.g. WebSolver Flow" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Tagline / Subtitle *</label>
+              <input type="text" name="tagline" required placeholder="e.g. Visual Workflow Automation Engine" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Badge Label *</label>
+              <input type="text" name="badge" required placeholder="e.g. In-House SaaS Product" value="In-House SaaS Product" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Category *</label>
+              <select name="category" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400">
+                <option value="saas">SaaS Product</option>
+                <option value="ai">AI Innovation / Agent</option>
+                <option value="tools">Developer Tools</option>
+                <option value="mobile">Mobile Application</option>
+                <option value="pos">Retail &amp; POS Solution</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Status Label *</label>
+              <input type="text" name="status" required placeholder="e.g. Production Ready" value="Production Ready" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400" />
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Cover Image URL *</label>
+            <input type="url" name="image" required placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400" />
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Description *</label>
+            <textarea name="description" rows="3" required placeholder="Describe what this in-house project does, its architecture, and capabilities..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400 resize-none"></textarea>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Architecture Highlights / Key Features</label>
+            <input type="text" name="highlights" placeholder="e.g. Drag-and-drop pipeline builder, event-driven microservices, multi-tenant RBAC" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Technologies (comma-separated) *</label>
+              <input type="text" name="technologies" required placeholder="Node.js, TypeScript, Next.js, Redis, Docker" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Live Demo / Sandbox URL</label>
+              <input type="url" name="demoUrl" placeholder="https://demo.websolvercafe.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400" />
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 pt-2">
+            <button type="submit" class="btn-gold px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer">
+              Save In-House Project
+            </button>
+            <button type="button" onclick="toggleOurProjectAddForm()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-transparent border border-white/10 cursor-pointer">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- In-House Projects Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <% (ourProjects || []).forEach(function(op) { %>
+          <div class="p-4 rounded-2xl bg-[#0A1526] border border-white/10 space-y-3 flex flex-col justify-between group hover:border-blue-500/30 transition-all">
+            <div class="space-y-2.5">
+              <div class="aspect-video w-full rounded-xl overflow-hidden bg-slate-900 relative">
+                <img src="<%= op.image %>" alt="<%= op.title %>" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-[#060B14]/90 border border-blue-500/40 text-sky-300">
+                  <%= op.badge %>
+                </span>
+                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[9px] font-mono bg-emerald-950/90 border border-emerald-500/40 text-emerald-300">
+                  <%= op.status %>
+                </span>
+              </div>
+              <h4 class="text-sm font-bold text-white font-heading line-clamp-1"><%= op.title %></h4>
+              <p class="text-[11px] font-medium text-sky-300 line-clamp-1"><%= op.tagline %></p>
+              <p class="text-xs text-slate-400 line-clamp-2"><%= op.description %></p>
+              <% if (op.highlights) { %>
+                <p class="text-[10px] text-slate-300 line-clamp-1 bg-[#060F1A] px-2 py-1 rounded-lg border border-white/5">✦ <%= op.highlights %></p>
+              <% } %>
+            </div>
+
+            <div class="pt-3 border-t border-white/5 flex items-center justify-between">
+              <div class="flex items-center gap-1 flex-wrap">
+                <% (op.technologies || []).slice(0, 3).forEach(function(t) { %>
+                  <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#060F1A] text-slate-400"><%= t %></span>
+                <% }); %>
+              </div>
+              <form action="/admin/our-projects/delete/<%= op.id %>" method="POST" onsubmit="return confirm('Delete in-house project <%= op.title %>?');">
+                <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-950/40 border border-red-500/30 text-[11px] text-red-400 hover:bg-red-900/60 cursor-pointer">
+                  Delete
+                </button>
+              </form>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+
+    <!-- ================= TAB 4: TESTIMONIALS ================= -->
+    <div id="tabContent-testimonials" class="admin-tab-content space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-bold text-white font-heading">
+            Client Testimonials (<%= testimonials.length %>)
+          </h3>
+          <p class="text-xs text-slate-400">
+            Reviews and quotes from enterprise partners.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="toggleTestimonialAddForm()"
+          class="btn-gold px-4 py-2 rounded-xl text-xs font-bold cursor-pointer"
+        >
+          + Add Testimonial
+        </button>
+      </div>
+
+      <!-- Add Testimonial Form Box -->
+      <div id="addTestimonialBox" class="hidden p-6 sm:p-8 rounded-3xl bg-[#0B1F33] border border-gold-500/40 space-y-4">
+        <h4 class="text-base font-bold text-white font-heading">Add New Client Testimonial</h4>
+        <form action="/admin/testimonials/add" method="POST" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Client Name *</label>
+              <input type="text" name="name" required placeholder="e.g. Tariq Al-Mansoor" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Role / Title *</label>
+              <input type="text" name="role" required placeholder="e.g. Managing Director" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Company Name *</label>
+              <input type="text" name="company" required placeholder="e.g. Elite Motors Dubai" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-300">Avatar Image URL *</label>
+              <input type="url" name="avatar" required placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Review / Quote *</label>
+            <textarea name="content" rows="3" required placeholder="What did the client say about WebSolverCafe..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400 resize-none"></textarea>
+          </div>
+
+          <div class="flex items-center gap-3 pt-2">
+            <button type="submit" class="btn-gold px-6 py-2.5 rounded-xl text-xs font-bold cursor-pointer">Save Testimonial</button>
+            <button type="button" onclick="toggleTestimonialAddForm()" class="px-4 py-2.5 rounded-xl text-xs text-slate-400 hover:text-white bg-white/5 cursor-pointer">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Testimonials Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <% testimonials.forEach(function(t) { %>
+          <div class="p-6 rounded-3xl bg-[#0B1F33]/90 border border-white/10 space-y-4 shadow-xl flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-center gap-1 text-gold-400 text-sm">
+                ★★★★★
+              </div>
+              <p class="text-xs text-slate-300 italic leading-relaxed">
+                "<%= t.content %>"
+              </p>
+            </div>
+
+            <div class="pt-4 border-t border-white/5 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <img src="<%= t.avatar %>" alt="<%= t.name %>" class="w-9 h-9 rounded-full object-cover border border-gold-500/30" />
+                <div>
+                  <h5 class="text-xs font-bold text-white"><%= t.name %></h5>
+                  <p class="text-[10px] text-slate-400"><%= t.role %>, <%= t.company %></p>
+                </div>
+              </div>
+
+              <form action="/admin/testimonials/delete/<%= t.id %>" method="POST" onsubmit="return confirm('Delete testimonial?');">
+                <button type="submit" class="p-1.5 rounded-lg text-red-400 hover:bg-red-950/40 cursor-pointer text-xs" title="Delete">
+                  🗑️
+                </button>
+              </form>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+
+    <!-- ================= TAB 5: SETTINGS ================= -->
+    <div id="tabContent-settings" class="admin-tab-content space-y-8 max-w-4xl">
+      <div>
+        <h3 class="text-xl font-bold text-white font-heading">
+          Site Settings & Agency Configuration
+        </h3>
+        <p class="text-xs text-slate-400">
+          Changes here update immediately across the entire website and database.
+        </p>
+      </div>
+
+      <!-- General Agency Settings Form -->
+      <form action="/admin/settings" method="POST" class="p-6 sm:p-8 rounded-3xl bg-[#0B1F33]/90 border border-white/10 space-y-6">
+        <h4 class="text-sm font-bold text-gold-400 uppercase tracking-wider">
+          Contact Channels & Location
+        </h4>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">WhatsApp Number (with country code) *</label>
+            <input
+              type="text"
+              name="whatsappNumber"
+              required
+              value="<%= siteSettings.whatsappNumber %>"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400 font-mono"
+            />
+            <p class="text-[10px] text-slate-400">All chat and instant quote buttons redirect to this WhatsApp number.</p>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Contact Email *</label>
+            <input
+              type="email"
+              name="contactEmail"
+              required
+              value="<%= siteSettings.contactEmail %>"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400"
+            />
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-300">Registered Office Address *</label>
+          <input
+            type="text"
+            name="officeAddress"
+            required
+            value="<%= siteSettings.officeAddress %>"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Agency Name *</label>
+            <input
+              type="text"
+              name="companyName"
+              required
+              value="<%= siteSettings.companyName %>"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Tagline *</label>
+            <input
+              type="text"
+              name="tagline"
+              required
+              value="<%= siteSettings.tagline %>"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400"
+            />
+          </div>
+        </div>
+
+        <!-- Key Metrics Counters -->
+        <div class="pt-4 border-t border-white/5 space-y-4">
+          <h4 class="text-sm font-bold text-gold-400 uppercase tracking-wider">
+            Agency Key Metric Counters (Displayed in Stats Bar)
+          </h4>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="space-y-1">
+              <label class="text-[11px] text-slate-400">Projects Delivered</label>
+              <input
+                type="text"
+                name="stat0"
+                value="<%= stats[0] ? stats[0].value : '150+' %>"
+                class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs font-bold text-center"
+              />
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-[11px] text-slate-400">Happy Clients %</label>
+              <input
+                type="text"
+                name="stat1"
+                value="<%= stats[1] ? stats[1].value : '98%' %>"
+                class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs font-bold text-center"
+              />
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-[11px] text-slate-400">Years Experience</label>
+              <input
+                type="text"
+                name="stat2"
+                value="<%= stats[2] ? stats[2].value : '8+' %>"
+                class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs font-bold text-center"
+              />
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-[11px] text-slate-400">Team Members</label>
+              <input
+                type="text"
+                name="stat3"
+                value="<%= stats[3] ? stats[3].value : '25+' %>"
+                class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs font-bold text-center"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end">
+          <button
+            type="submit"
+            class="btn-gold px-6 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer shadow-md"
+          >
+            <span>💾 Save Site Settings</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Change Admin Password Form -->
+      <form action="/admin/password" method="POST" class="p-6 sm:p-8 rounded-3xl bg-[#0B1F33]/90 border border-white/10 space-y-4">
+        <h4 class="text-sm font-bold text-white font-heading">
+          🔑 Change Admin Password
+        </h4>
+
+        <div class="flex flex-col sm:flex-row items-center gap-3">
+          <input
+            type="password"
+            name="newPassword"
+            required
+            placeholder="Enter new password..."
+            class="w-full sm:w-80 px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400"
+          />
+
+          <button
+            type="submit"
+            class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-[#060F1A] hover:bg-white/10 border border-white/10 transition-colors cursor-pointer"
+          >
+            Update Password
+          </button>
+        </div>
+      </form>
+
+      <!-- Reset Database Zone -->
+      <div class="p-6 rounded-3xl bg-red-950/20 border border-red-500/20 space-y-3">
+        <div class="flex items-center gap-2 text-red-400 font-bold text-sm">
+          <span>⚠️ Reset to Factory Defaults</span>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          If you ever want to reset all services, portfolio items, and sample testimonials back to original seed data, click below.
+        </p>
+        <form action="/admin/reset" method="POST" onsubmit="return confirm('Are you sure you want to reset all data back to factory defaults?');">
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl text-xs font-semibold text-red-400 bg-red-950/40 border border-red-500/40 hover:bg-red-900/40 transition-colors cursor-pointer flex items-center gap-1.5"
+          >
+            <span>🔄 Reset All Data</span>
+          </button>
+        </form>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    function switchTab(tabId) {
+      document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('btn-gold', 'shadow-md');
+        btn.classList.add('bg-[#0A1526]/80', 'border', 'border-white/5', 'text-slate-300');
+        const badge = btn.querySelector('span:last-child');
+        if (badge) {
+          badge.classList.remove('bg-black/20', 'text-black');
+          badge.classList.add('bg-[#060B14]', 'text-blue-400');
+        }
+      });
+
+      const targetContent = document.getElementById('tabContent-' + tabId);
+      const targetBtn = document.getElementById('tabBtn-' + tabId);
+
+      if (targetContent) targetContent.classList.add('active');
+      if (targetBtn) {
+        targetBtn.classList.add('btn-gold', 'shadow-md');
+        targetBtn.classList.remove('bg-[#0A1526]/80', 'border', 'border-white/5', 'text-slate-300');
+        const badge = targetBtn.querySelector('span:last-child');
+        if (badge) {
+          badge.classList.add('bg-black/20', 'text-black');
+          badge.classList.remove('bg-[#060B14]', 'text-blue-400');
+        }
+      }
+    }
+
+    function toggleServiceAddForm() {
+      const el = document.getElementById('addServiceBox');
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function toggleProjectAddForm() {
+      const el = document.getElementById('addProjectBox');
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function toggleOurProjectAddForm() {
+      const el = document.getElementById('addOurProjectBox');
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function toggleTestimonialAddForm() {
+      const el = document.getElementById('addTestimonialBox');
+      if (el) el.classList.toggle('hidden');
+    }
+
+    // Check URL hash for direct tab navigation
+    const hash = window.location.hash.replace('#', '');
+    if (hash && document.getElementById('tabContent-' + hash)) {
+      switchTab(hash);
+    }
+  </script>
+</body>
+</html>

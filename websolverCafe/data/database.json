@@ -1,0 +1,441 @@
+{
+  "siteSettings": {
+    "whatsappNumber": "919999999999",
+    "contactEmail": "contact@websolvercafe.com",
+    "officeAddress": "Behind Makroniya Railway Station, Sagar, Madhya Pradesh, India - 470004",
+    "companyName": "WebSolverCafe",
+    "tagline": "SOLVE • BUILD • GROW"
+  },
+  "adminPassword": "admin123",
+  "stats": [
+    {
+      "label": "Projects Delivered",
+      "value": "150+",
+      "desc": "Across 14+ global industries"
+    },
+    {
+      "label": "Happy Clients",
+      "value": "98%",
+      "desc": "Long-term recurring partnerships"
+    },
+    {
+      "label": "Years Experience",
+      "value": "8+",
+      "desc": "Proven digital engineering expertise"
+    },
+    {
+      "label": "Team Members",
+      "value": "25+",
+      "desc": "Senior engineers, designers & AI leads"
+    }
+  ],
+  "services": [
+    {
+      "id": "srv-1",
+      "slug": "wordpress-websites",
+      "title": "WordPress Websites",
+      "subtitle": "Stunning, scalable websites that convert visitors into customers",
+      "shortDesc": "Custom WordPress solutions with bespoke themes, powerful plugins, and top-tier speed optimization.",
+      "fullDesc": "We build high-converting, lightning-fast WordPress websites tailored specifically for your brand. From custom theme coding to advanced WooCommerce stores and API integrations, our builds are clean, secure, and easy for your team to manage.",
+      "iconName": "Globe",
+      "deliverables": [
+        "Custom Theme & Plugin Development",
+        "High-Performance WooCommerce Storefronts",
+        "Advanced On-Page SEO & Speed Optimization",
+        "Enterprise Security Hardening & Automated Backups",
+        "Easy-to-Manage Block Editor / Custom Fields"
+      ],
+      "features": [
+        "Sub-second page load speeds",
+        "Mobile-first responsive design",
+        "Payment gateways (Stripe, Razorpay, PayPal)",
+        "Multi-language & currency support"
+      ],
+      "techTags": [
+        "WordPress",
+        "PHP",
+        "WooCommerce",
+        "MySQL",
+        "Tailwind",
+        "JavaScript"
+      ],
+      "timeline": "2 - 4 Weeks"
+    },
+    {
+      "id": "srv-2",
+      "slug": "android-app-development",
+      "title": "Android App Development",
+      "subtitle": "High-performance Android apps that users love to use every day",
+      "shortDesc": "Native Android applications built with modern frameworks for smooth 60fps performance and global scale.",
+      "fullDesc": "Reach the massive worldwide Android user base with a polished, fluid, and robust mobile app. We develop native Kotlin applications following Google’s Material Design 3 guidelines, with full Play Store submission management and ongoing support.",
+      "iconName": "Smartphone",
+      "deliverables": [
+        "Native Android Development (Kotlin & Jetpack Compose)",
+        "Material Design 3 Interactive UI/UX",
+        "Play Store Preparation, Review & Deployment",
+        "Secure In-App Payments & Subscriptions",
+        "Firebase Push Notifications & Realtime Sync"
+      ],
+      "features": [
+        "Smooth 60fps animations",
+        "Offline-first data caching",
+        "Biometric authentication & encrypted storage",
+        "Full tablet & foldable device optimization"
+      ],
+      "techTags": [
+        "Kotlin",
+        "Jetpack Compose",
+        "Android SDK",
+        "Firebase",
+        "Retrofit",
+        "Coroutines"
+      ],
+      "timeline": "4 - 8 Weeks"
+    },
+    {
+      "id": "srv-3",
+      "slug": "ios-app-development",
+      "title": "iOS App Development",
+      "subtitle": "Premium iOS experiences crafted with Apple design precision",
+      "shortDesc": "Native iOS applications built with Swift and SwiftUI that delight users across iPhone and iPad.",
+      "fullDesc": "We build premium iOS applications that meet Apple’s highest quality and security standards. Leveraging Swift and SwiftUI, our apps deliver unmatched fluidity, seamless Apple ecosystem integration, and high conversion for Apple’s premium audience.",
+      "iconName": "Apple",
+      "deliverables": [
+        "Native iOS Architecture with Swift & SwiftUI",
+        "Apple Human Interface Guidelines (HIG) Design",
+        "App Store Review Support & Guaranteed Approval",
+        "Apple Pay, StoreKit 2 & In-App Purchases",
+        "CoreData & CloudKit Synchronization"
+      ],
+      "features": [
+        "Flawless iOS animations & haptics",
+        "Widgets & Live Activities integration",
+        "Strict Apple privacy compliance",
+        "Apple Watch & iPad companion adaptation"
+      ],
+      "techTags": [
+        "Swift",
+        "SwiftUI",
+        "Combine",
+        "Xcode",
+        "TestFlight",
+        "StoreKit"
+      ],
+      "timeline": "4 - 8 Weeks"
+    },
+    {
+      "id": "srv-4",
+      "slug": "custom-web-development",
+      "title": "Custom Web Development",
+      "subtitle": "Enterprise-grade web applications built to scale with your business",
+      "shortDesc": "Full-stack web applications, SaaS platforms, and custom client portals engineered with modern frameworks.",
+      "fullDesc": "When off-the-shelf templates cannot meet your business needs, we engineer bespoke full-stack web applications. Built on modern Next.js and robust microservices, our web platforms deliver blazingly fast edge performance, bank-grade security, and unlimited scalability.",
+      "iconName": "Code2",
+      "deliverables": [
+        "Next.js 15 & React Server Components Architecture",
+        "Custom SaaS Dashboards & Multi-Tenant Portals",
+        "High-Concurrency REST & GraphQL APIs",
+        "Real-Time WebSockets & Live Data Streaming",
+        "Dockerized Deployment & Cloud Infrastructure"
+      ],
+      "features": [
+        "Role-based access control (RBAC)",
+        "Sub-1.2s First Contentful Paint",
+        "Automated CI/CD deployment pipelines",
+        "Zero single point of failure guarantee"
+      ],
+      "techTags": [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "Node.js",
+        "PostgreSQL",
+        "Docker",
+        "AWS"
+      ],
+      "timeline": "4 - 10 Weeks"
+    },
+    {
+      "id": "srv-5",
+      "slug": "ai-agents-automation",
+      "title": "AI Agents & Automation",
+      "subtitle": "Intelligent automation solutions powered by modern AI and machine learning",
+      "shortDesc": "Custom AI chatbots, multi-agent workflows, and RAG pipelines that work around the clock to cut costs.",
+      "fullDesc": "Empower your company with intelligent AI systems that automate complex, repetitive tasks. From autonomous customer support agents that resolve tickets to custom RAG systems searching your proprietary corporate documentation, we deploy practical AI that increases profits.",
+      "iconName": "Bot",
+      "deliverables": [
+        "Custom Autonomous AI Agents & Multi-Agent Chains",
+        "Retrieval-Augmented Generation (RAG) for Private Docs",
+        "OpenAI GPT-4, Claude & Gemini API Integrations",
+        "Automated CRM & Customer Support Chatbots",
+        "Zapier / Make / Webhook Business Workflows"
+      ],
+      "features": [
+        "24/7 autonomous lead handling",
+        "Zero hallucination verification guardrails",
+        "Seamless integration with your CRM & databases",
+        "Massive reduction in operational processing hours"
+      ],
+      "techTags": [
+        "Python",
+        "OpenAI GPT-4",
+        "LangChain",
+        "FastAPI",
+        "Vector DBs",
+        "LlamaIndex"
+      ],
+      "timeline": "3 - 6 Weeks"
+    }
+  ],
+  "portfolio": [
+    {
+      "id": "proj-1",
+      "title": "Elite Motors Dubai",
+      "category": "web",
+      "categoryLabel": "Custom Web Dev",
+      "client": "Elite Motors Luxury Fleet",
+      "description": "High-end luxury supercar showroom and booking portal with real-time fleet availability, VIP concierge WhatsApp integration, and automated test-drive scheduling.",
+      "image": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1000&q=80",
+      "liveUrl": "https://example.com/elite-motors",
+      "technologies": [
+        "Next.js",
+        "Tailwind CSS",
+        "PostgreSQL",
+        "WhatsApp API"
+      ],
+      "results": "+180% Qualified VIP Inquiries in first 60 days"
+    },
+    {
+      "id": "proj-2",
+      "title": "AI Customer Intelligence Agent",
+      "category": "ai",
+      "categoryLabel": "AI & Automation",
+      "client": "FinPulse Global Services",
+      "description": "Autonomous multi-lingual conversational AI agent that handles client onboarding, FAQs, and instant credit score calculations with human-level accuracy.",
+      "image": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1000&q=80",
+      "liveUrl": "https://example.com/ai-agent",
+      "technologies": [
+        "Python",
+        "OpenAI GPT-4",
+        "LangChain",
+        "FastAPI",
+        "Pinecone"
+      ],
+      "results": "74% reduction in first-response wait time"
+    },
+    {
+      "id": "proj-3",
+      "title": "Artisan Craft Global Marketplace",
+      "category": "web",
+      "categoryLabel": "WordPress & E-Commerce",
+      "client": "Handcrafted Heritage LLC",
+      "description": "Bespoke WooCommerce marketplace supporting 250+ independent artisan vendors, international multi-currency checkout, and automated shipping label generation.",
+      "image": "https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1000&q=80",
+      "liveUrl": "https://example.com/artisan-store",
+      "technologies": [
+        "WordPress",
+        "WooCommerce",
+        "PHP",
+        "Stripe",
+        "Redis"
+      ],
+      "results": "$1.8M GMV processed in year one"
+    },
+    {
+      "id": "proj-4",
+      "title": "MedTech Clinical Assistant App",
+      "category": "mobile",
+      "categoryLabel": "Android & iOS App",
+      "client": "HealthSync Medical Group",
+      "description": "HIPAA-compliant native mobile application for healthcare practitioners featuring instant voice transcription, clinical notes structuring, and patient record access.",
+      "image": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1000&q=80",
+      "playStoreUrl": "https://play.google.com",
+      "liveUrl": "https://example.com/healthsync",
+      "technologies": [
+        "Kotlin",
+        "Swift",
+        "Firebase",
+        "WebRTC",
+        "AWS"
+      ],
+      "results": "Saved 3.2 hours per doctor per daily shift"
+    },
+    {
+      "id": "proj-5",
+      "title": "FinTrack Enterprise Dashboard",
+      "category": "enterprise",
+      "categoryLabel": "Enterprise Web App",
+      "client": "Vanguard Capital Partners",
+      "description": "Comprehensive financial operations dashboard providing real-time cash flow analytics, multi-entity reconciliation, and automated invoicing pipelines.",
+      "image": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80",
+      "liveUrl": "https://example.com/fintrack",
+      "technologies": [
+        "React",
+        "TypeScript",
+        "Node.js",
+        "PostgreSQL",
+        "Docker"
+      ],
+      "results": "Zero downtime across 1.4M daily transactions"
+    },
+    {
+      "id": "proj-6",
+      "title": "FitPulse Fitness & Workout Tracker",
+      "category": "mobile",
+      "categoryLabel": "Android & iOS",
+      "client": "FitPulse Studios",
+      "description": "High-engagement mobile fitness application with AI personal trainer coaching, interactive video workouts, and wearable smartwatch synchronization.",
+      "image": "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=1000&q=80",
+      "playStoreUrl": "https://play.google.com",
+      "technologies": [
+        "Jetpack Compose",
+        "SwiftUI",
+        "HealthKit",
+        "Stripe"
+      ],
+      "results": "4.8 Star rating with 50,000+ active users"
+    }
+  ],
+  "testimonials": [
+    {
+      "id": "test-1",
+      "name": "Tariq Al-Mansoor",
+      "role": "Managing Director",
+      "company": "Elite Motors Dubai",
+      "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
+      "content": "WebSolverCafe transformed our digital presence completely. The custom showroom website and WhatsApp booking flow brought us high-ticket international clients within the first week of launch.",
+      "rating": 5
+    },
+    {
+      "id": "test-2",
+      "name": "Sarah Jenkins",
+      "role": "Co-Founder & COO",
+      "company": "FinPulse Services",
+      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
+      "content": "Their team built our AI customer agent and modern client portal with incredible speed and technical rigor. They feel like technical co-founders rather than just another agency.",
+      "rating": 5
+    },
+    {
+      "id": "test-3",
+      "name": "Vikram Mehta",
+      "role": "Founder",
+      "company": "Handcrafted Heritage",
+      "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80",
+      "content": "Our custom WooCommerce marketplace handles hundreds of vendors and thousands of orders effortlessly. WebSolverCafe’s post-launch support and dedication are truly world-class.",
+      "rating": 5
+    }
+  ],
+  "leads": [
+    {
+      "name": "Priya Sharma",
+      "email": "priya@techcorp.in",
+      "mobile": "+91 9876543210",
+      "websiteType": "Custom AI SaaS Platform",
+      "preferredContact": "WhatsApp",
+      "businessDetails": "Need an enterprise automation system.",
+      "id": "lead-1789312135707",
+      "createdAt": "13/09/2026, 20:38:55",
+      "status": "new"
+    },
+    {
+      "id": "lead-1",
+      "name": "Tariq Al-Mansoor",
+      "email": "tariq@elitemotors.ae",
+      "mobile": "+971 50 123 4567",
+      "websiteType": "Custom Web Development",
+      "preferredContact": "WhatsApp",
+      "businessDetails": "Need luxury supercar showroom and booking portal with real-time fleet availability and VIP WhatsApp concierge.",
+      "createdAt": "2026-09-08 14:30",
+      "status": "contacted"
+    },
+    {
+      "id": "lead-2",
+      "name": "Sarah Jenkins",
+      "email": "sarah.j@finpulse.io",
+      "mobile": "+1 (415) 890-1234",
+      "websiteType": "AI Agents & Automation",
+      "preferredContact": "Email",
+      "businessDetails": "Looking to build an autonomous AI support agent that handles customer onboarding and credit score lookups.",
+      "createdAt": "2026-09-08 18:15",
+      "status": "new"
+    }
+  ],
+  "ourProjects": [
+    {
+      "id": "ihp-1",
+      "title": "WebSolver Flow - Workflow Automation Engine",
+      "tagline": "Visual automation & webhook orchestrator built for lean agencies",
+      "badge": "In-House SaaS Product",
+      "category": "tools",
+      "description": "An internal automation engine engineered by our team to connect disparate APIs, trigger webhooks, and automate client onboarding pipelines without recurrent third-party SaaS subscriptions.",
+      "image": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80",
+      "technologies": [
+        "Node.js",
+        "React 19",
+        "PostgreSQL",
+        "Redis",
+        "Docker"
+      ],
+      "status": "Production Ready",
+      "demoUrl": "https://example.com/demo/flow",
+      "highlights": "Visual node-based canvas, webhook triggers, sub-50ms execution"
+    },
+    {
+      "id": "ihp-2",
+      "title": "OmniDoc AI - Private Enterprise RAG Search",
+      "tagline": "Secure internal documentation search with zero data leakage",
+      "badge": "AI Lab Experiment",
+      "category": "ai",
+      "description": "A proprietary RAG system developed in our AI lab that indexes internal company repositories, PDFs, and Notion docs with enterprise-grade guardrails and instant semantic answers.",
+      "image": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1000&q=80",
+      "technologies": [
+        "Python",
+        "FastAPI",
+        "LangChain",
+        "Pinecone",
+        "OpenAI GPT-4"
+      ],
+      "status": "Live Beta",
+      "demoUrl": "https://example.com/demo/omnidoc",
+      "highlights": "Hybrid semantic search, source citations, local model fallback"
+    },
+    {
+      "id": "ihp-3",
+      "title": "CafePOS Cloud - Offline-First Retail POS",
+      "tagline": "Next-gen point-of-sale progressive app for cafes and retail counters",
+      "badge": "Ready-to-Deploy Product",
+      "category": "web",
+      "description": "Built as an internal showcase product for food & beverage businesses, CafePOS features instant local barcode scanning, offline IndexedDB sync, and thermal Bluetooth bill printing.",
+      "image": "https://images.unsplash.com/photo-1556742049-0a67c5574f73?auto=format&fit=crop&w=1000&q=80",
+      "technologies": [
+        "Next.js",
+        "Tailwind CSS",
+        "IndexedDB",
+        "Web Bluetooth",
+        "Stripe Terminal"
+      ],
+      "status": "Ready to Deploy",
+      "demoUrl": "https://example.com/demo/cafepos",
+      "highlights": "Zero downtime offline caching, multi-counter sync, thermal printing"
+    },
+    {
+      "id": "ihp-4",
+      "title": "PulseFit - Cross-Platform Fitness Companion",
+      "tagline": "Smart interval timer, workout tracker and health metrics app",
+      "badge": "In-House Mobile Product",
+      "category": "mobile",
+      "description": "An internal mobile experiment crafted by our native mobile engineers showcasing 60fps animations, local biometric SQLite persistence, and Apple Watch / WearOS data sync.",
+      "image": "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=1000&q=80",
+      "technologies": [
+        "Jetpack Compose",
+        "SwiftUI",
+        "HealthKit",
+        "SQLite",
+        "Firebase"
+      ],
+      "status": "Open Prototype",
+      "demoUrl": "https://example.com/demo/pulsefit",
+      "highlights": "Fluid 60fps UI, smartwatch telemetry, offline analytics"
+    }
+  ]
+}

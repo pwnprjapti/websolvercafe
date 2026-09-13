@@ -1,0 +1,50 @@
+# ========================================================
+# WebSolverCafe - Robots Exclusion & AI Crawler Directives
+# ========================================================
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+
+# Explicitly Allow AI Assistants & Generative Engine Crawlers
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: meta-externalagent
+Allow: /
+
+# Canonical Sitemap and LLM context files
+Sitemap: https://websolvercafe.com/sitemap.xml
+# Standard AI Agent documentation
+# https://llmstxt.org/
+# LLMs.txt: https://websolvercafe.com/llms.txt

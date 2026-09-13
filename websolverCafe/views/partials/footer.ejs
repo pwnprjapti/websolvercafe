@@ -1,0 +1,141 @@
+<footer class="bg-[#030812] border-t border-blue-500/20 pt-16 pb-12 relative overflow-hidden text-slate-400">
+  <!-- Ambient background glow -->
+  <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[250px] bg-blue-600/10 blur-[160px] pointer-events-none"></div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-12">
+    
+    <!-- Top Callout Banner -->
+    <div class="p-8 sm:p-10 rounded-3xl bg-[#0A1526]/90 border border-blue-500/30 flex flex-col md:flex-row items-center justify-between gap-6 backdrop-blur-2xl">
+      <div class="space-y-1.5 text-center md:text-left">
+        <h3 class="text-2xl sm:text-3xl font-black text-white font-heading">
+          Ready to Build Something Extraordinary?
+        </h3>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-xl">
+          Partner with experienced engineers and designers committed to your project’s long-term commercial success.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+        <a
+          href="https://wa.me/<%= siteSettings.whatsappNumber %>?text=Hello%20WebSolverCafe,%20I%20have%20an%20inquiry."
+          target="_blank"
+          class="w-full sm:w-auto px-5 py-3.5 rounded-xl text-xs font-bold text-white bg-whatsapp-600 hover:bg-whatsapp-500 shadow-md flex items-center justify-center gap-2 cursor-pointer text-decoration-none"
+        >
+          <span>💬</span>
+          <span>Chat on WhatsApp</span>
+        </a>
+
+        <a
+          href="#contact"
+          class="btn-gold w-full sm:w-auto px-6 py-3.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer text-decoration-none"
+        >
+          <span>Get Free Consultation</span>
+          <span>→</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Footer Silos -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8">
+      
+      <!-- Brand Info (5 cols) -->
+      <div class="lg:col-span-5 space-y-4">
+        <a href="/" class="flex items-center gap-3 text-decoration-none">
+          <div class="relative w-11 h-11 rounded-2xl bg-white p-1 shadow-lg shadow-blue-500/30 flex items-center justify-center border border-blue-400/30">
+            <img src="/images/logo-emblem.png" alt="WebSolverCafe" class="w-full h-full object-contain" />
+          </div>
+          <div class="flex flex-col">
+            <span class="text-xl font-black text-white font-heading tracking-tight flex items-center">
+              WEBSOLVER<span class="text-blue-500">CAFE</span>
+            </span>
+            <span class="text-[9px] uppercase font-bold tracking-widest text-slate-400">
+              <%= siteSettings.tagline %>
+            </span>
+          </div>
+        </a>
+
+        <p class="text-xs text-slate-400 leading-relaxed max-w-md">
+          WebSolverCafe is a premier digital development agency delivering high-performance websites, custom web applications, UI/UX design, and autonomous AI automation workflows.
+        </p>
+
+        <div class="pt-2 text-xs space-y-1">
+          <p class="text-slate-300 font-semibold">Registered Office:</p>
+          <p class="text-slate-400">
+            <%= siteSettings.officeAddress %>
+          </p>
+          <p class="text-blue-400 font-mono pt-1">
+            <%= siteSettings.contactEmail %>
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Links (3 cols) -->
+      <div class="lg:col-span-3 space-y-3">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-white font-heading">
+          Quick Links
+        </h4>
+        <ul class="space-y-2 text-xs list-none p-0">
+          <li><a href="#" class="hover:text-blue-400 transition-colors text-slate-400 text-decoration-none">Home</a></li>
+          <li><a href="#services" class="hover:text-blue-400 transition-colors text-slate-400 text-decoration-none">Services</a></li>
+          <li><a href="#portfolio" class="hover:text-blue-400 transition-colors text-slate-400 text-decoration-none">Featured Projects</a></li>
+          <li><a href="#our-projects" class="hover:text-blue-400 transition-colors text-slate-400 text-decoration-none">Our In-House Projects</a></li>
+          <li><a href="#why-us" class="hover:text-blue-400 transition-colors text-slate-400 text-decoration-none">Why Choose Us</a></li>
+          <li><a href="#process" class="hover:text-blue-400 transition-colors text-slate-400 text-decoration-none">Our Process</a></li>
+          <li><a href="#faq" class="hover:text-blue-400 transition-colors text-slate-400 text-decoration-none">Frequently Asked Questions</a></li>
+          <li><a href="#contact" class="hover:text-blue-400 transition-colors text-slate-400 text-decoration-none">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <!-- Services Directory (4 cols) -->
+      <div class="lg:col-span-4 space-y-3">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-white font-heading">
+          Our Services
+        </h4>
+        <ul class="space-y-2 text-xs list-none p-0">
+          <% services.forEach(function(s) { %>
+            <li>
+              <a
+                href="#services"
+                class="hover:text-blue-400 transition-colors text-slate-400 text-decoration-none block"
+              >
+                <%= s.title %>
+              </a>
+            </li>
+          <% }); %>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Bottom Legal & Copyright & Admin Link -->
+    <div class="pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <p>© <%= new Date().getFullYear() %> <%= siteSettings.companyName %>. All rights reserved.</p>
+      
+      <div class="flex items-center gap-4">
+        <a href="#contact" class="hover:text-blue-400 transition-colors text-slate-400 text-decoration-none">Privacy Policy</a>
+        <span>•</span>
+        <a href="#contact" class="hover:text-blue-400 transition-colors text-slate-400 text-decoration-none">Terms of Service</a>
+        <span>•</span>
+        
+        <!-- Admin Portal Gateway -->
+        <a
+          href="/admin"
+          class="hover:text-blue-400 transition-colors flex items-center gap-1.5 text-slate-400 text-decoration-none hover:underline"
+        >
+          <span class="text-blue-400">🔒</span>
+          <span>Admin Panel</span>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</footer>
+
+<!-- Scroll To Top Button -->
+<button
+  id="scrollTopBtn"
+  class="hidden fixed bottom-6 left-6 z-40 p-3 rounded-full bg-[#0A1526]/95 border border-blue-500/30 text-blue-400 hover:text-white hover:bg-blue-600/30 shadow-xl transition-all cursor-pointer"
+  aria-label="Scroll to top"
+>
+  ▲
+</button>
