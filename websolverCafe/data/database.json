@@ -4,7 +4,14 @@
     "contactEmail": "contact@websolvercafe.com",
     "officeAddress": "Behind Makroniya Railway Station, Sagar, Madhya Pradesh, India - 470004",
     "companyName": "WebSolverCafe",
-    "tagline": "SOLVE • BUILD • GROW"
+    "tagline": "SOLVE • BUILD • GROW",
+    "socials": {
+      "github": "https://github.com/pwnprjapti",
+      "linkedin": "https://www.linkedin.com/company/websolvercafe",
+      "twitter": "https://x.com/websolvercafe",
+      "instagram": "https://www.instagram.com/websolvercafe",
+      "youtube": "https://www.youtube.com/@websolvercafe"
+    }
   },
   "adminPassword": "$2b$12$W9jTzfo9ekdJFwGUcJSebOHwzUh3rIkGoaShVVbD7Ui4NfeIB1aba",
   "stats": [

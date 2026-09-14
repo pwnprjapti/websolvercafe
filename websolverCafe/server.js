@@ -296,6 +296,54 @@ app.get(['/our-projects', '/projects'], async (req, res) => {
   }
 });
 
+// Privacy Policy Page
+app.get(['/privacy-policy', '/privacy'], async (req, res) => {
+  try {
+    const siteSettings = await getSettings();
+    const services = await getServices();
+    res.render('privacy-policy', { siteSettings, services });
+  } catch (err) {
+    console.error('[Error] Rendering privacy policy page:', err.message);
+    res.status(500).send('Internal Server Error');
+  }
+});
+
+// Terms of Service Page
+app.get(['/terms-of-service', '/terms', '/terms-and-conditions'], async (req, res) => {
+  try {
+    const siteSettings = await getSettings();
+    const services = await getServices();
+    res.render('terms-of-service', { siteSettings, services });
+  } catch (err) {
+    console.error('[Error] Rendering terms of service page:', err.message);
+    res.status(500).send('Internal Server Error');
+  }
+});
+
+// Refund & Cancellation Policy Page
+app.get(['/refund-policy', '/refund'], async (req, res) => {
+  try {
+    const siteSettings = await getSettings();
+    const services = await getServices();
+    res.render('refund-policy', { siteSettings, services });
+  } catch (err) {
+    console.error('[Error] Rendering refund policy page:', err.message);
+    res.status(500).send('Internal Server Error');
+  }
+});
+
+// About Us Page
+app.get(['/about', '/about-us'], async (req, res) => {
+  try {
+    const siteSettings = await getSettings();
+    const services = await getServices();
+    res.render('about', { siteSettings, services });
+  } catch (err) {
+    console.error('[Error] Rendering about page:', err.message);
+    res.status(500).send('Internal Server Error');
+  }
+});
+
 // ----------------------------------------------------
 // 7. Lead Submission API with Strict Validation & Anti-Spam
 // ----------------------------------------------------

@@ -41,6 +41,42 @@ document.addEventListener('DOMContentLoaded', () => {
     servicesMenu.addEventListener('mouseleave', hideMenu);
   }
 
+  // 3b. Company Dropdown Toggle (Desktop)
+  const companyTrigger = document.getElementById('companyDropdownTrigger');
+  const companyMenu = document.getElementById('companyDropdownMenu');
+  if (companyTrigger && companyMenu) {
+    let timeout;
+    const showMenu = () => {
+      clearTimeout(timeout);
+      companyMenu.classList.remove('hidden');
+    };
+    const hideMenu = () => {
+      timeout = setTimeout(() => {
+        companyMenu.classList.add('hidden');
+      }, 150);
+    };
+
+    companyTrigger.addEventListener('mouseenter', showMenu);
+    companyTrigger.addEventListener('mouseleave', hideMenu);
+    companyMenu.addEventListener('mouseenter', showMenu);
+    companyMenu.addEventListener('mouseleave', hideMenu);
+
+    // Also support click toggle on button
+    const btn = companyTrigger.querySelector('button');
+    if (btn) {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        companyMenu.classList.toggle('hidden');
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!companyTrigger.contains(e.target)) {
+        companyMenu.classList.add('hidden');
+      }
+    });
+  }
+
   // 4. Portfolio Filter Tabs
   const filterBtns = document.querySelectorAll('.portfolio-filter-btn');
   const projectCards = document.querySelectorAll('.portfolio-card');

@@ -55,9 +55,41 @@
   <!-- Contact & Booking -->
   <url>
     <loc>https://websolvercafe.com/#contact</loc>
-    <lastmod>2026-09-13</lastmod>
+    <lastmod>2026-09-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+
+  <!-- About Us & Company Philosophy -->
+  <url>
+    <loc>https://websolvercafe.com/about</loc>
+    <lastmod>2026-09-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Legal & Compliance: Privacy Policy -->
+  <url>
+    <loc>https://websolvercafe.com/privacy-policy</loc>
+    <lastmod>2026-09-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <!-- Legal & Compliance: Terms of Service -->
+  <url>
+    <loc>https://websolvercafe.com/terms-of-service</loc>
+    <lastmod>2026-09-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <!-- Legal & Compliance: Refund Policy -->
+  <url>
+    <loc>https://websolvercafe.com/refund-policy</loc>
+    <lastmod>2026-09-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
 
 </urlset>

@@ -518,7 +518,14 @@ export async function getSettings() {
     contactEmail: process.env.CONTACT_EMAIL || 'contact@websolvercafe.com',
     officeAddress: process.env.OFFICE_ADDRESS || 'Behind Makroniya Railway Station, Sagar, Madhya Pradesh, India - 470004',
     companyName: process.env.COMPANY_NAME || 'WebSolverCafe',
-    tagline: process.env.COMPANY_TAGLINE || 'SOLVE • BUILD • GROW'
+    tagline: process.env.COMPANY_TAGLINE || 'SOLVE • BUILD • GROW',
+    socials: {
+      github: process.env.GITHUB_URL || 'https://github.com/pwnprjapti',
+      linkedin: process.env.LINKEDIN_URL || 'https://www.linkedin.com/company/websolvercafe',
+      twitter: process.env.TWITTER_URL || 'https://x.com/websolvercafe',
+      instagram: process.env.INSTAGRAM_URL || 'https://www.instagram.com/websolvercafe',
+      youtube: process.env.YOUTUBE_URL || 'https://www.youtube.com/@websolvercafe'
+    }
   };
 
   if (isMongoConnected()) {
