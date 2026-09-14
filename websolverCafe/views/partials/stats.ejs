@@ -2,7 +2,8 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8">
       <% stats.forEach(function(stat, idx) { %>
-        <div class="p-4 rounded-2xl bg-[#060B14]/80 border border-white/5 hover:border-blue-500/40 transition-all text-center md:text-left space-y-1.5 group">
+        <% const staggerDelay = (idx % 4 === 0) ? 'delay-100' : (idx % 4 === 1) ? 'delay-200' : (idx % 4 === 2) ? 'delay-300' : 'delay-400'; %>
+        <div class="p-4 rounded-2xl bg-[#060B14]/80 border border-white/5 hover:border-blue-500/40 transition-all text-center md:text-left space-y-1.5 group scroll-reveal <%= staggerDelay %>" data-anim="zoom-spring">
           <div class="flex items-center justify-center md:justify-start gap-2.5">
             <div class="p-2 rounded-xl bg-[#0A1526] border border-white/10 group-hover:border-blue-500/40 transition-colors text-blue-400 text-xs">
               ✦
@@ -12,7 +13,7 @@
             </span>
           </div>
 
-          <div class="text-3xl sm:text-4xl font-black text-white font-heading tracking-tight pt-1 group-hover:text-blue-400 transition-colors">
+          <div class="text-3xl sm:text-4xl font-black text-white font-heading tracking-tight pt-1 group-hover:text-blue-400 transition-colors" data-counter-target="<%= stat.value %>">
             <%= stat.value %>
           </div>
 

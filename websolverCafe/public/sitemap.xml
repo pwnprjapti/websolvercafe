@@ -22,16 +22,16 @@
 
   <!-- Client Portfolio Case Studies -->
   <url>
-    <loc>https://websolvercafe.com/#portfolio</loc>
-    <lastmod>2026-09-13</lastmod>
+    <loc>https://websolvercafe.com/portfolio</loc>
+    <lastmod>2026-09-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
 
   <!-- In-House Innovation Lab & Products -->
   <url>
-    <loc>https://websolvercafe.com/#our-projects</loc>
-    <lastmod>2026-09-13</lastmod>
+    <loc>https://websolvercafe.com/our-projects</loc>
+    <lastmod>2026-09-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>

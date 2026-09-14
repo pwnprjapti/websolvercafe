@@ -260,6 +260,42 @@ app.get('/', async (req, res) => {
   }
 });
 
+// Client Portfolio Page (SSR - View All)
+app.get('/portfolio', async (req, res) => {
+  try {
+    const siteSettings = await getSettings();
+    const services = await getServices();
+    const portfolio = await getPortfolio();
+
+    res.render('portfolio', {
+      siteSettings,
+      services,
+      portfolio
+    });
+  } catch (err) {
+    console.error('[Error] Rendering portfolio page:', err.message);
+    res.status(500).send('Internal Server Error');
+  }
+});
+
+// In-House Projects & Innovation Lab Page (SSR - View All)
+app.get(['/our-projects', '/projects'], async (req, res) => {
+  try {
+    const siteSettings = await getSettings();
+    const services = await getServices();
+    const ourProjects = await getOurProjects();
+
+    res.render('our-projects', {
+      siteSettings,
+      services,
+      ourProjects
+    });
+  } catch (err) {
+    console.error('[Error] Rendering our-projects page:', err.message);
+    res.status(500).send('Internal Server Error');
+  }
+});
+
 // ----------------------------------------------------
 // 7. Lead Submission API with Strict Validation & Anti-Spam
 // ----------------------------------------------------

@@ -295,6 +295,60 @@ document.addEventListener('DOMContentLoaded', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
+  // 9. Distinct Scroll Reveal Observer
+  const revealElements = document.querySelectorAll('.scroll-reveal');
+  if ('IntersectionObserver' in window && revealElements.length > 0) {
+    const observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          
+          // Trigger counter if present
+          const counterEl = entry.target.querySelector('[data-counter-target]');
+          if (counterEl) {
+            animateCounter(counterEl);
+          } else if (entry.target.hasAttribute('data-counter-target')) {
+            animateCounter(entry.target);
+          }
+
+          obs.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.12,
+      rootMargin: '0px 0px -40px 0px'
+    });
+
+    revealElements.forEach(el => observer.observe(el));
+  } else {
+    revealElements.forEach(el => el.classList.add('is-revealed'));
+  }
+
+  function animateCounter(el) {
+    if (el.getAttribute('data-counted') === 'true') return;
+    el.setAttribute('data-counted', 'true');
+    const targetStr = el.getAttribute('data-counter-target') || el.textContent.trim();
+    const numericPart = parseInt(targetStr.replace(/[^0-9]/g, ''), 10);
+    const suffix = targetStr.replace(/[0-9]/g, '');
+    if (isNaN(numericPart)) return;
+
+    let start = 0;
+    const duration = 1200;
+    const stepTime = 20;
+    const steps = duration / stepTime;
+    const increment = numericPart / steps;
+
+    const timer = setInterval(() => {
+      start += increment;
+      if (start >= numericPart) {
+        el.textContent = numericPart + suffix;
+        clearInterval(timer);
+      } else {
+        el.textContent = Math.floor(start) + suffix;
+      }
+    }, stepTime);
+  }
+
   function escapeHtml(str) {
     return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
