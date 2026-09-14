@@ -67,6 +67,7 @@ app.use(helmet({
         "'unsafe-eval'",
         "https://cdn.tailwindcss.com"
       ],
+      scriptSrcAttr: ["'unsafe-inline'"],
       styleSrc: [
         "'self'",
         "'unsafe-inline'",

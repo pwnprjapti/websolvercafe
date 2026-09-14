@@ -81,62 +81,74 @@
     <!-- Navigation Tabs Bar -->
     <div class="flex items-center gap-2 overflow-x-auto pb-2 border-b border-white/5 no-scrollbar">
       <button
+        type="button"
         onclick="switchTab('leads')"
+        data-tab="leads"
         id="tabBtn-leads"
         class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer btn-gold shadow-md"
       >
         <span>👥 Client Inquiries</span>
-        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-black/20 text-black">
+        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-black/20 text-black">
           <%= leads.length %>
         </span>
       </button>
 
       <button
+        type="button"
         onclick="switchTab('services')"
+        data-tab="services"
         id="tabBtn-services"
         class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
       >
         <span>⚡ Services Manager</span>
-        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
+        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
           <%= services.length %>
         </span>
       </button>
 
       <button
+        type="button"
         onclick="switchTab('portfolio')"
+        data-tab="portfolio"
         id="tabBtn-portfolio"
         class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
       >
         <span>📁 Portfolio Projects</span>
-        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
+        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
           <%= portfolio.length %>
         </span>
       </button>
 
       <button
+        type="button"
         onclick="switchTab('our-projects')"
+        data-tab="our-projects"
         id="tabBtn-our-projects"
         class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
       >
         <span>🚀 Our In-House Projects</span>
-        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
+        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
           <%= (ourProjects || []).length %>
         </span>
       </button>
 
       <button
+        type="button"
         onclick="switchTab('testimonials')"
+        data-tab="testimonials"
         id="tabBtn-testimonials"
         class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
       >
         <span>⭐ Testimonials</span>
-        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
+        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
           <%= testimonials.length %>
         </span>
       </button>
 
       <button
+        type="button"
         onclick="switchTab('settings')"
+        data-tab="settings"
         id="tabBtn-settings"
         class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
       >
@@ -174,7 +186,7 @@
                       <%= lead.status %>
                     </span>
                   </div>
-                  <p class="text-xs text-gold-400 font-medium"><%= lead.websiteType %></p>
+                  <p class="text-xs text-gold-400 font-medium"><%= lead.websiteType || lead.service || 'Web Development' %></p>
                 </div>
 
                 <div class="flex items-center gap-2">
@@ -193,17 +205,21 @@
 
                   <!-- Direct WhatsApp Button -->
                   <% 
-                    const cleanMobile = (lead.mobile || '').replace(/[^0-9]/g, '');
-                    const waMsg = encodeURIComponent('Hello ' + lead.name + ', thank you for reaching out to WebSolverCafe regarding your ' + lead.websiteType + ' project!');
+                    const leadPhone = String(lead.mobile || lead.phone || '').trim();
+                    const cleanMobile = leadPhone.replace(/[^0-9]/g, '');
+                    const inquiryType = lead.websiteType || lead.service || 'Web Development';
+                    const waMsg = encodeURIComponent('Hello ' + (lead.name || '') + ', thank you for reaching out to WebSolverCafe regarding your ' + inquiryType + ' project!');
                   %>
-                  <a
-                    href="https://wa.me/<%= cleanMobile %>?text=<%= waMsg %>"
-                    target="_blank"
-                    class="px-3 py-1.5 rounded-xl bg-whatsapp-600 hover:bg-whatsapp-500 text-white text-xs font-bold transition-colors flex items-center gap-1.5 text-decoration-none"
-                    title="Open WhatsApp Chat"
-                  >
-                    <span>💬 WhatsApp</span>
-                  </a>
+                  <% if (cleanMobile) { %>
+                    <a
+                      href="https://wa.me/<%= cleanMobile %>?text=<%= waMsg %>"
+                      target="_blank"
+                      class="px-3 py-1.5 rounded-xl bg-whatsapp-600 hover:bg-whatsapp-500 text-white text-xs font-bold transition-colors flex items-center gap-1.5 text-decoration-none"
+                      title="Open WhatsApp Chat"
+                    >
+                      <span>💬 WhatsApp</span>
+                    </a>
+                  <% } %>
 
                   <!-- Delete Lead -->
                   <form action="/admin/leads/delete/<%= lead.id %>" method="POST" onsubmit="return confirm('Delete this inquiry?');" class="inline">
@@ -223,25 +239,34 @@
                 <div class="p-3 rounded-2xl bg-[#060F1A] border border-white/5 space-y-0.5">
                   <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Email Address</span>
                   <a href="mailto:<%= lead.email %>" class="text-white hover:text-gold-400 transition-colors truncate block">
-                    <%= lead.email %>
+                    <%= lead.email || 'N/A' %>
                   </a>
                 </div>
 
                 <div class="p-3 rounded-2xl bg-[#060F1A] border border-white/5 space-y-0.5">
                   <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Mobile Number</span>
-                  <span class="text-white font-mono"><%= lead.mobile %></span>
+                  <span class="text-white font-mono font-semibold text-sm">
+                    <%= lead.mobile || lead.phone || 'Not Provided' %>
+                  </span>
                 </div>
 
                 <div class="p-3 rounded-2xl bg-[#060F1A] border border-white/5 space-y-0.5">
                   <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Preferred Channel / Time</span>
-                  <span class="text-gold-300 font-medium"><%= lead.preferredContact %> • <%= lead.createdAt %></span>
+                  <span class="text-gold-300 font-medium block">
+                    <%= lead.preferredContact || 'WhatsApp / Direct Call' %>
+                  </span>
+                  <span class="text-[10px] text-slate-500 block">
+                    <%= lead.createdAt ? new Date(lead.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '' %>
+                  </span>
                 </div>
               </div>
 
-              <!-- Message Text -->
-              <div class="p-3.5 rounded-2xl bg-[#060F1A]/70 border border-white/5 text-xs text-slate-300 leading-relaxed">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Project Requirements:</span>
-                <p><%= lead.businessDetails %></p>
+              <!-- Message / Project Requirements Text -->
+              <div class="p-4 rounded-2xl bg-[#060F1A]/80 border border-white/5 text-xs text-slate-300 leading-relaxed">
+                <span class="text-[10px] font-bold text-gold-400 uppercase tracking-wider block mb-1">Project Requirements & Details:</span>
+                <p class="whitespace-pre-line text-slate-200">
+                  <%= lead.businessDetails || lead.description || 'No detailed requirements provided.' %>
+                </p>
               </div>
             </div>
           <% }); %>
@@ -893,11 +918,12 @@
 
   <script>
     function switchTab(tabId) {
+      if (!tabId) return;
       document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.classList.remove('btn-gold', 'shadow-md');
         btn.classList.add('bg-[#0A1526]/80', 'border', 'border-white/5', 'text-slate-300');
-        const badge = btn.querySelector('span:last-child');
+        const badge = btn.querySelector('.tab-count-badge');
         if (badge) {
           badge.classList.remove('bg-black/20', 'text-black');
           badge.classList.add('bg-[#060B14]', 'text-blue-400');
@@ -911,11 +937,15 @@
       if (targetBtn) {
         targetBtn.classList.add('btn-gold', 'shadow-md');
         targetBtn.classList.remove('bg-[#0A1526]/80', 'border', 'border-white/5', 'text-slate-300');
-        const badge = targetBtn.querySelector('span:last-child');
+        const badge = targetBtn.querySelector('.tab-count-badge');
         if (badge) {
           badge.classList.add('bg-black/20', 'text-black');
           badge.classList.remove('bg-[#060B14]', 'text-blue-400');
         }
+      }
+
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, null, '#' + tabId);
       }
     }
 
@@ -939,11 +969,21 @@
       if (el) el.classList.toggle('hidden');
     }
 
-    // Check URL hash for direct tab navigation
-    const hash = window.location.hash.replace('#', '');
-    if (hash && document.getElementById('tabContent-' + hash)) {
-      switchTab(hash);
-    }
+    // Attach native DOM event listeners
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+          const tab = this.getAttribute('data-tab');
+          if (tab) switchTab(tab);
+        });
+      });
+
+      // Check URL hash for direct tab navigation
+      const hash = window.location.hash.replace('#', '');
+      if (hash && document.getElementById('tabContent-' + hash)) {
+        switchTab(hash);
+      }
+    });
   </script>
 </body>
 </html>

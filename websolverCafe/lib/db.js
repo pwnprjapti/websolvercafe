@@ -409,21 +409,50 @@ export async function deleteTestimonial(id) {
 // Leads CRUD (Async Hybrid)
 // ----------------------------------------------------
 export async function getLeads() {
+  let list = [];
   if (isMongoConnected()) {
     try {
-      return await Lead.find().sort({ createdAt: -1 }).lean();
+      list = await Lead.find().sort({ createdAt: -1 }).lean();
     } catch (e) {
       console.error('[MongoDB] getLeads error:', e.message);
+      list = getLocalDb().leads || [];
     }
+  } else {
+    list = getLocalDb().leads || [];
   }
-  return getLocalDb().leads || [];
+
+  // Normalize fields across legacy and new records so templates always get mobile and businessDetails
+  return list.map(l => ({
+    ...l,
+    mobile: l.mobile || l.phone || '',
+    phone: l.mobile || l.phone || '',
+    businessDetails: l.businessDetails || l.description || '',
+    description: l.businessDetails || l.description || '',
+    websiteType: l.websiteType || l.service || 'Custom Web Development',
+    service: l.websiteType || l.service || 'Custom Web Development',
+    preferredContact: l.preferredContact || 'WhatsApp'
+  }));
 }
 
 export async function addLead(leadData) {
   const newId = 'lead-' + Date.now();
+  const mobile = leadData.mobile || leadData.phone || '';
+  const businessDetails = leadData.businessDetails || leadData.description || '';
+  const websiteType = leadData.websiteType || leadData.service || 'Custom Web Development';
+  const preferredContact = leadData.preferredContact || 'WhatsApp';
+
   const doc = {
     ...leadData,
     id: newId,
+    name: leadData.name || '',
+    email: leadData.email || '',
+    mobile: mobile,
+    phone: mobile,
+    businessDetails: businessDetails,
+    description: businessDetails,
+    websiteType: websiteType,
+    service: websiteType,
+    preferredContact: preferredContact,
     createdAt: new Date().toLocaleString(),
     status: 'new'
   };
