@@ -3,6 +3,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
+import crypto from 'crypto';
+import bcrypt from 'bcryptjs';
 
 import { Service } from '../models/Service.js';
 import { Portfolio } from '../models/Portfolio.js';
@@ -551,35 +553,70 @@ export async function updateStats(newStats) {
 }
 
 // ----------------------------------------------------
-// Admin Password Verification
+// Secure Admin Password Verification & Hashing
 // ----------------------------------------------------
+function timingSafeCompare(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const aBuf = Buffer.from(a, 'utf8');
+  const bBuf = Buffer.from(b, 'utf8');
+  if (aBuf.length !== bBuf.length) {
+    crypto.timingSafeEqual(aBuf, aBuf);
+    return false;
+  }
+  return crypto.timingSafeEqual(aBuf, bBuf);
+}
+
+async function comparePasswordCandidate(inputPass, storedTarget) {
+  if (!storedTarget || typeof storedTarget !== 'string') return false;
+  // If stored candidate is a bcrypt hash ($2a$ or $2b$)
+  if (storedTarget.startsWith('$2a$') || storedTarget.startsWith('$2b$')) {
+    try {
+      return await bcrypt.compare(inputPass, storedTarget);
+    } catch {
+      return false;
+    }
+  }
+  // Otherwise use constant-time timing-safe string comparison
+  return timingSafeCompare(inputPass, storedTarget);
+}
+
 export async function verifyAdminPassword(password) {
-  // First priority: check .env variable
-  if (process.env.ADMIN_PASSWORD && password === process.env.ADMIN_PASSWORD) {
-    return true;
+  if (!password || typeof password !== 'string') return false;
+
+  // 1. Check against process.env.ADMIN_PASSWORD
+  if (process.env.ADMIN_PASSWORD) {
+    const envMatch = await comparePasswordCandidate(password, process.env.ADMIN_PASSWORD);
+    if (envMatch) return true;
   }
 
+  // 2. Check against MongoDB stored password
   if (isMongoConnected()) {
     try {
       const doc = await Setting.findOne({ key: 'global_settings' }).lean();
       if (doc && doc.adminPassword) {
-        return password === doc.adminPassword;
+        const mongoMatch = await comparePasswordCandidate(password, doc.adminPassword);
+        if (mongoMatch) return true;
       }
     } catch (e) {
       console.error('[MongoDB] verifyAdminPassword error:', e.message);
     }
   }
 
+  // 3. Fallback to local database
   const local = getLocalDb();
-  return password === (local.adminPassword || 'admin123');
+  return await comparePasswordCandidate(password, local.adminPassword || 'admin123');
 }
 
 export async function updateAdminPassword(newPassword) {
+  if (!newPassword || typeof newPassword !== 'string') return;
+  // Hash password with 12 bcrypt salt rounds
+  const hashedPassword = await bcrypt.hash(newPassword, 12);
+
   if (isMongoConnected()) {
     try {
       await Setting.findOneAndUpdate(
         { key: 'global_settings' },
-        { $set: { adminPassword: newPassword } },
+        { $set: { adminPassword: hashedPassword } },
         { upsert: true }
       );
     } catch (e) {
@@ -588,7 +625,7 @@ export async function updateAdminPassword(newPassword) {
   }
 
   const local = getLocalDb();
-  local.adminPassword = newPassword;
+  local.adminPassword = hashedPassword;
   saveLocalDb(local);
 }
 

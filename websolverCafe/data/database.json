@@ -6,7 +6,7 @@
     "companyName": "WebSolverCafe",
     "tagline": "SOLVE • BUILD • GROW"
   },
-  "adminPassword": "admin123",
+  "adminPassword": "$2b$12$W9jTzfo9ekdJFwGUcJSebOHwzUh3rIkGoaShVVbD7Ui4NfeIB1aba",
   "stats": [
     {
       "label": "Projects Delivered",

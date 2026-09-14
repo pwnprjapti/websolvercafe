@@ -3,6 +3,9 @@ import session from 'express-session';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+
 import {
   getServices,
   addService,
@@ -43,21 +46,153 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// ----------------------------------------------------
+// 1. Core Security Defenses: Identity, Headers & Proxy
+// ----------------------------------------------------
+
+// Hide server technology stack from attackers
+app.disable('x-powered-by');
+
+// Trust reverse proxy (Hostinger, Nginx, Cloudflare) for secure cookies & accurate client IPs
+app.set('trust proxy', 1);
+
+// HTTP Security Headers via Helmet (CSP, Anti-Clickjacking, HSTS, MIME sniffing)
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: [
+        "'self'",
+        "'unsafe-inline'",
+        "'unsafe-eval'",
+        "https://cdn.tailwindcss.com"
+      ],
+      styleSrc: [
+        "'self'",
+        "'unsafe-inline'",
+        "https://fonts.googleapis.com"
+      ],
+      fontSrc: [
+        "'self'",
+        "https://fonts.gstatic.com",
+        "data:"
+      ],
+      imgSrc: [
+        "'self'",
+        "data:",
+        "https:",
+        "http:"
+      ],
+      connectSrc: ["'self'"],
+      frameSrc: ["'none'"],
+      objectSrc: ["'none'"],
+      upgradeInsecureRequests: process.env.NODE_ENV === 'production' ? [] : null
+    }
+  },
+  crossOriginEmbedderPolicy: false,
+  crossOriginResourcePolicy: { policy: "cross-origin" }
+}));
+
+// ----------------------------------------------------
+// 2. Anti-Brute-Force & Rate Limiting Controls
+// ----------------------------------------------------
+
+// Rate Limiter: Protect Admin Login from Dictionary / Brute Force Attacks
+const authRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 5, // Maximum 5 failed attempts per 15 minutes per IP
+  skipSuccessfulRequests: true, // Only count failed attempts
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) => {
+    res.status(429).render('admin/login', {
+      siteSettings: { companyName: 'WebSolverCafe', tagline: 'SOLVE • BUILD • GROW' },
+      error: 'Too many failed login attempts from your IP. Please try again after 15 minutes.'
+    });
+  }
+});
+
+// Rate Limiter: Protect Lead Submission API from Spam Floods & Database Exhaustion
+const leadRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 10, // Maximum 10 inquiries per hour per IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many inquiries received from this IP address. Please wait before submitting again.' }
+});
+
+// Rate Limiter: General DDoS / Burst Protection
+const generalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 300, // 300 requests per 15 min
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
+app.use(generalLimiter);
+
+// ----------------------------------------------------
+// 3. Body Parsers with Strict Payload Size Limits
+// ----------------------------------------------------
+// Prevents memory exhaustion / large payload Denial of Service (DoS)
+app.use(express.urlencoded({ extended: true, limit: '25kb' }));
+app.use(express.json({ limit: '25kb' }));
+
+// Static Assets
+app.use(express.static(path.join(__dirname, 'public'), {
+  maxAge: process.env.NODE_ENV === 'production' ? '1d' : '0'
+}));
+
+// ----------------------------------------------------
+// 4. Hardened Session Management
+// ----------------------------------------------------
+app.use(session({
+  name: '__wsc_session', // Obscure default connect.sid to prevent framework fingerprinting
+  secret: process.env.SESSION_SECRET || 'websolvercafe_ultra_secret_key_2026_!@#$',
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true, // Inaccessible to malicious document.cookie scripts (Anti-XSS)
+    sameSite: 'lax', // Mitigates Cross-Site Request Forgery (CSRF)
+    secure: process.env.NODE_ENV === 'production', // Transmitted exclusively over HTTPS in production
+    maxAge: 24 * 60 * 60 * 1000 // 1 day
+  }
+}));
+
+// ----------------------------------------------------
+// 5. Anti-CSRF Origin Validation Middleware
+// ----------------------------------------------------
+function verifySameOrigin(req, res, next) {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    return next();
+  }
+  const origin = req.headers.origin || req.headers.referer;
+  if (!origin) {
+    return next();
+  }
+  try {
+    const originUrl = new URL(origin);
+    const hostHeader = req.headers.host;
+    if (
+      originUrl.host === hostHeader ||
+      (hostHeader && hostHeader.includes(originUrl.hostname)) ||
+      originUrl.hostname === 'localhost' ||
+      originUrl.hostname === '127.0.0.1'
+    ) {
+      return next();
+    }
+    console.warn(`[Security Alert] Blocked potential cross-origin request from: ${origin}`);
+    return res.status(403).send('Forbidden: Cross-site request rejected.');
+  } catch {
+    return next();
+  }
+}
+
+app.use(verifySameOrigin);
+
 // View engine setup
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
-
-// Middlewares
-app.use(express.static(path.join(__dirname, 'public')));
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
-
-app.use(session({
-  secret: process.env.SESSION_SECRET || 'websolvercafe_ultra_secret_key_2026',
-  resave: false,
-  saveUninitialized: false,
-  cookie: { maxAge: 24 * 60 * 60 * 1000 } // 1 day
-}));
 
 // Authentication middleware
 function requireAdmin(req, res, next) {
@@ -68,12 +203,11 @@ function requireAdmin(req, res, next) {
 }
 
 // ----------------------------------------------------
-// Public Website & SEO / AI Crawler Routes (GEO / AEO)
+// 6. Public Website & SEO / AI Crawler Routes (GEO / AEO)
 // ----------------------------------------------------
 
-
-//stoping website to go on sleep 
-app.get("/health", (req, res)=>{
+// Keep-alive health check for cloud containers & monitoring
+app.get("/health", (req, res) => {
   res.status(200).send("ok");
 });
 
@@ -120,37 +254,58 @@ app.get('/', async (req, res) => {
       testimonials
     });
   } catch (err) {
-    console.error('Error rendering homepage:', err);
+    console.error('[Error] Rendering homepage:', err.message);
     res.status(500).send('Internal Server Error');
   }
 });
 
-// Lead Submission API (used by Hero and Contact AJAX forms)
-app.post('/api/leads', async (req, res) => {
+// ----------------------------------------------------
+// 7. Lead Submission API with Strict Validation & Anti-Spam
+// ----------------------------------------------------
+app.post('/api/leads', leadRateLimiter, async (req, res) => {
   try {
     const { name, email, mobile, websiteType, preferredContact, businessDetails } = req.body;
-    if (!name || !email || !mobile) {
+
+    // Strict type checking to prevent NoSQL query operator injection
+    if (typeof name !== 'string' || typeof email !== 'string' || typeof mobile !== 'string') {
+      return res.status(400).json({ error: 'Invalid input format.' });
+    }
+
+    const cleanName = name.trim().slice(0, 100);
+    const cleanEmail = email.trim().slice(0, 120);
+    const cleanMobile = mobile.trim().slice(0, 30);
+    const cleanWebsiteType = typeof websiteType === 'string' ? websiteType.trim().slice(0, 100) : 'Custom Web Development';
+    const cleanPreferredContact = typeof preferredContact === 'string' ? preferredContact.trim().slice(0, 50) : 'WhatsApp';
+    const cleanBusinessDetails = typeof businessDetails === 'string' ? businessDetails.trim().slice(0, 1000) : '';
+
+    if (!cleanName || !cleanEmail || !cleanMobile) {
       return res.status(400).json({ error: 'Name, email, and mobile are required.' });
     }
 
+    // Email format validation regex
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(cleanEmail)) {
+      return res.status(400).json({ error: 'Please enter a valid email address.' });
+    }
+
     const newLead = await addLead({
-      name,
-      email,
-      mobile,
-      websiteType: websiteType || 'Custom Web Development',
-      preferredContact: preferredContact || 'WhatsApp',
-      businessDetails: businessDetails || ''
+      name: cleanName,
+      email: cleanEmail,
+      mobile: cleanMobile,
+      websiteType: cleanWebsiteType,
+      preferredContact: cleanPreferredContact,
+      businessDetails: cleanBusinessDetails
     });
 
     return res.status(201).json({ success: true, lead: newLead });
   } catch (err) {
-    console.error('Lead submission error:', err);
+    console.error('[Error] Lead submission:', err.message);
     return res.status(500).json({ error: 'Failed to record lead.' });
   }
 });
 
 // ----------------------------------------------------
-// Admin Authentication Routes
+// 8. Hardened Admin Authentication Routes
 // ----------------------------------------------------
 
 // Admin Login Form
@@ -162,10 +317,18 @@ app.get('/admin/login', async (req, res) => {
   res.render('admin/login', { siteSettings, error: null });
 });
 
-// Admin Login Process
-app.post('/admin/login', async (req, res) => {
+// Admin Login Process with Rate Limiting & Anti-Brute-Force
+app.post('/admin/login', authRateLimiter, async (req, res) => {
   const { password } = req.body;
   const siteSettings = await getSettings();
+
+  // Strict type verification: blocks NoSQL object injection like { "$gt": "" }
+  if (!password || typeof password !== 'string' || password.length > 256) {
+    return res.render('admin/login', {
+      siteSettings,
+      error: 'Invalid password format.'
+    });
+  }
 
   const isValid = await verifyAdminPassword(password);
   if (isValid) {
@@ -174,7 +337,7 @@ app.post('/admin/login', async (req, res) => {
   } else {
     return res.render('admin/login', {
       siteSettings,
-      error: 'Incorrect admin password. Default is admin123 or check your .env'
+      error: 'Incorrect admin password. Please try again.'
     });
   }
 });
@@ -187,7 +350,7 @@ app.get('/admin/logout', (req, res) => {
 });
 
 // ----------------------------------------------------
-// Admin Panel Protected Dashboard
+// 9. Protected Admin Dashboard & Management
 // ----------------------------------------------------
 
 app.get('/admin', requireAdmin, async (req, res) => {
@@ -216,20 +379,22 @@ app.get('/admin', requireAdmin, async (req, res) => {
       mongoConnected
     });
   } catch (err) {
-    console.error('Error rendering admin dashboard:', err);
+    console.error('[Error] Rendering admin dashboard:', err.message);
     res.status(500).send('Internal Server Error');
   }
 });
 
 // ----------------------------------------------------
-// Admin CRUD Actions
+// 10. Admin CRUD Actions
 // ----------------------------------------------------
 
 // Update Lead Status
 app.post('/admin/leads/status/:id', requireAdmin, async (req, res) => {
   const { id } = req.params;
   const { status } = req.body;
-  await updateLeadStatus(id, status);
+  if (typeof status === 'string') {
+    await updateLeadStatus(id, status.trim().slice(0, 50));
+  }
   res.redirect('/admin#leads');
 });
 
@@ -243,16 +408,16 @@ app.post('/admin/leads/delete/:id', requireAdmin, async (req, res) => {
 app.post('/admin/services/add', requireAdmin, async (req, res) => {
   const { title, subtitle, iconName, timeline, shortDesc, fullDesc, deliverables, techTags } = req.body;
 
-  const delArray = deliverables ? deliverables.split(',').map(s => s.trim()).filter(Boolean) : [];
-  const techArray = techTags ? techTags.split(',').map(s => s.trim()).filter(Boolean) : [];
+  const delArray = typeof deliverables === 'string' ? deliverables.split(',').map(s => s.trim().slice(0, 100)).filter(Boolean) : [];
+  const techArray = typeof techTags === 'string' ? techTags.split(',').map(s => s.trim().slice(0, 50)).filter(Boolean) : [];
 
   await addService({
-    title,
-    subtitle,
-    iconName: iconName || 'Globe',
-    timeline: timeline || '3 - 6 Weeks',
-    shortDesc,
-    fullDesc: fullDesc || shortDesc,
+    title: typeof title === 'string' ? title.trim().slice(0, 150) : '',
+    subtitle: typeof subtitle === 'string' ? subtitle.trim().slice(0, 200) : '',
+    iconName: typeof iconName === 'string' ? iconName.trim().slice(0, 50) : 'Globe',
+    timeline: typeof timeline === 'string' ? timeline.trim().slice(0, 50) : '3 - 6 Weeks',
+    shortDesc: typeof shortDesc === 'string' ? shortDesc.trim().slice(0, 300) : '',
+    fullDesc: typeof fullDesc === 'string' ? fullDesc.trim().slice(0, 2000) : (shortDesc || ''),
     deliverables: delArray,
     features: ['24/7 dedicated support', 'Production-grade code', 'Milestone demo reviews'],
     techTags: techArray
@@ -282,19 +447,19 @@ app.post('/admin/portfolio/add', requireAdmin, async (req, res) => {
     playStoreUrl
   } = req.body;
 
-  const techArray = technologies ? technologies.split(',').map(s => s.trim()).filter(Boolean) : [];
+  const techArray = typeof technologies === 'string' ? technologies.split(',').map(s => s.trim().slice(0, 50)).filter(Boolean) : [];
 
   await addProject({
-    title,
-    client,
-    category: category || 'web',
-    categoryLabel: categoryLabel || 'Custom Web Dev',
-    image: image || 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
-    description,
-    results: results || 'High ROI & scalability achieved',
+    title: typeof title === 'string' ? title.trim().slice(0, 150) : '',
+    client: typeof client === 'string' ? client.trim().slice(0, 150) : '',
+    category: typeof category === 'string' ? category.trim().slice(0, 50) : 'web',
+    categoryLabel: typeof categoryLabel === 'string' ? categoryLabel.trim().slice(0, 100) : 'Custom Web Dev',
+    image: typeof image === 'string' ? image.trim().slice(0, 500) : 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
+    description: typeof description === 'string' ? description.trim().slice(0, 1500) : '',
+    results: typeof results === 'string' ? results.trim().slice(0, 200) : 'High ROI & scalability achieved',
     technologies: techArray,
-    liveUrl: liveUrl || '',
-    playStoreUrl: playStoreUrl || ''
+    liveUrl: typeof liveUrl === 'string' ? liveUrl.trim().slice(0, 500) : '',
+    playStoreUrl: typeof playStoreUrl === 'string' ? playStoreUrl.trim().slice(0, 500) : ''
   });
 
   res.redirect('/admin?msg=Project+added+successfully#portfolio');
@@ -321,19 +486,19 @@ app.post('/admin/our-projects/add', requireAdmin, async (req, res) => {
     highlights
   } = req.body;
 
-  const techArray = technologies ? technologies.split(',').map(s => s.trim()).filter(Boolean) : [];
+  const techArray = typeof technologies === 'string' ? technologies.split(',').map(s => s.trim().slice(0, 50)).filter(Boolean) : [];
 
   await addOurProject({
-    title,
-    tagline: tagline || '',
-    badge: badge || 'In-House Product',
-    category: category || 'tools',
-    description,
-    image: image || 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
+    title: typeof title === 'string' ? title.trim().slice(0, 150) : '',
+    tagline: typeof tagline === 'string' ? tagline.trim().slice(0, 200) : '',
+    badge: typeof badge === 'string' ? badge.trim().slice(0, 100) : 'In-House Product',
+    category: typeof category === 'string' ? category.trim().slice(0, 50) : 'tools',
+    description: typeof description === 'string' ? description.trim().slice(0, 1500) : '',
+    image: typeof image === 'string' ? image.trim().slice(0, 500) : 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
     technologies: techArray,
-    status: status || 'Production Ready',
-    demoUrl: demoUrl || '',
-    highlights: highlights || ''
+    status: typeof status === 'string' ? status.trim().slice(0, 50) : 'Production Ready',
+    demoUrl: typeof demoUrl === 'string' ? demoUrl.trim().slice(0, 500) : '',
+    highlights: typeof highlights === 'string' ? highlights.trim().slice(0, 300) : ''
   });
 
   res.redirect('/admin?msg=In-House+Project+added+successfully#our-projects');
@@ -350,11 +515,11 @@ app.post('/admin/testimonials/add', requireAdmin, async (req, res) => {
   const { name, role, company, avatar, content } = req.body;
 
   await addTestimonial({
-    name,
-    role,
-    company,
-    avatar: avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
-    content,
+    name: typeof name === 'string' ? name.trim().slice(0, 100) : '',
+    role: typeof role === 'string' ? role.trim().slice(0, 100) : '',
+    company: typeof company === 'string' ? company.trim().slice(0, 100) : '',
+    avatar: typeof avatar === 'string' ? avatar.trim().slice(0, 500) : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
+    content: typeof content === 'string' ? content.trim().slice(0, 1000) : '',
     rating: 5
   });
 
@@ -372,18 +537,18 @@ app.post('/admin/settings', requireAdmin, async (req, res) => {
   const { whatsappNumber, contactEmail, officeAddress, companyName, tagline, stat0, stat1, stat2, stat3 } = req.body;
 
   await updateSettings({
-    whatsappNumber,
-    contactEmail,
-    officeAddress,
-    companyName,
-    tagline
+    whatsappNumber: typeof whatsappNumber === 'string' ? whatsappNumber.trim().slice(0, 30) : '919999999999',
+    contactEmail: typeof contactEmail === 'string' ? contactEmail.trim().slice(0, 120) : 'contact@websolvercafe.com',
+    officeAddress: typeof officeAddress === 'string' ? officeAddress.trim().slice(0, 300) : '',
+    companyName: typeof companyName === 'string' ? companyName.trim().slice(0, 100) : 'WebSolverCafe',
+    tagline: typeof tagline === 'string' ? tagline.trim().slice(0, 150) : 'SOLVE • BUILD • GROW'
   });
 
   await updateStats([
-    { label: 'Projects Delivered', value: stat0 || '150+', desc: 'Across 14+ global industries' },
-    { label: 'Happy Clients', value: stat1 || '98%', desc: 'Long-term recurring partnerships' },
-    { label: 'Years Experience', value: stat2 || '8+', desc: 'Proven digital engineering expertise' },
-    { label: 'Team Members', value: stat3 || '25+', desc: 'Senior engineers, designers & AI leads' }
+    { label: 'Projects Delivered', value: typeof stat0 === 'string' ? stat0.trim().slice(0, 30) : '150+', desc: 'Across 14+ global industries' },
+    { label: 'Happy Clients', value: typeof stat1 === 'string' ? stat1.trim().slice(0, 30) : '98%', desc: 'Long-term recurring partnerships' },
+    { label: 'Years Experience', value: typeof stat2 === 'string' ? stat2.trim().slice(0, 30) : '8+', desc: 'Proven digital engineering expertise' },
+    { label: 'Team Members', value: typeof stat3 === 'string' ? stat3.trim().slice(0, 30) : '25+', desc: 'Senior engineers, designers & AI leads' }
   ]);
 
   res.redirect('/admin?msg=Settings+updated+successfully#settings');
@@ -392,11 +557,11 @@ app.post('/admin/settings', requireAdmin, async (req, res) => {
 // Update Password
 app.post('/admin/password', requireAdmin, async (req, res) => {
   const { newPassword } = req.body;
-  if (newPassword && newPassword.trim()) {
+  if (newPassword && typeof newPassword === 'string' && newPassword.trim().length >= 6) {
     await updateAdminPassword(newPassword.trim());
     res.redirect('/admin?msg=Admin+password+updated+successfully#settings');
   } else {
-    res.redirect('/admin?msg=Invalid+password#settings');
+    res.redirect('/admin?msg=Password+must+be+at+least+6+characters#settings');
   }
 });
 
@@ -409,10 +574,9 @@ app.post('/admin/reset', requireAdmin, async (req, res) => {
 // Start Server
 app.listen(PORT, () => {
   console.log(`====================================================`);
-  console.log(`🚀 WebSolverCafe Node.js + MongoDB Ready Server!`);
+  console.log(`🛡️ WebSolverCafe Fully Secured Production Server!`);
   console.log(`🌐 Live Website:   http://localhost:${PORT}`);
   console.log(`🔒 Admin Panel:    http://localhost:${PORT}/admin`);
-  console.log(`🔑 Admin Pass:     ${process.env.ADMIN_PASSWORD || 'admin123'}`);
   console.log(`🍃 MongoDB URI:    ${process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/websolvercafe'}`);
   console.log(`====================================================`);
 });
