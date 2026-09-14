@@ -136,24 +136,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onStartProject, onSelectService 
             </a>
 
             <a 
-              href="#why-us" 
+              href="#our-projects" 
               className="px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:text-gold-400 hover:bg-gold-500/10 rounded-full transition-colors"
             >
-              Why Us
-            </a>
-
-            <a 
-              href="#process" 
-              className="px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:text-gold-400 hover:bg-gold-500/10 rounded-full transition-colors"
-            >
-              Process
-            </a>
-
-            <a 
-              href="#contact" 
-              className="px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:text-gold-400 hover:bg-gold-500/10 rounded-full transition-colors"
-            >
-              Contact
+              Our Projects
             </a>
           </nav>
 
@@ -228,27 +214,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onStartProject, onSelectService 
             </a>
 
             <a 
-              href="#why-us" 
+              href="#our-projects" 
               onClick={() => setMobileMenuOpen(false)}
               className="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/5"
             >
-              Why Us
-            </a>
-
-            <a 
-              href="#process" 
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/5"
-            >
-              Process
-            </a>
-
-            <a 
-              href="#contact" 
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/5"
-            >
-              Contact
+              Our Projects
             </a>
           </div>
 
