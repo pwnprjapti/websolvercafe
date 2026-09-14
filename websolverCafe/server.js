@@ -427,6 +427,37 @@ app.post('/admin/services/add', requireAdmin, async (req, res) => {
   res.redirect('/admin?msg=Service+added+successfully#services');
 });
 
+// Update Service
+app.post('/admin/services/update/:id', requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { title, subtitle, iconName, timeline, shortDesc, fullDesc, deliverables, techTags } = req.body;
+
+    const delArray = typeof deliverables === 'string'
+      ? deliverables.split(',').map(s => s.trim().slice(0, 100)).filter(Boolean)
+      : [];
+    const techArray = typeof techTags === 'string'
+      ? techTags.split(',').map(s => s.trim().slice(0, 50)).filter(Boolean)
+      : [];
+
+    await updateService(id, {
+      title: typeof title === 'string' ? title.trim().slice(0, 150) : '',
+      subtitle: typeof subtitle === 'string' ? subtitle.trim().slice(0, 200) : '',
+      iconName: typeof iconName === 'string' ? iconName.trim().slice(0, 50) : 'Globe',
+      timeline: typeof timeline === 'string' ? timeline.trim().slice(0, 50) : '3 - 6 Weeks',
+      shortDesc: typeof shortDesc === 'string' ? shortDesc.trim().slice(0, 300) : '',
+      fullDesc: typeof fullDesc === 'string' ? fullDesc.trim().slice(0, 2000) : (shortDesc || ''),
+      deliverables: delArray,
+      techTags: techArray
+    });
+
+    res.redirect('/admin?msg=Service+updated+successfully#services');
+  } catch (err) {
+    console.error('[Error] Updating service:', err.message);
+    res.redirect('/admin?msg=Error+updating+service#services');
+  }
+});
+
 // Delete Service
 app.post('/admin/services/delete/:id', requireAdmin, async (req, res) => {
   await deleteService(req.params.id);
@@ -464,6 +495,47 @@ app.post('/admin/portfolio/add', requireAdmin, async (req, res) => {
   });
 
   res.redirect('/admin?msg=Project+added+successfully#portfolio');
+});
+
+// Update Portfolio Project
+app.post('/admin/portfolio/update/:id', requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const {
+      title,
+      client,
+      category,
+      categoryLabel,
+      image,
+      description,
+      results,
+      technologies,
+      liveUrl,
+      playStoreUrl
+    } = req.body;
+
+    const techArray = typeof technologies === 'string'
+      ? technologies.split(',').map(s => s.trim().slice(0, 50)).filter(Boolean)
+      : [];
+
+    await updateProject(id, {
+      title: typeof title === 'string' ? title.trim().slice(0, 150) : '',
+      client: typeof client === 'string' ? client.trim().slice(0, 150) : '',
+      category: typeof category === 'string' ? category.trim().slice(0, 50) : 'web',
+      categoryLabel: typeof categoryLabel === 'string' ? categoryLabel.trim().slice(0, 100) : 'Custom Web Dev',
+      image: typeof image === 'string' ? image.trim().slice(0, 500) : 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
+      description: typeof description === 'string' ? description.trim().slice(0, 1500) : '',
+      results: typeof results === 'string' ? results.trim().slice(0, 200) : 'High ROI & scalability achieved',
+      technologies: techArray,
+      liveUrl: typeof liveUrl === 'string' ? liveUrl.trim().slice(0, 500) : '',
+      playStoreUrl: typeof playStoreUrl === 'string' ? playStoreUrl.trim().slice(0, 500) : ''
+    });
+
+    res.redirect('/admin?msg=Project+updated+successfully#portfolio');
+  } catch (err) {
+    console.error('[Error] Updating portfolio project:', err.message);
+    res.redirect('/admin?msg=Error+updating+project#portfolio');
+  }
 });
 
 // Delete Portfolio Project

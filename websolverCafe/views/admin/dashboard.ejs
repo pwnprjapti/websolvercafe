@@ -374,12 +374,21 @@
             </div>
 
             <div class="pt-4 border-t border-white/5 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onclick="openEditServiceModal('<%= service.id %>')"
+                class="px-3 py-1.5 rounded-xl bg-gold-500/10 border border-gold-500/30 text-xs font-semibold text-gold-300 hover:bg-gold-500/20 transition-colors cursor-pointer flex items-center gap-1.5"
+                title="Edit Service"
+              >
+                <span>✏️ Edit</span>
+              </button>
               <form action="/admin/services/delete/<%= service.id %>" method="POST" onsubmit="return confirm('Delete service <%= service.title %>?');">
                 <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-950/40 border border-red-500/30 text-xs font-semibold text-red-400 hover:bg-red-900/60 transition-colors cursor-pointer">
                   Delete
                 </button>
               </form>
             </div>
+            <script type="application/json" id="service-data-<%= service.id %>"><%- JSON.stringify(service).replace(/</g, '\\u003c') %></script>
           </div>
         <% }); %>
       </div>
@@ -499,12 +508,23 @@
                     <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#060F1A] text-slate-400"><%= t %></span>
                   <% }); %>
                 </div>
-                <form action="/admin/portfolio/delete/<%= p.id %>" method="POST" onsubmit="return confirm('Delete project <%= p.title %>?');">
-                  <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-950/40 border border-red-500/30 text-[11px] text-red-400 hover:bg-red-900/60 cursor-pointer">
-                    Delete
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick="openEditProjectModal('<%= p.id %>')"
+                    class="px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/30 text-[11px] font-semibold text-gold-300 hover:bg-gold-500/20 transition-colors cursor-pointer flex items-center gap-1"
+                    title="Edit Project"
+                  >
+                    <span>✏️ Edit</span>
                   </button>
-                </form>
+                  <form action="/admin/portfolio/delete/<%= p.id %>" method="POST" onsubmit="return confirm('Delete project <%= p.title %>?');">
+                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-950/40 border border-red-500/30 text-[11px] text-red-400 hover:bg-red-900/60 cursor-pointer">
+                      Delete
+                    </button>
+                  </form>
+                </div>
               </div>
+              <script type="application/json" id="project-data-<%= p.id %>"><%- JSON.stringify(p).replace(/</g, '\\u003c') %></script>
             </div>
           </div>
         <% }); %>
@@ -916,6 +936,172 @@
 
   </div>
 
+  <!-- ================= EDIT SERVICE MODAL ================= -->
+  <div id="editServiceModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#0B1F33] border border-gold-500/40 p-6 sm:p-8 shadow-2xl space-y-5 my-8">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <div>
+          <h3 class="text-lg font-bold text-white font-heading flex items-center gap-2">
+            <span>✏️</span> Edit Service
+          </h3>
+          <p class="text-xs text-slate-400">Update service information and deliverables</p>
+        </div>
+        <button type="button" onclick="closeEditServiceModal()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer text-sm">
+          ✕
+        </button>
+      </div>
+
+      <form id="editServiceForm" action="" method="POST" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Service Title *</label>
+            <input type="text" id="editServiceTitle" name="title" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Subtitle *</label>
+            <input type="text" id="editServiceSubtitle" name="subtitle" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Icon Type</label>
+            <select id="editServiceIcon" name="iconName" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400">
+              <option value="Globe">🌐 Globe / Web</option>
+              <option value="Smartphone">📱 Smartphone / Mobile</option>
+              <option value="Bot">🤖 Bot / AI Automation</option>
+              <option value="Apple">🍎 Apple / iOS Dev</option>
+              <option value="Zap">⚡ Zap / High Performance</option>
+              <option value="Code">💻 Code / Custom Engineering</option>
+              <option value="Shield">🛡️ Shield / Security & DevOps</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Delivery Timeline</label>
+            <input type="text" id="editServiceTimeline" name="timeline" placeholder="e.g. 2 - 4 Weeks" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-300">Short Description (Card) *</label>
+          <input type="text" id="editServiceShortDesc" name="shortDesc" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-300">Full Description (Modal popup)</label>
+          <textarea id="editServiceFullDesc" name="fullDesc" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400 resize-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Deliverables (comma-separated)</label>
+            <input type="text" id="editServiceDeliverables" name="deliverables" placeholder="Custom Dev, Speed QA, API Integration" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Tech Tags (comma-separated)</label>
+            <input type="text" id="editServiceTechTags" name="techTags" placeholder="React, Node.js, Next.js" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-4 border-t border-white/10">
+          <button type="button" onclick="closeEditServiceModal()" class="px-4 py-2.5 rounded-xl text-xs text-slate-400 hover:text-white bg-white/5 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="btn-gold px-6 py-2.5 rounded-xl text-xs font-bold cursor-pointer shadow-md">
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= EDIT PORTFOLIO MODAL ================= -->
+  <div id="editProjectModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#0B1F33] border border-gold-500/40 p-6 sm:p-8 shadow-2xl space-y-5 my-8">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <div>
+          <h3 class="text-lg font-bold text-white font-heading flex items-center gap-2">
+            <span>✏️</span> Edit Portfolio Project
+          </h3>
+          <p class="text-xs text-slate-400">Update project details, client showcase, and metrics</p>
+        </div>
+        <button type="button" onclick="closeEditProjectModal()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer text-sm">
+          ✕
+        </button>
+      </div>
+
+      <form id="editProjectForm" action="" method="POST" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Project Title *</label>
+            <input type="text" id="editProjectTitle" name="title" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Client Name *</label>
+            <input type="text" id="editProjectClient" name="client" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Category *</label>
+            <select id="editProjectCategory" name="category" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400">
+              <option value="web">Custom Web Dev</option>
+              <option value="mobile">Android & iOS App</option>
+              <option value="ai">AI & Automation</option>
+              <option value="enterprise">Enterprise Web App</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Category Label *</label>
+            <input type="text" id="editProjectCategoryLabel" name="categoryLabel" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-300">Image URL *</label>
+          <input type="url" id="editProjectImage" name="image" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-300">Project Description *</label>
+          <textarea id="editProjectDescription" name="description" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400 resize-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Results / Business Impact</label>
+            <input type="text" id="editProjectResults" name="results" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Technologies (comma-separated)</label>
+            <input type="text" id="editProjectTechnologies" name="technologies" placeholder="Next.js, Tailwind, PostgreSQL" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Live Website URL</label>
+            <input type="url" id="editProjectLiveUrl" name="liveUrl" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Play Store / App Store URL</label>
+            <input type="url" id="editProjectPlayStoreUrl" name="playStoreUrl" placeholder="https://play.google.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-4 border-t border-white/10">
+          <button type="button" onclick="closeEditProjectModal()" class="px-4 py-2.5 rounded-xl text-xs text-slate-400 hover:text-white bg-white/5 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="btn-gold px-6 py-2.5 rounded-xl text-xs font-bold cursor-pointer shadow-md">
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     function switchTab(tabId) {
       if (!tabId) return;
@@ -969,6 +1155,70 @@
       if (el) el.classList.toggle('hidden');
     }
 
+    // Edit Service Modal handlers
+    function openEditServiceModal(serviceId) {
+      try {
+        const raw = document.getElementById('service-data-' + serviceId)?.textContent;
+        if (!raw) return;
+        const data = JSON.parse(raw);
+
+        const form = document.getElementById('editServiceForm');
+        form.action = '/admin/services/update/' + encodeURIComponent(serviceId);
+
+        document.getElementById('editServiceTitle').value = data.title || '';
+        document.getElementById('editServiceSubtitle').value = data.subtitle || '';
+        document.getElementById('editServiceIcon').value = data.iconName || 'Globe';
+        document.getElementById('editServiceTimeline').value = data.timeline || '';
+        document.getElementById('editServiceShortDesc').value = data.shortDesc || '';
+        document.getElementById('editServiceFullDesc').value = data.fullDesc || '';
+        document.getElementById('editServiceDeliverables').value = (data.deliverables || []).join(', ');
+        document.getElementById('editServiceTechTags').value = (data.techTags || []).join(', ');
+
+        const modal = document.getElementById('editServiceModal');
+        if (modal) modal.classList.remove('hidden');
+      } catch (err) {
+        console.error('Failed to open service edit modal:', err);
+      }
+    }
+
+    function closeEditServiceModal() {
+      const modal = document.getElementById('editServiceModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    // Edit Project Modal handlers
+    function openEditProjectModal(projectId) {
+      try {
+        const raw = document.getElementById('project-data-' + projectId)?.textContent;
+        if (!raw) return;
+        const data = JSON.parse(raw);
+
+        const form = document.getElementById('editProjectForm');
+        form.action = '/admin/portfolio/update/' + encodeURIComponent(projectId);
+
+        document.getElementById('editProjectTitle').value = data.title || '';
+        document.getElementById('editProjectClient').value = data.client || '';
+        document.getElementById('editProjectCategory').value = data.category || 'web';
+        document.getElementById('editProjectCategoryLabel').value = data.categoryLabel || 'Custom Web Dev';
+        document.getElementById('editProjectImage').value = data.image || '';
+        document.getElementById('editProjectDescription').value = data.description || '';
+        document.getElementById('editProjectResults').value = data.results || '';
+        document.getElementById('editProjectTechnologies').value = (data.technologies || []).join(', ');
+        document.getElementById('editProjectLiveUrl').value = data.liveUrl || '';
+        document.getElementById('editProjectPlayStoreUrl').value = data.playStoreUrl || '';
+
+        const modal = document.getElementById('editProjectModal');
+        if (modal) modal.classList.remove('hidden');
+      } catch (err) {
+        console.error('Failed to open project edit modal:', err);
+      }
+    }
+
+    function closeEditProjectModal() {
+      const modal = document.getElementById('editProjectModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
     // Attach native DOM event listeners
     document.addEventListener('DOMContentLoaded', function() {
       document.querySelectorAll('.tab-btn').forEach(function(btn) {
@@ -977,6 +1227,29 @@
           if (tab) switchTab(tab);
         });
       });
+
+      // Escape key closes modals
+      window.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          closeEditServiceModal();
+          closeEditProjectModal();
+        }
+      });
+
+      // Backdrop click closes modals
+      const sModal = document.getElementById('editServiceModal');
+      if (sModal) {
+        sModal.addEventListener('click', function(e) {
+          if (e.target === this) closeEditServiceModal();
+        });
+      }
+
+      const pModal = document.getElementById('editProjectModal');
+      if (pModal) {
+        pModal.addEventListener('click', function(e) {
+          if (e.target === this) closeEditProjectModal();
+        });
+      }
 
       // Check URL hash for direct tab navigation
       const hash = window.location.hash.replace('#', '');

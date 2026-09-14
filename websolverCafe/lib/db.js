@@ -184,32 +184,36 @@ export async function addService(serviceData) {
 }
 
 export async function updateService(id, updated) {
+  const patch = { ...updated };
+  if (patch.title && !patch.slug) {
+    patch.slug = patch.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+  }
+
   if (isMongoConnected()) {
     try {
-      await Service.findOneAndUpdate({ id }, updated);
-      return;
+      await Service.findOneAndUpdate({ id }, patch, { new: true });
     } catch (e) {
       console.error('[MongoDB] updateService error:', e.message);
     }
   }
 
   const local = getLocalDb();
-  local.services = local.services.map(s => s.id === id ? { ...s, ...updated, id } : s);
+  local.services = (local.services || []).map(s => s.id === id ? { ...s, ...patch, id } : s);
   saveLocalDb(local);
+  return patch;
 }
 
 export async function deleteService(id) {
   if (isMongoConnected()) {
     try {
       await Service.findOneAndDelete({ id });
-      return;
     } catch (e) {
       console.error('[MongoDB] deleteService error:', e.message);
     }
   }
 
   const local = getLocalDb();
-  local.services = local.services.filter(s => s.id !== id);
+  local.services = (local.services || []).filter(s => s.id !== id);
   saveLocalDb(local);
 }
 
@@ -247,18 +251,20 @@ export async function addProject(projectData) {
 }
 
 export async function updateProject(id, updated) {
+  const patch = { ...updated };
+
   if (isMongoConnected()) {
     try {
-      await Portfolio.findOneAndUpdate({ id }, updated);
-      return;
+      await Portfolio.findOneAndUpdate({ id }, patch, { new: true });
     } catch (e) {
       console.error('[MongoDB] updateProject error:', e.message);
     }
   }
 
   const local = getLocalDb();
-  local.portfolio = local.portfolio.map(p => p.id === id ? { ...p, ...updated, id } : p);
+  local.portfolio = (local.portfolio || []).map(p => p.id === id ? { ...p, ...patch, id } : p);
   saveLocalDb(local);
+  return patch;
 }
 
 export async function deleteProject(id) {
