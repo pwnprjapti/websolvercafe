@@ -661,6 +661,39 @@ app.post('/admin/our-projects/add', requireAdmin, async (req, res) => {
   res.redirect('/admin?msg=In-House+Project+added+successfully#our-projects');
 });
 
+// Update In-House Project
+app.post('/admin/our-projects/update/:id', requireAdmin, async (req, res) => {
+  const {
+    title,
+    tagline,
+    badge,
+    category,
+    description,
+    image,
+    technologies,
+    status,
+    demoUrl,
+    highlights
+  } = req.body;
+
+  const techArray = typeof technologies === 'string' ? technologies.split(',').map(s => s.trim().slice(0, 50)).filter(Boolean) : [];
+
+  await updateOurProject(req.params.id, {
+    title: typeof title === 'string' ? title.trim().slice(0, 150) : '',
+    tagline: typeof tagline === 'string' ? tagline.trim().slice(0, 200) : '',
+    badge: typeof badge === 'string' ? badge.trim().slice(0, 100) : 'In-House Product',
+    category: typeof category === 'string' ? category.trim().slice(0, 50) : 'website',
+    description: typeof description === 'string' ? description.trim().slice(0, 1500) : '',
+    image: typeof image === 'string' ? image.trim().slice(0, 500) : 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
+    technologies: techArray,
+    status: typeof status === 'string' ? status.trim().slice(0, 50) : 'Production Ready',
+    demoUrl: typeof demoUrl === 'string' ? demoUrl.trim().slice(0, 500) : '',
+    highlights: typeof highlights === 'string' ? highlights.trim().slice(0, 300) : ''
+  });
+
+  res.redirect('/admin?msg=In-House+Project+updated+successfully#our-projects');
+});
+
 // Delete In-House Project
 app.post('/admin/our-projects/delete/:id', requireAdmin, async (req, res) => {
   await deleteOurProject(req.params.id);

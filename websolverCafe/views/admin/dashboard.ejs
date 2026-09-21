@@ -574,11 +574,35 @@
             <div class="space-y-1">
               <label class="text-xs font-semibold text-slate-300">Category *</label>
               <select name="category" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400">
-                <option value="saas">SaaS Product</option>
-                <option value="ai">AI Innovation / Agent</option>
-                <option value="tools">Developer Tools</option>
-                <option value="mobile">Mobile Application</option>
-                <option value="pos">Retail &amp; POS Solution</option>
+                <optgroup label="🌐 Websites &amp; Web Portals">
+                  <option value="website" selected>Custom Website / Web Portal</option>
+                  <option value="ecommerce">E-Commerce / Online Store</option>
+                  <option value="business-website">Business / Corporate Website</option>
+                  <option value="landing-page">Landing Page / Single Page Site</option>
+                  <option value="web-app">Full-Stack Web Application</option>
+                  <option value="portfolio-site">Portfolio / Creative Showcase</option>
+                </optgroup>
+                <optgroup label="🚀 SaaS &amp; Cloud Platforms">
+                  <option value="saas">SaaS Product / Cloud Platform</option>
+                  <option value="crm-erp">CRM &amp; ERP Management System</option>
+                  <option value="dashboard">Analytics &amp; Admin Dashboard</option>
+                </optgroup>
+                <optgroup label="🤖 AI &amp; Automation">
+                  <option value="ai">AI Innovation / Autonomous Agent</option>
+                  <option value="automation">Workflow &amp; Bot Automation</option>
+                  <option value="chatbot">AI Chatbot / Virtual Assistant</option>
+                </optgroup>
+                <optgroup label="📱 Mobile &amp; Cross-Platform">
+                  <option value="mobile">Mobile Application (iOS &amp; Android)</option>
+                  <option value="pwa">Progressive Web App (PWA)</option>
+                </optgroup>
+                <optgroup label="🛠️ Retail, Tools &amp; Other">
+                  <option value="pos">Retail &amp; POS Billing Solution</option>
+                  <option value="tools">Developer Tools &amp; Utilities</option>
+                  <option value="api">API &amp; Backend Microservice</option>
+                  <option value="fintech">Fintech &amp; Payment Solution</option>
+                  <option value="other">Other In-House Innovation</option>
+                </optgroup>
               </select>
             </div>
             <div class="space-y-1">
@@ -652,12 +676,23 @@
                   <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#060F1A] text-slate-400"><%= t %></span>
                 <% }); %>
               </div>
-              <form action="/admin/our-projects/delete/<%= op.id %>" method="POST" onsubmit="return confirm('Delete in-house project <%= op.title %>?');">
-                <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-950/40 border border-red-500/30 text-[11px] text-red-400 hover:bg-red-900/60 cursor-pointer">
-                  Delete
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="openEditOurProjectModal('<%= op.id %>')"
+                  class="px-2.5 py-1 rounded-lg bg-blue-500/10 border border-blue-500/30 text-[11px] text-blue-300 hover:bg-blue-500/20 cursor-pointer flex items-center gap-1"
+                  title="Edit In-House Project"
+                >
+                  <span>✏️ Edit</span>
                 </button>
-              </form>
+                <form action="/admin/our-projects/delete/<%= op.id %>" method="POST" onsubmit="return confirm('Delete in-house project <%= op.title %>?');">
+                  <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-950/40 border border-red-500/30 text-[11px] text-red-400 hover:bg-red-900/60 cursor-pointer">
+                    Delete
+                  </button>
+                </form>
+              </div>
             </div>
+            <script type="application/json" id="our-project-data-<%= op.id %>"><%- JSON.stringify(op).replace(/</g, '\\u003c') %></script>
           </div>
         <% }); %>
       </div>
@@ -1102,6 +1137,114 @@
     </div>
   </div>
 
+  <!-- ================= EDIT IN-HOUSE PROJECT MODAL ================= -->
+  <div id="editOurProjectModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
+    <div class="relative w-full max-w-2xl my-8 p-6 sm:p-8 rounded-3xl bg-[#0B1F33] border border-blue-500/40 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-white/10 pb-4">
+        <div>
+          <h3 class="text-lg font-bold text-white font-heading">Edit In-House Project / Product</h3>
+          <p class="text-xs text-slate-400">Update project details, category, technologies, and demo links.</p>
+        </div>
+        <button type="button" onclick="closeEditOurProjectModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center text-sm cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <form id="editOurProjectForm" method="POST" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Project / Product Name *</label>
+            <input type="text" id="editOurProjectTitle" name="title" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Tagline / Subtitle *</label>
+            <input type="text" id="editOurProjectTagline" name="tagline" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Badge Label *</label>
+            <input type="text" id="editOurProjectBadge" name="badge" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Category *</label>
+            <select id="editOurProjectCategory" name="category" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400">
+              <optgroup label="🌐 Websites &amp; Web Portals">
+                <option value="website">Custom Website / Web Portal</option>
+                <option value="ecommerce">E-Commerce / Online Store</option>
+                <option value="business-website">Business / Corporate Website</option>
+                <option value="landing-page">Landing Page / Single Page Site</option>
+                <option value="web-app">Full-Stack Web Application</option>
+                <option value="portfolio-site">Portfolio / Creative Showcase</option>
+              </optgroup>
+              <optgroup label="🚀 SaaS &amp; Cloud Platforms">
+                <option value="saas">SaaS Product / Cloud Platform</option>
+                <option value="crm-erp">CRM &amp; ERP Management System</option>
+                <option value="dashboard">Analytics &amp; Admin Dashboard</option>
+              </optgroup>
+              <optgroup label="🤖 AI &amp; Automation">
+                <option value="ai">AI Innovation / Autonomous Agent</option>
+                <option value="automation">Workflow &amp; Bot Automation</option>
+                <option value="chatbot">AI Chatbot / Virtual Assistant</option>
+              </optgroup>
+              <optgroup label="📱 Mobile &amp; Cross-Platform">
+                <option value="mobile">Mobile Application (iOS &amp; Android)</option>
+                <option value="pwa">Progressive Web App (PWA)</option>
+              </optgroup>
+              <optgroup label="🛠️ Retail, Tools &amp; Other">
+                <option value="pos">Retail &amp; POS Billing Solution</option>
+                <option value="tools">Developer Tools &amp; Utilities</option>
+                <option value="api">API &amp; Backend Microservice</option>
+                <option value="fintech">Fintech &amp; Payment Solution</option>
+                <option value="other">Other In-House Innovation</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Status Label *</label>
+            <input type="text" id="editOurProjectStatus" name="status" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400" />
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-300">Cover Image URL *</label>
+          <input type="url" id="editOurProjectImage" name="image" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400" />
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-300">Project Description *</label>
+          <textarea id="editOurProjectDescription" name="description" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400 resize-none"></textarea>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-300">Architecture Highlights / Key Features</label>
+          <input type="text" id="editOurProjectHighlights" name="highlights" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Technologies (comma-separated) *</label>
+            <input type="text" id="editOurProjectTechnologies" name="technologies" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">Live Demo / Sandbox URL</label>
+            <input type="url" id="editOurProjectDemoUrl" name="demoUrl" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-4 border-t border-white/10">
+          <button type="button" onclick="closeEditOurProjectModal()" class="px-4 py-2.5 rounded-xl text-xs text-slate-400 hover:text-white bg-white/5 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="btn-gold px-6 py-2.5 rounded-xl text-xs font-bold cursor-pointer shadow-md">
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     function switchTab(tabId) {
       if (!tabId) return;
@@ -1219,6 +1362,39 @@
       if (modal) modal.classList.add('hidden');
     }
 
+    // Edit In-House Project Modal handlers
+    function openEditOurProjectModal(opId) {
+      try {
+        const raw = document.getElementById('our-project-data-' + opId)?.textContent;
+        if (!raw) return;
+        const data = JSON.parse(raw);
+
+        const form = document.getElementById('editOurProjectForm');
+        form.action = '/admin/our-projects/update/' + encodeURIComponent(opId);
+
+        document.getElementById('editOurProjectTitle').value = data.title || '';
+        document.getElementById('editOurProjectTagline').value = data.tagline || '';
+        document.getElementById('editOurProjectBadge').value = data.badge || '';
+        document.getElementById('editOurProjectCategory').value = data.category || 'website';
+        document.getElementById('editOurProjectStatus').value = data.status || '';
+        document.getElementById('editOurProjectImage').value = data.image || '';
+        document.getElementById('editOurProjectDescription').value = data.description || '';
+        document.getElementById('editOurProjectHighlights').value = Array.isArray(data.highlights) ? data.highlights.join(', ') : (data.highlights || '');
+        document.getElementById('editOurProjectTechnologies').value = (data.technologies || []).join(', ');
+        document.getElementById('editOurProjectDemoUrl').value = data.demoUrl || '';
+
+        const modal = document.getElementById('editOurProjectModal');
+        if (modal) modal.classList.remove('hidden');
+      } catch (err) {
+        console.error('Failed to open our-project edit modal:', err);
+      }
+    }
+
+    function closeEditOurProjectModal() {
+      const modal = document.getElementById('editOurProjectModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
     // Attach native DOM event listeners
     document.addEventListener('DOMContentLoaded', function() {
       document.querySelectorAll('.tab-btn').forEach(function(btn) {
@@ -1233,6 +1409,7 @@
         if (e.key === 'Escape') {
           closeEditServiceModal();
           closeEditProjectModal();
+          closeEditOurProjectModal();
         }
       });
 
@@ -1248,6 +1425,13 @@
       if (pModal) {
         pModal.addEventListener('click', function(e) {
           if (e.target === this) closeEditProjectModal();
+        });
+      }
+
+      const opModal = document.getElementById('editOurProjectModal');
+      if (opModal) {
+        opModal.addEventListener('click', function(e) {
+          if (e.target === this) closeEditOurProjectModal();
         });
       }
 
