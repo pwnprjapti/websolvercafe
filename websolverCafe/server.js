@@ -1,7 +1,6 @@
 import express from 'express';
 import session from 'express-session';
 import path from 'path';
-import fs from 'fs';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import helmet from 'helmet';
@@ -144,36 +143,6 @@ app.use(express.json({ limit: '25kb' }));
 app.use(express.static(path.join(__dirname, 'public'), {
   maxAge: process.env.NODE_ENV === 'production' ? '1d' : '0'
 }));
-
-// ----------------------------------------------------
-// Dedicated In-House Projects Hosting Engine
-// Drop any static project folder into 'inhouse-projects/'
-// Instant URLs: /apps/:name, /lab/:name, /projects/:name, /inhouse/:name
-// ----------------------------------------------------
-const INHOUSE_PROJECTS_DIR = path.join(__dirname, 'inhouse-projects');
-if (!fs.existsSync(INHOUSE_PROJECTS_DIR)) {
-  fs.mkdirSync(INHOUSE_PROJECTS_DIR, { recursive: true });
-}
-
-// Fallback redirect for bare /apps, /lab, /inhouse to our-projects showcase
-app.get(['/apps', '/apps/', '/lab', '/lab/', '/inhouse', '/inhouse/'], (req, res) => {
-  res.redirect('/our-projects');
-});
-
-// Serve in-house sub-projects under /apps, /lab, /inhouse
-app.use('/apps', express.static(INHOUSE_PROJECTS_DIR));
-app.use('/lab', express.static(INHOUSE_PROJECTS_DIR));
-app.use('/inhouse', express.static(INHOUSE_PROJECTS_DIR));
-app.use('/inhouse-projects', express.static(INHOUSE_PROJECTS_DIR));
-
-// Also serve under /projects/:projectName if folder exists in inhouse-projects
-app.use('/projects/:projectName', (req, res, next) => {
-  const projectFolder = path.join(INHOUSE_PROJECTS_DIR, req.params.projectName);
-  if (fs.existsSync(projectFolder) && fs.statSync(projectFolder).isDirectory()) {
-    return express.static(projectFolder)(req, res, next);
-  }
-  next();
-});
 
 // ----------------------------------------------------
 // 4. Hardened Session Management
