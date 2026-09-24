@@ -260,3 +260,39 @@
 
   </div>
 </div>
+
+<!-- ================= LIVE PROPOSAL PREVIEW MODAL ================= -->
+<div id="previewProposalModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4 overflow-y-auto">
+  <div class="relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-3xl bg-white shadow-2xl my-6 border border-slate-300 overflow-hidden text-slate-800">
+    
+    <!-- Modal Control Bar -->
+    <div class="px-6 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2">
+        <span class="text-sky-400 font-bold">📋</span>
+        <span class="text-xs font-bold font-mono">Proposal Live Pitch Preview</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          onclick="printCurrentProposalPreview()"
+          class="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 shadow transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <span>🖨️ Print / Save as PDF</span>
+        </button>
+        <button
+          type="button"
+          onclick="closePreviewProposalModal()"
+          class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center text-xs cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Printable Preview Area -->
+    <div class="flex-1 overflow-y-auto p-6 sm:p-10 space-y-6" id="proposalPreviewContent">
+      <!-- Populated dynamically via JS -->
+    </div>
+
+  </div>
+</div>

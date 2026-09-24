@@ -7,6 +7,7 @@
 let featuresCatalog = [];
 let invoiceItems = [];
 let agreementFeatures = [];
+let proposalFeatures = [];
 
 // Initialize data from embedded script tag
 function initAdminTools() {
@@ -23,6 +24,7 @@ function initAdminTools() {
   // Pre-calculate initially if any items are selected
   recalculateInvoiceTotals();
   recalculateAgreementTotals();
+  recalculateProposalTotals();
 }
 
 // ----------------------------------------------------
@@ -768,6 +770,252 @@ function printCurrentAgreementPreview() {
   printWindow.document.close();
 }
 
+// ----------------------------------------------------
+// Proposal Generator Functionality
+// ----------------------------------------------------
+function filterProposalFeatures(term) {
+  const query = (term || '').toLowerCase().trim();
+  const items = document.querySelectorAll('#proposalFeaturesList .feature-proposal-item');
+  items.forEach(el => {
+    const name = el.getAttribute('data-name') || '';
+    const desc = el.getAttribute('data-desc') || '';
+    const cat = el.getAttribute('data-category') || '';
+    if (!query || name.includes(query) || desc.includes(query) || cat.includes(query)) {
+      el.style.display = 'flex';
+    } else {
+      el.style.display = 'none';
+    }
+  });
+}
+
+function toggleProposalFeature(featId, isChecked) {
+  const feat = featuresCatalog.find(f => f.id === featId);
+  if (!feat) return;
+
+  if (isChecked) {
+    if (!proposalFeatures.some(f => f.id === featId)) {
+      proposalFeatures.push({
+        id: featId,
+        name: feat.name,
+        description: feat.description || '',
+        cost: Number(feat.cost) || 0
+      });
+    }
+  } else {
+    proposalFeatures = proposalFeatures.filter(f => f.id !== featId);
+  }
+
+  recalculateProposalTotals();
+}
+
+function recalculateProposalTotals() {
+  const subtotal = proposalFeatures.reduce((acc, f) => acc + (Number(f.cost) || 0), 0);
+  const discountInput = document.getElementById('prop_discount');
+  const discount = Math.max(0, Number(discountInput?.value) || 0);
+  const totalCost = Math.max(0, subtotal - discount);
+  const words = numberToWordsINR(totalCost);
+
+  // Labels
+  const lblCount = document.getElementById('selectedProposalCount');
+  if (lblCount) lblCount.textContent = proposalFeatures.length + ' items';
+
+  const lblSubtotal = document.getElementById('lbl_prop_subtotal');
+  if (lblSubtotal) lblSubtotal.textContent = '₹' + subtotal.toLocaleString('en-IN');
+
+  const lblSubtotalCalc = document.getElementById('lbl_prop_subtotal_calc');
+  if (lblSubtotalCalc) lblSubtotalCalc.textContent = '₹' + subtotal.toLocaleString('en-IN');
+
+  const lblTotal = document.getElementById('lbl_prop_totalCost');
+  if (lblTotal) lblTotal.textContent = '₹' + totalCost.toLocaleString('en-IN');
+
+  const lblWords = document.getElementById('lbl_prop_words');
+  if (lblWords) lblWords.textContent = words;
+
+  // Sync Hidden Fields
+  const hiddenFeats = document.getElementById('prop_features_json');
+  if (hiddenFeats) hiddenFeats.value = JSON.stringify(proposalFeatures);
+
+  const hiddenSubtotal = document.getElementById('prop_subtotal_hidden');
+  if (hiddenSubtotal) hiddenSubtotal.value = subtotal;
+
+  const hiddenTotal = document.getElementById('prop_totalCost_hidden');
+  if (hiddenTotal) hiddenTotal.value = totalCost;
+}
+
+function resetProposalForm() {
+  if (!confirm('Clear all inputs and create a fresh proposal?')) return;
+  proposalFeatures = [];
+  document.querySelectorAll('#proposalFeaturesList input[type="checkbox"]').forEach(c => c.checked = false);
+  const num = document.getElementById('prop_number');
+  if (num) num.value = 'WSC-PROP-' + Date.now().toString().slice(-6);
+  const clientName = document.getElementById('prop_clientName');
+  if (clientName) clientName.value = '';
+  const clientComp = document.getElementById('prop_clientCompany');
+  if (clientComp) clientComp.value = '';
+  const clientEmail = document.getElementById('prop_clientEmail');
+  if (clientEmail) clientEmail.value = '';
+  const clientPhone = document.getElementById('prop_clientPhone');
+  if (clientPhone) clientPhone.value = '';
+  const clientAddr = document.getElementById('prop_clientAddress');
+  if (clientAddr) clientAddr.value = '';
+  const disc = document.getElementById('prop_discount');
+  if (disc) disc.value = '0';
+  recalculateProposalTotals();
+}
+
+function previewProposalModal() {
+  const proposalNumber = document.getElementById('prop_number')?.value || 'DRAFT-PROPOSAL';
+  const proposalDate = document.getElementById('prop_date')?.value || '';
+  const validUntil = document.getElementById('prop_validUntil')?.value || '';
+  const projectTitle = document.getElementById('prop_projectTitle')?.value || 'Digital Solution';
+  const clientName = document.getElementById('prop_clientName')?.value || 'Valued Client';
+  const clientTitle = document.getElementById('prop_clientTitle')?.value || 'Decision Maker';
+  const clientCompany = document.getElementById('prop_clientCompany')?.value || '';
+  const techStack = document.getElementById('prop_techStack')?.value || '';
+  const timeline = document.getElementById('prop_timeline')?.value || '4 - 6 Weeks';
+  const executiveSummary = document.getElementById('prop_executiveSummary')?.value || '';
+  const proposedSolution = document.getElementById('prop_proposedSolution')?.value || '';
+  const paymentTerms = document.getElementById('prop_paymentTerms')?.value || '';
+
+  const subtotal = proposalFeatures.reduce((acc, f) => acc + (f.cost || 0), 0);
+  const discount = Math.max(0, Number(document.getElementById('prop_discount')?.value) || 0);
+  const totalCost = Math.max(0, subtotal - discount);
+  const words = numberToWordsINR(totalCost);
+
+  const container = document.getElementById('proposalPreviewContent');
+  if (!container) return;
+
+  container.innerHTML = `
+    <div class="space-y-6 text-slate-800 text-xs leading-relaxed">
+      
+      <!-- Top Title -->
+      <div class="flex items-center justify-between border-b-2 border-slate-900 pb-4">
+        <div>
+          <h2 class="text-xl font-black text-slate-900 font-heading">WebSolverCafe</h2>
+          <p class="text-[11px] font-mono text-blue-600 font-bold uppercase">Business &amp; Technical Proposal</p>
+        </div>
+        <div class="text-right font-mono text-[11px]">
+          <p class="font-bold text-slate-900">${escapeHtml(proposalNumber)}</p>
+          <p class="text-slate-500">Date: ${proposalDate} ${validUntil ? ' | Valid Until: ' + validUntil : ''}</p>
+        </div>
+      </div>
+
+      <!-- Project Objective Box -->
+      <div class="p-4 rounded-xl bg-gradient-to-r from-slate-900 to-blue-950 text-white space-y-1">
+        <span class="text-[10px] font-mono uppercase tracking-wider text-sky-300 font-bold">PROJECT SOLUTION PROPOSAL</span>
+        <h3 class="text-base font-bold text-white">${escapeHtml(projectTitle)}</h3>
+        <p class="text-[11px] text-slate-300">Prepared for: <strong>${escapeHtml(clientName)} (${escapeHtml(clientTitle)}), ${escapeHtml(clientCompany)}</strong></p>
+      </div>
+
+      ${executiveSummary ? `
+        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <strong class="text-slate-900 block font-heading uppercase text-[11px]">1. Executive Summary &amp; Goals</strong>
+          <p class="text-slate-600 text-[11px]">${escapeHtml(executiveSummary)}</p>
+        </div>
+      ` : ''}
+
+      ${proposedSolution ? `
+        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <strong class="text-slate-900 block font-heading uppercase text-[11px]">2. Proposed Architecture &amp; Solution</strong>
+          <p class="text-slate-600 text-[11px]">${escapeHtml(proposedSolution)}</p>
+        </div>
+      ` : ''}
+
+      ${techStack ? `
+        <div class="p-3 bg-blue-50/60 rounded-xl border border-blue-100 text-[11px]">
+          <strong class="text-blue-950">Recommended Tech Stack:</strong> <span class="font-mono text-blue-800">${escapeHtml(techStack)}</span>
+        </div>
+      ` : ''}
+
+      <!-- Scope Table -->
+      <div class="space-y-2">
+        <h4 class="font-bold text-slate-900 uppercase text-xs">3. Proposed Scope of Work &amp; Module Valuation</h4>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900 text-white font-mono text-[10px] uppercase">
+              <tr>
+                <th class="py-2 px-3 w-8 text-center">#</th>
+                <th class="py-2 px-3">Module</th>
+                <th class="py-2 px-3">Deliverable Description</th>
+                <th class="py-2 px-3 text-right w-24">Valuation (₹)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${proposalFeatures.map((f, idx) => `
+                <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}">
+                  <td class="py-2.5 px-3 text-center font-mono text-slate-400">${idx + 1}</td>
+                  <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(f.name)}</td>
+                  <td class="py-2.5 px-3 text-slate-600 text-[11px]">${escapeHtml(f.description)}</td>
+                  <td class="py-2.5 px-3 text-right font-mono font-semibold">₹${Number(f.cost).toLocaleString('en-IN')}</td>
+                </tr>
+              `).join('')}
+              ${proposalFeatures.length === 0 ? `<tr><td colspan="4" class="py-4 text-center text-slate-400">Custom end-to-end digital engineering package.</td></tr>` : ''}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Financials -->
+      <div class="p-4 rounded-xl bg-slate-900 text-white space-y-2 flex flex-col items-end">
+        <div class="flex justify-between w-64 text-slate-300 text-xs">
+          <span>Module Valuation Subtotal:</span>
+          <span class="font-mono font-bold">₹${subtotal.toLocaleString('en-IN')}</span>
+        </div>
+        ${discount > 0 ? `
+          <div class="flex justify-between w-64 text-emerald-400 text-xs">
+            <span>Special Package Discount:</span>
+            <span class="font-mono font-bold">- ₹${discount.toLocaleString('en-IN')}</span>
+          </div>
+        ` : ''}
+        <div class="flex justify-between w-64 py-2 px-3 bg-slate-800 rounded-xl text-sm font-bold mt-1">
+          <span>Total Project Investment:</span>
+          <span class="font-mono text-yellow-400">₹${totalCost.toLocaleString('en-IN')}</span>
+        </div>
+        <p class="text-[10px] text-slate-400 italic">${words}</p>
+      </div>
+
+      <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-[11px] text-slate-600">
+        <p><strong>Timeline:</strong> ${escapeHtml(timeline)}</p>
+        <p><strong>Milestone Terms:</strong> ${escapeHtml(paymentTerms)}</p>
+      </div>
+    </div>
+  `;
+
+  const modal = document.getElementById('previewProposalModal');
+  if (modal) modal.classList.remove('hidden');
+}
+
+function closePreviewProposalModal() {
+  const modal = document.getElementById('previewProposalModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function printCurrentProposalPreview() {
+  const content = document.getElementById('proposalPreviewContent');
+  if (!content) return;
+  const printWindow = window.open('', '_blank', 'width=800,height=900');
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <title>Project Proposal Print</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <style>
+          @page { size: A4; margin: 15mm; }
+          body { font-family: sans-serif; background: #fff; color: #111; padding: 25px; }
+        </style>
+      </head>
+      <body>
+        ${content.innerHTML}
+        <script>
+          window.onload = function() { window.print(); };
+        </script>
+      </body>
+    </html>
+  `);
+  printWindow.document.close();
+}
+
 // Utility: HTML Escaping
 function escapeHtml(str) {
   if (!str) return '';
@@ -790,11 +1038,12 @@ document.addEventListener('DOMContentLoaded', function() {
       closeEditFeatureModal();
       closePreviewInvoiceModal();
       closePreviewAgreementModal();
+      closePreviewProposalModal();
     }
   });
 
   // Backdrop click dismisses modals
-  ['addFeatureModal', 'editFeatureModal', 'previewInvoiceModal', 'previewAgreementModal'].forEach(id => {
+  ['addFeatureModal', 'editFeatureModal', 'previewInvoiceModal', 'previewAgreementModal', 'previewProposalModal'].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
       el.addEventListener('click', function(e) {
@@ -805,3 +1054,4 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 });
+

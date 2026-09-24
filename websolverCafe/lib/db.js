@@ -15,6 +15,7 @@ import { Setting } from '../models/Setting.js';
 import { Feature } from '../models/Feature.js';
 import { Invoice } from '../models/Invoice.js';
 import { Agreement } from '../models/Agreement.js';
+import { Proposal } from '../models/Proposal.js';
 
 dotenv.config();
 
@@ -30,7 +31,7 @@ function initLocalDb() {
     if (fs.existsSync(BACKUP_PATH)) {
       fs.copyFileSync(BACKUP_PATH, DB_PATH);
     } else {
-      fs.writeFileSync(DB_PATH, JSON.stringify({ siteSettings: {}, stats: [], services: [], portfolio: [], ourProjects: [], testimonials: [], leads: [], features: [], invoices: [], agreements: [] }, null, 2));
+      fs.writeFileSync(DB_PATH, JSON.stringify({ siteSettings: {}, stats: [], services: [], portfolio: [], ourProjects: [], testimonials: [], leads: [], features: [], invoices: [], agreements: [], proposals: [] }, null, 2));
     }
   }
   if (!fs.existsSync(BACKUP_PATH) && fs.existsSync(DB_PATH)) {
@@ -45,7 +46,7 @@ export function getLocalDb() {
     const raw = fs.readFileSync(DB_PATH, 'utf8');
     return JSON.parse(raw);
   } catch (e) {
-    return { siteSettings: {}, stats: [], services: [], portfolio: [], ourProjects: [], testimonials: [], leads: [], features: [], invoices: [], agreements: [] };
+    return { siteSettings: {}, stats: [], services: [], portfolio: [], ourProjects: [], testimonials: [], leads: [], features: [], invoices: [], agreements: [], proposals: [] };
   }
 }
 
@@ -128,6 +129,9 @@ async function seedMongoIfEmpty() {
     }
     if (local.agreements && local.agreements.length) {
       await Agreement.insertMany(local.agreements);
+    }
+    if (local.proposals && local.proposals.length) {
+      await Proposal.insertMany(local.proposals);
     }
     
     // Setting
@@ -702,7 +706,8 @@ export async function resetDefaults() {
         Setting.deleteMany({}),
         Feature.deleteMany({}),
         Invoice.deleteMany({}),
-        Agreement.deleteMany({})
+        Agreement.deleteMany({}),
+        Proposal.deleteMany({})
       ]);
       await seedMongoIfEmpty();
     } catch (e) {
@@ -960,4 +965,92 @@ export async function deleteAgreement(id) {
   local.agreements = local.agreements.filter(agr => agr.id !== id);
   saveLocalDb(local);
 }
+
+// ----------------------------------------------------
+// Proposals CRUD (Async Hybrid)
+// ----------------------------------------------------
+export async function getProposals() {
+  if (isMongoConnected()) {
+    try {
+      return await Proposal.find().sort({ createdAt: -1 }).lean();
+    } catch (e) {
+      console.error('[MongoDB] getProposals error:', e.message);
+    }
+  }
+  return getLocalDb().proposals || [];
+}
+
+export async function getProposalById(id) {
+  if (isMongoConnected()) {
+    try {
+      const prop = await Proposal.findOne({ id }).lean();
+      if (prop) return prop;
+    } catch (e) {
+      console.error('[MongoDB] getProposalById error:', e.message);
+    }
+  }
+  const local = getLocalDb();
+  return (local.proposals || []).find(prop => prop.id === id || prop.proposalNumber === id) || null;
+}
+
+export async function addProposal(proposalData) {
+  const newId = proposalData.id || ('prop-' + Date.now());
+  const doc = {
+    ...proposalData,
+    id: newId
+  };
+
+  if (isMongoConnected()) {
+    try {
+      const created = await Proposal.create(doc);
+      return created.toObject();
+    } catch (e) {
+      console.error('[MongoDB] addProposal error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.proposals) local.proposals = [];
+  local.proposals.unshift(doc);
+  saveLocalDb(local);
+  return doc;
+}
+
+export async function updateProposal(id, updated) {
+  if (isMongoConnected()) {
+    try {
+      await Proposal.findOneAndUpdate({ id }, updated, { new: true, upsert: true });
+      return;
+    } catch (e) {
+      console.error('[MongoDB] updateProposal error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.proposals) local.proposals = [];
+  const idx = local.proposals.findIndex(prop => prop.id === id);
+  if (idx !== -1) {
+    local.proposals[idx] = { ...local.proposals[idx], ...updated, id };
+  } else {
+    local.proposals.unshift({ ...updated, id });
+  }
+  saveLocalDb(local);
+}
+
+export async function deleteProposal(id) {
+  if (isMongoConnected()) {
+    try {
+      await Proposal.findOneAndDelete({ id });
+      return;
+    } catch (e) {
+      console.error('[MongoDB] deleteProposal error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.proposals) local.proposals = [];
+  local.proposals = local.proposals.filter(prop => prop.id !== id);
+  saveLocalDb(local);
+}
+
 

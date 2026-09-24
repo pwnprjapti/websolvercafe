@@ -49,7 +49,12 @@ import {
   getAgreementById,
   addAgreement,
   updateAgreement,
-  deleteAgreement
+  deleteAgreement,
+  getProposals,
+  getProposalById,
+  addProposal,
+  updateProposal,
+  deleteProposal
 } from './lib/db.js';
 
 dotenv.config();
@@ -464,6 +469,7 @@ app.get('/admin', requireAdmin, async (req, res) => {
     const features = await getFeatures();
     const invoices = await getInvoices();
     const agreements = await getAgreements();
+    const proposals = await getProposals();
     const msg = req.query.msg || null;
     const mongoStatus = getMongoStatus();
     const mongoConnected = isMongoConnected();
@@ -479,6 +485,7 @@ app.get('/admin', requireAdmin, async (req, res) => {
       features,
       invoices,
       agreements,
+      proposals,
       msg,
       mongoStatus,
       mongoConnected
@@ -989,6 +996,95 @@ app.get('/admin/agreements/print/:id', requireAdmin, async (req, res) => {
   }
   const siteSettings = await getSettings();
   res.render('admin/print-agreement', { agreement, siteSettings });
+});
+
+// ----------------------------------------------------
+// Proposal Admin Actions & Print View
+// ----------------------------------------------------
+app.post('/admin/proposals/save', requireAdmin, async (req, res) => {
+  const {
+    id,
+    proposalNumber,
+    projectTitle,
+    clientName,
+    clientTitle,
+    clientCompany,
+    clientEmail,
+    clientPhone,
+    clientAddress,
+    proposalDate,
+    validUntil,
+    executiveSummary,
+    proposedSolution,
+    techStack,
+    timeline,
+    features,
+    subtotal,
+    discount,
+    totalCost,
+    deliverablesRoadmap,
+    paymentTerms,
+    warrantySupport,
+    status
+  } = req.body;
+
+  let parsedFeatures = [];
+  if (typeof features === 'string') {
+    try {
+      parsedFeatures = JSON.parse(features);
+    } catch (e) {
+      parsedFeatures = [];
+    }
+  } else if (Array.isArray(features)) {
+    parsedFeatures = features;
+  }
+
+  const proposalData = {
+    proposalNumber: typeof proposalNumber === 'string' && proposalNumber.trim() ? proposalNumber.trim() : ('WSC-PROP-' + Date.now().toString().slice(-6)),
+    projectTitle: typeof projectTitle === 'string' && projectTitle.trim() ? projectTitle.trim() : 'Custom Software Solution & Digital Engineering',
+    clientName: typeof clientName === 'string' ? clientName.trim() : '',
+    clientTitle: typeof clientTitle === 'string' ? clientTitle.trim() : 'Decision Maker',
+    clientCompany: typeof clientCompany === 'string' ? clientCompany.trim() : '',
+    clientEmail: typeof clientEmail === 'string' ? clientEmail.trim() : '',
+    clientPhone: typeof clientPhone === 'string' ? clientPhone.trim() : '',
+    clientAddress: typeof clientAddress === 'string' ? clientAddress.trim() : '',
+    proposalDate: typeof proposalDate === 'string' ? proposalDate.trim() : new Date().toISOString().split('T')[0],
+    validUntil: typeof validUntil === 'string' ? validUntil.trim() : '',
+    executiveSummary: typeof executiveSummary === 'string' ? executiveSummary.trim() : '',
+    proposedSolution: typeof proposedSolution === 'string' ? proposedSolution.trim() : '',
+    techStack: typeof techStack === 'string' ? techStack.trim() : 'React / Next.js, Node.js, Express, MongoDB, Tailwind CSS, AWS Cloud',
+    timeline: typeof timeline === 'string' ? timeline.trim() : '4 - 6 Weeks',
+    features: parsedFeatures,
+    subtotal: Number(subtotal) || 0,
+    discount: Number(discount) || 0,
+    totalCost: Number(totalCost) || 0,
+    deliverablesRoadmap: typeof deliverablesRoadmap === 'string' ? deliverablesRoadmap.trim() : '',
+    paymentTerms: typeof paymentTerms === 'string' ? paymentTerms.trim() : '40% Project Kickoff, 40% Staging Approval, 20% Final Production Launch',
+    warrantySupport: typeof warrantySupport === 'string' ? warrantySupport.trim() : '30 Days Complimentary Post-Deployment Bug Support & SLA',
+    status: typeof status === 'string' ? status.trim() : 'Sent'
+  };
+
+  if (id && typeof id === 'string' && id.trim()) {
+    await updateProposal(id.trim(), proposalData);
+  } else {
+    await addProposal(proposalData);
+  }
+
+  res.redirect('/admin?msg=Proposal+saved+successfully#proposal');
+});
+
+app.post('/admin/proposals/delete/:id', requireAdmin, async (req, res) => {
+  await deleteProposal(req.params.id);
+  res.redirect('/admin?msg=Proposal+deleted#proposal');
+});
+
+app.get('/admin/proposals/print/:id', requireAdmin, async (req, res) => {
+  const proposal = await getProposalById(req.params.id);
+  if (!proposal) {
+    return res.status(404).send('Proposal not found');
+  }
+  const siteSettings = await getSettings();
+  res.render('admin/print-proposal', { proposal, siteSettings });
 });
 
 // Factory Reset

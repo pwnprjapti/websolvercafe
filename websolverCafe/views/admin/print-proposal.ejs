@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proposal <%= proposal.proposalNumber %> | <%= siteSettings.companyName %></title>
+  <link rel="icon" type="image/png" href="/images/logo-emblem.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+      }
+      .page-container {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .page-break {
+        page-break-before: always;
+      }
+      @page {
+        size: A4;
+        margin: 14mm 16mm;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 antialiased min-h-screen py-8">
+
+  <!-- Floating Sticky Action Bar -->
+  <div class="no-print fixed top-4 right-4 z-50 flex items-center gap-3 bg-slate-900/90 backdrop-blur-md p-2.5 rounded-2xl border border-slate-700 shadow-2xl">
+    <a href="/admin#proposal" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition-colors flex items-center gap-1.5 text-decoration-none">
+      <span>← Back to Admin</span>
+    </a>
+    <button onclick="window.print()" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 shadow-lg shadow-blue-500/30 transition-all flex items-center gap-2 cursor-pointer">
+      <span>🖨️ Print / Save as PDF</span>
+    </button>
+  </div>
+
+  <!-- A4 Printable Proposal Sheet -->
+  <div class="page-container max-w-4xl mx-auto bg-white p-8 sm:p-14 rounded-3xl shadow-xl border border-slate-200 space-y-8 relative text-xs leading-relaxed text-slate-700">
+
+    <!-- Top Letterhead -->
+    <div class="flex items-center justify-between border-b-2 border-slate-900 pb-6">
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-slate-950 p-2 shadow flex items-center justify-center border border-blue-500/30">
+          <img src="/images/logo-emblem.png" alt="WebSolverCafe" class="w-full h-full object-contain" />
+        </div>
+        <div>
+          <h1 class="text-2xl font-black text-slate-900 tracking-tight font-heading">
+            <%= siteSettings.companyName || 'WebSolverCafe' %>
+          </h1>
+          <p class="text-xs font-semibold text-blue-600 tracking-wider uppercase font-mono">
+            Digital Engineering &amp; Innovation Lab
+          </p>
+          <p class="text-[11px] text-slate-500">
+            <%= siteSettings.officeAddress || 'Sagar, Madhya Pradesh, India' %>
+          </p>
+        </div>
+      </div>
+
+      <div class="text-right space-y-1 font-mono text-[11px]">
+        <div class="px-3 py-1 rounded bg-blue-600 text-white font-bold inline-block">
+          PROJECT PROPOSAL
+        </div>
+        <p class="text-slate-900 font-bold"><%= proposal.proposalNumber %></p>
+        <p class="text-slate-500">Date: <%= proposal.proposalDate %></p>
+        <% if (proposal.validUntil) { %>
+          <p class="text-slate-500">Valid Until: <%= proposal.validUntil %></p>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Proposal Title & Overview -->
+    <div class="p-6 rounded-2xl bg-gradient-to-r from-slate-900 to-blue-950 text-white space-y-2">
+      <span class="text-[10px] font-mono uppercase tracking-wider text-sky-300 font-bold">BUSINESS &amp; TECHNICAL PROPOSAL</span>
+      <h2 class="text-xl sm:text-2xl font-black tracking-tight font-heading text-white">
+        <%= proposal.projectTitle %>
+      </h2>
+      <p class="text-slate-300 text-xs leading-relaxed">
+        Prepared exclusively for <strong><%= proposal.clientCompany || proposal.clientName %></strong> by WebSolverCafe Technologies.
+      </p>
+    </div>
+
+    <!-- Parties Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 block font-mono">
+          PREPARED FOR (CLIENT)
+        </span>
+        <p class="font-bold text-slate-900 text-sm"><%= proposal.clientName %> (<%= proposal.clientTitle || 'Decision Maker' %>)</p>
+        <% if (proposal.clientCompany) { %>
+          <p class="font-semibold text-slate-800"><%= proposal.clientCompany %></p>
+        <% } %>
+        <% if (proposal.clientEmail) { %>
+          <p class="text-[11px] text-slate-600">Email: <%= proposal.clientEmail %></p>
+        <% } %>
+        <% if (proposal.clientPhone) { %>
+          <p class="text-[11px] text-slate-600">Phone / WhatsApp: <%= proposal.clientPhone %></p>
+        <% } %>
+        <% if (proposal.clientAddress) { %>
+          <p class="text-[11px] text-slate-600">Location: <%= proposal.clientAddress %></p>
+        <% } %>
+      </div>
+
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block font-mono">
+          PREPARED BY (SERVICE PROVIDER)
+        </span>
+        <p class="font-bold text-slate-900 text-sm"><%= siteSettings.companyName || 'WebSolverCafe Technologies' %></p>
+        <p class="text-[11px] text-slate-600"><%= siteSettings.officeAddress %></p>
+        <p class="text-[11px] text-slate-600">Email: <%= siteSettings.contactEmail %> | Web: websolvercafe.com</p>
+        <p class="text-[11px] text-slate-600">Direct WhatsApp: +<%= siteSettings.whatsappNumber %></p>
+        <p class="text-[11px] text-slate-600">Lead Architect: Senior Digital Solutions Team</p>
+      </div>
+    </div>
+
+    <!-- Executive Summary & Problem Solution -->
+    <% if (proposal.executiveSummary || proposal.proposedSolution) { %>
+      <div class="space-y-4">
+        <% if (proposal.executiveSummary) { %>
+          <div class="space-y-1.5">
+            <h3 class="text-xs font-bold text-slate-900 uppercase font-heading flex items-center gap-1.5">
+              <span class="text-blue-600">✦</span> 1. Executive Summary &amp; Objective
+            </h3>
+            <p class="text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <%= proposal.executiveSummary %>
+            </p>
+          </div>
+        <% } %>
+
+        <% if (proposal.proposedSolution) { %>
+          <div class="space-y-1.5">
+            <h3 class="text-xs font-bold text-slate-900 uppercase font-heading flex items-center gap-1.5">
+              <span class="text-blue-600">✦</span> 2. Proposed Solution &amp; Technical Approach
+            </h3>
+            <p class="text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <%= proposal.proposedSolution %>
+            </p>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+
+    <!-- Recommended Technology Stack -->
+    <% if (proposal.techStack) { %>
+      <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-100 space-y-1.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-blue-900 block font-mono">
+          RECOMMENDED MODERN TECHNOLOGY STACK
+        </span>
+        <p class="font-bold text-slate-900 text-xs"><%= proposal.techStack %></p>
+        <p class="text-[11px] text-slate-500">
+          Engineered for high performance, enterprise security, mobile responsiveness, and zero-downtime scalability.
+        </p>
+      </div>
+    <% } %>
+
+    <!-- Scope of Work & Deliverables Table -->
+    <div class="space-y-3">
+      <h3 class="text-xs font-bold text-slate-900 uppercase font-heading flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
+        <span class="text-blue-600">✦</span> 3. Scope of Work &amp; Module Specifications
+      </h3>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-900 text-white font-mono text-[10px] uppercase tracking-wider">
+            <tr>
+              <th class="py-2.5 px-3 w-8 text-center">#</th>
+              <th class="py-2.5 px-3">Module / Feature Name</th>
+              <th class="py-2.5 px-3">Deliverable Description</th>
+              <th class="py-2.5 px-3 text-right w-28">Valuation (₹)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <% (proposal.features || []).forEach(function(feat, idx) { %>
+              <tr class="<%= (idx % 2 === 0) ? 'bg-white' : 'bg-slate-50/70' %>">
+                <td class="py-3 px-3 text-center font-mono text-slate-400 font-bold"><%= idx + 1 %></td>
+                <td class="py-3 px-3 font-bold text-slate-900"><%= feat.name %></td>
+                <td class="py-3 px-3 text-[11px] text-slate-600 leading-relaxed"><%= feat.description %></td>
+                <td class="py-3 px-3 text-right font-mono font-semibold text-slate-800">₹<%= Number(feat.cost || 0).toLocaleString('en-IN') %></td>
+              </tr>
+            <% }); %>
+
+            <% if (!proposal.features || proposal.features.length === 0) { %>
+              <tr>
+                <td colspan="4" class="py-4 text-center text-slate-400">Custom end-to-end digital engineering package.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Project Delivery Roadmap -->
+    <div class="space-y-3">
+      <h3 class="text-xs font-bold text-slate-900 uppercase font-heading flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
+        <span class="text-blue-600">✦</span> 4. Project Delivery Phases &amp; Timeline
+      </h3>
+
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-[11px]">
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <span class="font-bold text-blue-700 block">Phase 1: Discovery &amp; UI</span>
+          <p class="text-slate-600">Wireframes, responsive design mockups, and client design signoff.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <span class="font-bold text-amber-700 block">Phase 2: Core Engineering</span>
+          <p class="text-slate-600">Frontend, backend API, database schema, and payment/auth integration.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <span class="font-bold text-purple-700 block">Phase 3: QA &amp; Staging Demo</span>
+          <p class="text-slate-600">End-to-end functionality testing, speed boost, and staging server review.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <span class="font-bold text-emerald-700 block">Phase 4: Launch &amp; Handover</span>
+          <p class="text-slate-600">Production cloud deployment, custom domain setup, and source code transfer.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+        <span class="font-bold text-slate-800">Estimated Project Duration:</span>
+        <span class="font-mono font-bold text-blue-700"><%= proposal.timeline || '4 - 6 Weeks' %></span>
+      </div>
+    </div>
+
+    <!-- Commercials & Investment Summary -->
+    <div class="space-y-3">
+      <h3 class="text-xs font-bold text-slate-900 uppercase font-heading flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
+        <span class="text-blue-600">✦</span> 5. Commercials &amp; Investment Summary
+      </h3>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
+        
+        <!-- Left: Payment Structure & Inclusions -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-[11px]">
+          <span class="font-bold text-slate-800 block text-xs">Payment Milestone Structure:</span>
+          <p class="text-slate-600 leading-relaxed"><%= proposal.paymentTerms || '40% Advance on Kickoff, 40% on Staging Demo Approval, 20% on Final Deployment.' %></p>
+          
+          <div class="pt-2 border-t border-slate-200 space-y-1">
+            <span class="font-bold text-slate-800 block">Complimentary Inclusions:</span>
+            <ul class="list-disc list-inside text-slate-600 space-y-0.5">
+              <li><%= proposal.warrantySupport || '30 Days complimentary post-launch bug support' %></li>
+              <li>Free SSL Security Certificate Setup &amp; Domain DNS Routing</li>
+              <li>Automated Daily Database Backups Configuration</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Right: Investment Figures -->
+        <div class="p-4 rounded-xl bg-slate-900 text-white space-y-2.5">
+          <div class="flex justify-between text-xs text-slate-300">
+            <span>Module Valuation Subtotal:</span>
+            <span class="font-mono font-semibold">₹<%= Number(proposal.subtotal || proposal.totalCost || 0).toLocaleString('en-IN') %></span>
+          </div>
+
+          <% if (proposal.discount && proposal.discount > 0) { %>
+            <div class="flex justify-between text-xs text-emerald-400">
+              <span>Proposal Special Discount:</span>
+              <span class="font-mono font-semibold">- ₹<%= Number(proposal.discount).toLocaleString('en-IN') %></span>
+            </div>
+          <% } %>
+
+          <div class="flex justify-between items-center pt-2 border-t border-white/10 text-sm font-bold">
+            <span class="text-white font-heading">Total Project Investment:</span>
+            <span class="font-mono text-lg text-yellow-400">₹<%= Number(proposal.totalCost || 0).toLocaleString('en-IN') %></span>
+          </div>
+
+          <p class="text-[10px] text-slate-400 italic">
+            * Inclusive of all deliverables specified in Section 3.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Acceptance & Signature Block -->
+    <div class="pt-8 border-t-2 border-slate-900 space-y-6">
+      <div class="text-center space-y-1">
+        <h4 class="text-sm font-bold text-slate-900 font-heading">Ready to Begin? Next Steps:</h4>
+        <p class="text-slate-500 text-[11px]">
+          To approve this proposal and initiate project scheduling, please sign below or confirm via email/WhatsApp.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-8 pt-2">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-6">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block font-mono">PREPARED BY</span>
+            <p class="font-bold text-slate-900"><%= siteSettings.companyName || 'WebSolverCafe' %></p>
+          </div>
+          <div class="h-10 border-b border-dashed border-slate-400 flex items-end pb-1">
+            <span class="text-[10px] font-mono text-slate-400">Authorized Representative</span>
+          </div>
+          <p class="text-[11px] text-slate-600">Date: <%= proposal.proposalDate %></p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-6">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block font-mono">ACCEPTED &amp; APPROVED BY</span>
+            <p class="font-bold text-slate-900"><%= proposal.clientCompany || proposal.clientName || 'Client' %></p>
+          </div>
+          <div class="h-10 border-b border-dashed border-slate-400 flex items-end pb-1">
+            <span class="text-[10px] font-mono text-slate-400">Signature &amp; Date</span>
+          </div>
+          <p class="text-[11px] text-slate-600"><%= proposal.clientName %> (<%= proposal.clientTitle || 'Authorized Signatory' %>)</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

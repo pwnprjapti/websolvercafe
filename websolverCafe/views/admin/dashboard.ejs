@@ -173,6 +173,19 @@
 
       <button
         type="button"
+        onclick="switchTab('proposal')"
+        data-tab="proposal"
+        id="tabBtn-proposal"
+        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
+      >
+        <span>📋 Generate Proposal</span>
+        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
+          <%= (proposals || []).length %>
+        </span>
+      </button>
+
+      <button
+        type="button"
         onclick="switchTab('features')"
         data-tab="features"
         id="tabBtn-features"
@@ -1013,6 +1026,9 @@
 
     <!-- ================= TAB: GENERATE AGREEMENT ================= -->
     <%- include('partials/agreementTab') %>
+
+    <!-- ================= TAB: GENERATE PROPOSAL ================= -->
+    <%- include('partials/proposalTab') %>
 
     <!-- ================= TAB: FEATURES & PRICING LIBRARY ================= -->
     <%- include('partials/featuresTab') %>
