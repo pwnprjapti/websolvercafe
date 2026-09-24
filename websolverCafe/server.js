@@ -35,7 +35,21 @@ import {
   updateAdminPassword,
   resetDefaults,
   isMongoConnected,
-  getMongoStatus
+  getMongoStatus,
+  getFeatures,
+  addFeature,
+  updateFeature,
+  deleteFeature,
+  getInvoices,
+  getInvoiceById,
+  addInvoice,
+  updateInvoice,
+  deleteInvoice,
+  getAgreements,
+  getAgreementById,
+  addAgreement,
+  updateAgreement,
+  deleteAgreement
 } from './lib/db.js';
 
 dotenv.config();
@@ -447,6 +461,9 @@ app.get('/admin', requireAdmin, async (req, res) => {
     const ourProjects = await getOurProjects();
     const testimonials = await getTestimonials();
     const leads = await getLeads();
+    const features = await getFeatures();
+    const invoices = await getInvoices();
+    const agreements = await getAgreements();
     const msg = req.query.msg || null;
     const mongoStatus = getMongoStatus();
     const mongoConnected = isMongoConnected();
@@ -459,6 +476,9 @@ app.get('/admin', requireAdmin, async (req, res) => {
       ourProjects,
       testimonials,
       leads,
+      features,
+      invoices,
+      agreements,
       msg,
       mongoStatus,
       mongoConnected
@@ -753,6 +773,222 @@ app.post('/admin/password', requireAdmin, async (req, res) => {
   } else {
     res.redirect('/admin?msg=Password+must+be+at+least+6+characters#settings');
   }
+});
+
+// ----------------------------------------------------
+// Features & Functionalities Library Admin Actions
+// ----------------------------------------------------
+app.post('/admin/features/add', requireAdmin, async (req, res) => {
+  const { name, description, cost, category, returnTab } = req.body;
+  if (!name || typeof name !== 'string') {
+    return res.redirect('/admin?msg=Feature+name+is+required#' + (returnTab || 'features'));
+  }
+
+  await addFeature({
+    name: name.trim().slice(0, 150),
+    description: typeof description === 'string' ? description.trim().slice(0, 500) : '',
+    cost: Number(cost) || 0,
+    category: typeof category === 'string' ? category.trim().slice(0, 50) : 'General'
+  });
+
+  res.redirect('/admin?msg=Feature+added+successfully#' + (returnTab || 'features'));
+});
+
+app.post('/admin/features/update/:id', requireAdmin, async (req, res) => {
+  const { id } = req.params;
+  const { name, description, cost, category, returnTab } = req.body;
+
+  await updateFeature(id, {
+    name: typeof name === 'string' ? name.trim().slice(0, 150) : '',
+    description: typeof description === 'string' ? description.trim().slice(0, 500) : '',
+    cost: Number(cost) || 0,
+    category: typeof category === 'string' ? category.trim().slice(0, 50) : 'General'
+  });
+
+  res.redirect('/admin?msg=Feature+updated+successfully#' + (returnTab || 'features'));
+});
+
+app.post('/admin/features/delete/:id', requireAdmin, async (req, res) => {
+  const { id } = req.params;
+  const returnTab = req.body.returnTab || req.query.returnTab || 'features';
+  await deleteFeature(id);
+  res.redirect('/admin?msg=Feature+deleted#' + returnTab);
+});
+
+// ----------------------------------------------------
+// Invoice Admin Actions & Print View
+// ----------------------------------------------------
+app.post('/admin/invoices/save', requireAdmin, async (req, res) => {
+  const {
+    id,
+    invoiceNumber,
+    clientName,
+    clientCompany,
+    clientEmail,
+    clientPhone,
+    clientAddress,
+    issueDate,
+    dueDate,
+    items,
+    subtotal,
+    discount,
+    taxRate,
+    taxAmount,
+    total,
+    totalInWords,
+    notes,
+    bankName,
+    accountNumber,
+    ifsc,
+    upiId,
+    status
+  } = req.body;
+
+  let parsedItems = [];
+  if (typeof items === 'string') {
+    try {
+      parsedItems = JSON.parse(items);
+    } catch (e) {
+      parsedItems = [];
+    }
+  } else if (Array.isArray(items)) {
+    parsedItems = items;
+  }
+
+  const invoiceData = {
+    invoiceNumber: typeof invoiceNumber === 'string' && invoiceNumber.trim() ? invoiceNumber.trim() : ('WSC-INV-' + Date.now().toString().slice(-6)),
+    clientName: typeof clientName === 'string' ? clientName.trim() : '',
+    clientCompany: typeof clientCompany === 'string' ? clientCompany.trim() : '',
+    clientEmail: typeof clientEmail === 'string' ? clientEmail.trim() : '',
+    clientPhone: typeof clientPhone === 'string' ? clientPhone.trim() : '',
+    clientAddress: typeof clientAddress === 'string' ? clientAddress.trim() : '',
+    issueDate: typeof issueDate === 'string' ? issueDate.trim() : new Date().toISOString().split('T')[0],
+    dueDate: typeof dueDate === 'string' ? dueDate.trim() : '',
+    items: parsedItems,
+    subtotal: Number(subtotal) || 0,
+    discount: Number(discount) || 0,
+    taxRate: Number(taxRate) || 0,
+    taxAmount: Number(taxAmount) || 0,
+    total: Number(total) || 0,
+    totalInWords: typeof totalInWords === 'string' ? totalInWords.trim() : '',
+    notes: typeof notes === 'string' ? notes.trim() : '',
+    bankDetails: {
+      bankName: typeof bankName === 'string' ? bankName.trim() : 'HDFC Bank',
+      accountNumber: typeof accountNumber === 'string' ? accountNumber.trim() : '',
+      ifsc: typeof ifsc === 'string' ? ifsc.trim() : '',
+      upiId: typeof upiId === 'string' ? upiId.trim() : ''
+    },
+    status: typeof status === 'string' ? status.trim() : 'Paid'
+  };
+
+  if (id && typeof id === 'string' && id.trim()) {
+    await updateInvoice(id.trim(), invoiceData);
+  } else {
+    await addInvoice(invoiceData);
+  }
+
+  res.redirect('/admin?msg=Invoice+saved+successfully#invoice');
+});
+
+app.post('/admin/invoices/delete/:id', requireAdmin, async (req, res) => {
+  await deleteInvoice(req.params.id);
+  res.redirect('/admin?msg=Invoice+deleted#invoice');
+});
+
+app.get('/admin/invoices/print/:id', requireAdmin, async (req, res) => {
+  const invoice = await getInvoiceById(req.params.id);
+  if (!invoice) {
+    return res.status(404).send('Invoice not found');
+  }
+  const siteSettings = await getSettings();
+  res.render('admin/print-invoice', { invoice, siteSettings });
+});
+
+// ----------------------------------------------------
+// Agreement Admin Actions & Print View
+// ----------------------------------------------------
+app.post('/admin/agreements/save', requireAdmin, async (req, res) => {
+  const {
+    id,
+    agreementNumber,
+    projectTitle,
+    clientName,
+    clientTitle,
+    clientCompany,
+    clientEmail,
+    clientPhone,
+    clientAddress,
+    agreementDate,
+    effectiveDate,
+    timeline,
+    warrantyPeriod,
+    features,
+    totalCost,
+    paymentSchedule,
+    scopeOfWorkTerms,
+    intellectualPropertyTerms,
+    confidentialityTerms,
+    terminationTerms,
+    governingLaw,
+    status
+  } = req.body;
+
+  let parsedFeatures = [];
+  if (typeof features === 'string') {
+    try {
+      parsedFeatures = JSON.parse(features);
+    } catch (e) {
+      parsedFeatures = [];
+    }
+  } else if (Array.isArray(features)) {
+    parsedFeatures = features;
+  }
+
+  const agreementData = {
+    agreementNumber: typeof agreementNumber === 'string' && agreementNumber.trim() ? agreementNumber.trim() : ('WSC-AGR-' + Date.now().toString().slice(-6)),
+    projectTitle: typeof projectTitle === 'string' && projectTitle.trim() ? projectTitle.trim() : 'Custom Software Development & Implementation',
+    clientName: typeof clientName === 'string' ? clientName.trim() : '',
+    clientTitle: typeof clientTitle === 'string' ? clientTitle.trim() : 'Authorized Representative',
+    clientCompany: typeof clientCompany === 'string' ? clientCompany.trim() : '',
+    clientEmail: typeof clientEmail === 'string' ? clientEmail.trim() : '',
+    clientPhone: typeof clientPhone === 'string' ? clientPhone.trim() : '',
+    clientAddress: typeof clientAddress === 'string' ? clientAddress.trim() : '',
+    agreementDate: typeof agreementDate === 'string' ? agreementDate.trim() : new Date().toISOString().split('T')[0],
+    effectiveDate: typeof effectiveDate === 'string' ? effectiveDate.trim() : new Date().toISOString().split('T')[0],
+    timeline: typeof timeline === 'string' ? timeline.trim() : '4 - 6 Weeks',
+    warrantyPeriod: typeof warrantyPeriod === 'string' ? warrantyPeriod.trim() : '30 Days Post-Launch Free Bug Support',
+    features: parsedFeatures,
+    totalCost: Number(totalCost) || 0,
+    paymentSchedule: typeof paymentSchedule === 'string' ? paymentSchedule.trim() : '',
+    scopeOfWorkTerms: typeof scopeOfWorkTerms === 'string' ? scopeOfWorkTerms.trim() : '',
+    intellectualPropertyTerms: typeof intellectualPropertyTerms === 'string' ? intellectualPropertyTerms.trim() : '',
+    confidentialityTerms: typeof confidentialityTerms === 'string' ? confidentialityTerms.trim() : '',
+    terminationTerms: typeof terminationTerms === 'string' ? terminationTerms.trim() : '',
+    governingLaw: typeof governingLaw === 'string' ? governingLaw.trim() : 'Jurisdiction of Sagar, Madhya Pradesh, India',
+    status: typeof status === 'string' ? status.trim() : 'Draft'
+  };
+
+  if (id && typeof id === 'string' && id.trim()) {
+    await updateAgreement(id.trim(), agreementData);
+  } else {
+    await addAgreement(agreementData);
+  }
+
+  res.redirect('/admin?msg=Agreement+saved+successfully#agreement');
+});
+
+app.post('/admin/agreements/delete/:id', requireAdmin, async (req, res) => {
+  await deleteAgreement(req.params.id);
+  res.redirect('/admin?msg=Agreement+deleted#agreement');
+});
+
+app.get('/admin/agreements/print/:id', requireAdmin, async (req, res) => {
+  const agreement = await getAgreementById(req.params.id);
+  if (!agreement) {
+    return res.status(404).send('Agreement not found');
+  }
+  const siteSettings = await getSettings();
+  res.render('admin/print-agreement', { agreement, siteSettings });
 });
 
 // Factory Reset

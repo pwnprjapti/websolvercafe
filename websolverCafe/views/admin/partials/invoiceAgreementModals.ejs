@@ -1,0 +1,262 @@
+<!-- ================= ADD FEATURE MODAL ================= -->
+<div id="addFeatureModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+  <div class="relative w-full max-w-lg rounded-3xl bg-[#0B1F33] border border-blue-500/40 p-6 sm:p-8 shadow-2xl space-y-5 my-8">
+    <div class="flex items-center justify-between pb-3 border-b border-white/10">
+      <div>
+        <h3 class="text-lg font-bold text-white font-heading flex items-center gap-2">
+          <span>➕ Add Feature / Functionality</span>
+        </h3>
+        <p class="text-xs text-slate-400">Add a reusable feature to the library with standard pricing</p>
+      </div>
+      <button type="button" onclick="closeAddFeatureModal()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer text-sm">
+        ✕
+      </button>
+    </div>
+
+    <form id="addFeatureForm" action="/admin/features/add" method="POST" class="space-y-4">
+      <input type="hidden" name="returnTab" id="addFeatureReturnTab" value="features" />
+
+      <div class="space-y-1">
+        <label class="text-xs font-semibold text-slate-300">Feature / Module Name *</label>
+        <input
+          type="text"
+          name="name"
+          required
+          placeholder="e.g. Razorpay Payment Gateway Integration"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400"
+        />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-300">Standard Cost (₹) *</label>
+          <input
+            type="number"
+            name="cost"
+            required
+            min="0"
+            step="100"
+            placeholder="8000"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400 font-mono"
+          />
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-300">Category *</label>
+          <select
+            name="category"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400"
+          >
+            <option value="Frontend">Frontend &amp; UI/UX</option>
+            <option value="Backend">Backend &amp; API</option>
+            <option value="Payments">Payments &amp; Checkout</option>
+            <option value="Authentication">Auth &amp; Security</option>
+            <option value="Database">Database &amp; Storage</option>
+            <option value="E-Commerce">E-Commerce &amp; Catalog</option>
+            <option value="Admin & CMS">Admin CMS &amp; CRM</option>
+            <option value="AI & Automation">AI &amp; Automation</option>
+            <option value="Mobile & PWA">Mobile &amp; PWA</option>
+            <option value="Integrations">Integrations &amp; SMS</option>
+            <option value="SEO & Performance">SEO &amp; Performance</option>
+            <option value="DevOps">DevOps &amp; Cloud</option>
+            <option value="General">General Development</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-xs font-semibold text-slate-300">Technical Description &amp; Deliverables</label>
+        <textarea
+          name="description"
+          rows="3"
+          placeholder="Brief description of what is included in this feature (printed on invoice & agreement)..."
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400 resize-none leading-relaxed"
+        ></textarea>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-4 border-t border-white/10">
+        <button
+          type="button"
+          onclick="closeAddFeatureModal()"
+          class="px-4 py-2.5 rounded-xl text-xs text-slate-400 hover:text-white bg-white/5 cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="btn-gold px-6 py-2.5 rounded-xl text-xs font-bold cursor-pointer shadow-md"
+        >
+          Save to Library
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= EDIT FEATURE MODAL ================= -->
+<div id="editFeatureModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+  <div class="relative w-full max-w-lg rounded-3xl bg-[#0B1F33] border border-blue-500/40 p-6 sm:p-8 shadow-2xl space-y-5 my-8">
+    <div class="flex items-center justify-between pb-3 border-b border-white/10">
+      <div>
+        <h3 class="text-lg font-bold text-white font-heading flex items-center gap-2">
+          <span>✏️ Edit Feature / Functionality</span>
+        </h3>
+        <p class="text-xs text-slate-400">Update module details and standard pricing</p>
+      </div>
+      <button type="button" onclick="closeEditFeatureModal()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer text-sm">
+        ✕
+      </button>
+    </div>
+
+    <form id="editFeatureForm" action="" method="POST" class="space-y-4">
+      <input type="hidden" name="returnTab" id="editFeatureReturnTab" value="features" />
+
+      <div class="space-y-1">
+        <label class="text-xs font-semibold text-slate-300">Feature / Module Name *</label>
+        <input
+          type="text"
+          id="editFeatureName"
+          name="name"
+          required
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400"
+        />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-300">Standard Cost (₹) *</label>
+          <input
+            type="number"
+            id="editFeatureCost"
+            name="cost"
+            required
+            min="0"
+            step="100"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400 font-mono"
+          />
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-300">Category *</label>
+          <select
+            id="editFeatureCategory"
+            name="category"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400"
+          >
+            <option value="Frontend">Frontend &amp; UI/UX</option>
+            <option value="Backend">Backend &amp; API</option>
+            <option value="Payments">Payments &amp; Checkout</option>
+            <option value="Authentication">Auth &amp; Security</option>
+            <option value="Database">Database &amp; Storage</option>
+            <option value="E-Commerce">E-Commerce &amp; Catalog</option>
+            <option value="Admin & CMS">Admin CMS &amp; CRM</option>
+            <option value="AI & Automation">AI &amp; Automation</option>
+            <option value="Mobile & PWA">Mobile &amp; PWA</option>
+            <option value="Integrations">Integrations &amp; SMS</option>
+            <option value="SEO & Performance">SEO &amp; Performance</option>
+            <option value="DevOps">DevOps &amp; Cloud</option>
+            <option value="General">General Development</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-xs font-semibold text-slate-300">Technical Description &amp; Deliverables</label>
+        <textarea
+          id="editFeatureDescription"
+          name="description"
+          rows="3"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400 resize-none leading-relaxed"
+        ></textarea>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-4 border-t border-white/10">
+        <button
+          type="button"
+          onclick="closeEditFeatureModal()"
+          class="px-4 py-2.5 rounded-xl text-xs text-slate-400 hover:text-white bg-white/5 cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="btn-gold px-6 py-2.5 rounded-xl text-xs font-bold cursor-pointer shadow-md"
+        >
+          Save Changes
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= LIVE INVOICE PREVIEW MODAL ================= -->
+<div id="previewInvoiceModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4 overflow-y-auto">
+  <div class="relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-3xl bg-white shadow-2xl my-6 border border-slate-300 overflow-hidden text-slate-800">
+    
+    <!-- Modal Control Bar -->
+    <div class="px-6 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2">
+        <span class="text-blue-400 font-bold">📄</span>
+        <span class="text-xs font-bold font-mono">Invoice Live Preview</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          onclick="printCurrentInvoicePreview()"
+          class="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 shadow transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <span>🖨️ Print / Save as PDF</span>
+        </button>
+        <button
+          type="button"
+          onclick="closePreviewInvoiceModal()"
+          class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center text-xs cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Printable Preview Area -->
+    <div class="flex-1 overflow-y-auto p-6 sm:p-10 space-y-6" id="invoicePreviewContent">
+      <!-- Populated dynamically via JS -->
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= LIVE AGREEMENT PREVIEW MODAL ================= -->
+<div id="previewAgreementModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4 overflow-y-auto">
+  <div class="relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-3xl bg-white shadow-2xl my-6 border border-slate-300 overflow-hidden text-slate-800">
+    
+    <!-- Modal Control Bar -->
+    <div class="px-6 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2">
+        <span class="text-emerald-400 font-bold">📜</span>
+        <span class="text-xs font-bold font-mono">Agreement Live Contract Preview</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          onclick="printCurrentAgreementPreview()"
+          class="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 shadow transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <span>🖨️ Print / Save as PDF</span>
+        </button>
+        <button
+          type="button"
+          onclick="closePreviewAgreementModal()"
+          class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center text-xs cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Printable Preview Area -->
+    <div class="flex-1 overflow-y-auto p-6 sm:p-10 space-y-6" id="agreementPreviewContent">
+      <!-- Populated dynamically via JS -->
+    </div>
+
+  </div>
+</div>

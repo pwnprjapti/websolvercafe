@@ -4,9 +4,16 @@
     "contactEmail": "contact@websolvercafe.com",
     "officeAddress": "Behind Makroniya Railway Station, Sagar, Madhya Pradesh, India - 470004",
     "companyName": "WebSolverCafe",
-    "tagline": "SOLVE • BUILD • GROW"
+    "tagline": "SOLVE • BUILD • GROW",
+    "socials": {
+      "github": "https://github.com/pwnprjapti",
+      "linkedin": "https://www.linkedin.com/company/websolvercafe",
+      "twitter": "https://x.com/websolvercafe",
+      "instagram": "https://www.instagram.com/websolvercafe",
+      "youtube": "https://www.youtube.com/@websolvercafe"
+    }
   },
-  "adminPassword": "admin123",
+  "adminPassword": "$2b$12$W9jTzfo9ekdJFwGUcJSebOHwzUh3rIkGoaShVVbD7Ui4NfeIB1aba",
   "stats": [
     {
       "label": "Projects Delivered",
@@ -327,6 +334,17 @@
   ],
   "leads": [
     {
+      "name": "Priya Sharma",
+      "email": "priya@techcorp.in",
+      "mobile": "+91 9876543210",
+      "websiteType": "Custom AI SaaS Platform",
+      "preferredContact": "WhatsApp",
+      "businessDetails": "Need an enterprise automation system.",
+      "id": "lead-1789312135707",
+      "createdAt": "13/09/2026, 20:38:55",
+      "status": "new"
+    },
+    {
       "id": "lead-1",
       "name": "Tariq Al-Mansoor",
       "email": "tariq@elitemotors.ae",
@@ -358,7 +376,13 @@
       "category": "tools",
       "description": "An internal automation engine engineered by our team to connect disparate APIs, trigger webhooks, and automate client onboarding pipelines without recurrent third-party SaaS subscriptions.",
       "image": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80",
-      "technologies": ["Node.js", "React 19", "PostgreSQL", "Redis", "Docker"],
+      "technologies": [
+        "Node.js",
+        "React 19",
+        "PostgreSQL",
+        "Redis",
+        "Docker"
+      ],
       "status": "Production Ready",
       "demoUrl": "https://example.com/demo/flow",
       "highlights": "Visual node-based canvas, webhook triggers, sub-50ms execution"
@@ -371,7 +395,13 @@
       "category": "ai",
       "description": "A proprietary RAG system developed in our AI lab that indexes internal company repositories, PDFs, and Notion docs with enterprise-grade guardrails and instant semantic answers.",
       "image": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1000&q=80",
-      "technologies": ["Python", "FastAPI", "LangChain", "Pinecone", "OpenAI GPT-4"],
+      "technologies": [
+        "Python",
+        "FastAPI",
+        "LangChain",
+        "Pinecone",
+        "OpenAI GPT-4"
+      ],
       "status": "Live Beta",
       "demoUrl": "https://example.com/demo/omnidoc",
       "highlights": "Hybrid semantic search, source citations, local model fallback"
@@ -384,7 +414,13 @@
       "category": "web",
       "description": "Built as an internal showcase product for food & beverage businesses, CafePOS features instant local barcode scanning, offline IndexedDB sync, and thermal Bluetooth bill printing.",
       "image": "https://images.unsplash.com/photo-1556742049-0a67c5574f73?auto=format&fit=crop&w=1000&q=80",
-      "technologies": ["Next.js", "Tailwind CSS", "IndexedDB", "Web Bluetooth", "Stripe Terminal"],
+      "technologies": [
+        "Next.js",
+        "Tailwind CSS",
+        "IndexedDB",
+        "Web Bluetooth",
+        "Stripe Terminal"
+      ],
       "status": "Ready to Deploy",
       "demoUrl": "https://example.com/demo/cafepos",
       "highlights": "Zero downtime offline caching, multi-counter sync, thermal printing"
@@ -397,10 +433,104 @@
       "category": "mobile",
       "description": "An internal mobile experiment crafted by our native mobile engineers showcasing 60fps animations, local biometric SQLite persistence, and Apple Watch / WearOS data sync.",
       "image": "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=1000&q=80",
-      "technologies": ["Jetpack Compose", "SwiftUI", "HealthKit", "SQLite", "Firebase"],
+      "technologies": [
+        "Jetpack Compose",
+        "SwiftUI",
+        "HealthKit",
+        "SQLite",
+        "Firebase"
+      ],
       "status": "Open Prototype",
       "demoUrl": "https://example.com/demo/pulsefit",
       "highlights": "Fluid 60fps UI, smartwatch telemetry, offline analytics"
     }
-  ]
+  ],
+  "features": [
+    {
+      "id": "feat-1",
+      "name": "User Authentication & RBAC (Role-Based Access Control)",
+      "description": "Secure JWT/Session authentication, password hashing with bcrypt, role management (Admin, Staff, Customer), profile dashboard, and session expiration.",
+      "cost": 6000,
+      "category": "Authentication"
+    },
+    {
+      "id": "feat-2",
+      "name": "Payment Gateway Integration (Razorpay / Stripe / UPI)",
+      "description": "Seamless online payment checkout supporting UPI QR, Credit/Debit cards, Net Banking, automated webhooks, payment receipt generation, and failure recovery.",
+      "cost": 8000,
+      "category": "Payments"
+    },
+    {
+      "id": "feat-3",
+      "name": "Custom Responsive UI/UX Design & Micro-Animations",
+      "description": "Bespoke modern UI crafted with Tailwind CSS / CSS3, high-contrast dark/light accents, 60fps micro-interactions, mobile-first fluid layout, and cross-browser support.",
+      "cost": 10000,
+      "category": "Frontend"
+    },
+    {
+      "id": "feat-4",
+      "name": "Admin Control & Content Management Dashboard",
+      "description": "Full-featured administrative portal with KPI metric cards, data tables, quick-search filters, modal CRUD editors, status toggles, and live system monitoring.",
+      "cost": 12000,
+      "category": "Admin & CMS"
+    },
+    {
+      "id": "feat-5",
+      "name": "E-Commerce Product Catalog, Cart & Checkout Flow",
+      "description": "Dynamic multi-category catalog, variant picker (color/size), shopping cart state persistence, discount promo codes, and multi-step streamlined checkout.",
+      "cost": 14000,
+      "category": "E-Commerce"
+    },
+    {
+      "id": "feat-6",
+      "name": "RESTful API Backend Architecture & Security Middleware",
+      "description": "Scalable Express/Node.js REST API with Helmet security headers, CORS origin whitelisting, rate limiting, request validation, and structured error logs.",
+      "cost": 9000,
+      "category": "Backend"
+    },
+    {
+      "id": "feat-7",
+      "name": "Database Schema Design & Automated Daily Backups",
+      "description": "Optimized MongoDB/PostgreSQL database models, indexed query patterns, relationship references, and automated daily data backup & recovery scripts.",
+      "cost": 7000,
+      "category": "Database"
+    },
+    {
+      "id": "feat-8",
+      "name": "WhatsApp Automation & Transactional SMS Engine",
+      "description": "Instant automated WhatsApp chat links, order confirmation alerts, customer inquiry dispatch, and SMS API integration.",
+      "cost": 5000,
+      "category": "Integrations"
+    },
+    {
+      "id": "feat-9",
+      "name": "AI-Powered Conversational Chatbot Assistant",
+      "description": "Custom trained AI chat widget integrated directly into the website to greet visitors, answer business FAQs 24/7, and capture qualified leads into the CRM.",
+      "cost": 15000,
+      "category": "AI & Automation"
+    },
+    {
+      "id": "feat-10",
+      "name": "Search Engine Optimization (SEO) & Web Vitals Speed Boost",
+      "description": "Structured JSON-LD schema, dynamic meta tags, OpenGraph social cards, sitemap.xml, robots.txt, image WebP compression, and 90+ Lighthouse score optimization.",
+      "cost": 6500,
+      "category": "SEO & Performance"
+    },
+    {
+      "id": "feat-11",
+      "name": "Push Notifications & Progressive Web App (PWA) Setup",
+      "description": "Service worker implementation for offline asset caching, app manifest for mobile home screen installation, and browser web push notifications.",
+      "cost": 7500,
+      "category": "Mobile & PWA"
+    },
+    {
+      "id": "feat-12",
+      "name": "Production Cloud Deployment, Domain DNS & SSL Certificate",
+      "description": "Deployment setup on cloud server (Render/AWS/VPS), custom domain DNS routing, automatic HTTPS/SSL certificate provisioning, and environment config.",
+      "cost": 5000,
+      "category": "DevOps"
+    }
+  ],
+  "invoices": [],
+  "agreements": []
 }

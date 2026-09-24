@@ -12,6 +12,9 @@ import { OurProject } from '../models/OurProject.js';
 import { Testimonial } from '../models/Testimonial.js';
 import { Lead } from '../models/Lead.js';
 import { Setting } from '../models/Setting.js';
+import { Feature } from '../models/Feature.js';
+import { Invoice } from '../models/Invoice.js';
+import { Agreement } from '../models/Agreement.js';
 
 dotenv.config();
 
@@ -27,7 +30,7 @@ function initLocalDb() {
     if (fs.existsSync(BACKUP_PATH)) {
       fs.copyFileSync(BACKUP_PATH, DB_PATH);
     } else {
-      fs.writeFileSync(DB_PATH, JSON.stringify({ siteSettings: {}, stats: [], services: [], portfolio: [], ourProjects: [], testimonials: [], leads: [] }, null, 2));
+      fs.writeFileSync(DB_PATH, JSON.stringify({ siteSettings: {}, stats: [], services: [], portfolio: [], ourProjects: [], testimonials: [], leads: [], features: [], invoices: [], agreements: [] }, null, 2));
     }
   }
   if (!fs.existsSync(BACKUP_PATH) && fs.existsSync(DB_PATH)) {
@@ -42,7 +45,7 @@ export function getLocalDb() {
     const raw = fs.readFileSync(DB_PATH, 'utf8');
     return JSON.parse(raw);
   } catch (e) {
-    return { siteSettings: {}, stats: [], services: [], portfolio: [], ourProjects: [], testimonials: [], leads: [] };
+    return { siteSettings: {}, stats: [], services: [], portfolio: [], ourProjects: [], testimonials: [], leads: [], features: [], invoices: [], agreements: [] };
   }
 }
 
@@ -116,6 +119,15 @@ async function seedMongoIfEmpty() {
     }
     if (local.leads && local.leads.length) {
       await Lead.insertMany(local.leads);
+    }
+    if (local.features && local.features.length) {
+      await Feature.insertMany(local.features);
+    }
+    if (local.invoices && local.invoices.length) {
+      await Invoice.insertMany(local.invoices);
+    }
+    if (local.agreements && local.agreements.length) {
+      await Agreement.insertMany(local.agreements);
     }
     
     // Setting
@@ -687,7 +699,10 @@ export async function resetDefaults() {
         OurProject.deleteMany({}),
         Testimonial.deleteMany({}),
         Lead.deleteMany({}),
-        Setting.deleteMany({})
+        Setting.deleteMany({}),
+        Feature.deleteMany({}),
+        Invoice.deleteMany({}),
+        Agreement.deleteMany({})
       ]);
       await seedMongoIfEmpty();
     } catch (e) {
@@ -695,3 +710,254 @@ export async function resetDefaults() {
     }
   }
 }
+
+// ----------------------------------------------------
+// Features & Functionalities Library CRUD (Async Hybrid)
+// ----------------------------------------------------
+export async function getFeatures() {
+  if (isMongoConnected()) {
+    try {
+      return await Feature.find().sort({ createdAt: -1 }).lean();
+    } catch (e) {
+      console.error('[MongoDB] getFeatures error:', e.message);
+    }
+  }
+  return getLocalDb().features || [];
+}
+
+export async function addFeature(featureData) {
+  const newId = 'feat-' + Date.now();
+  const doc = {
+    ...featureData,
+    id: newId,
+    cost: Number(featureData.cost) || 0,
+    category: featureData.category || 'General'
+  };
+
+  if (isMongoConnected()) {
+    try {
+      const created = await Feature.create(doc);
+      return created.toObject();
+    } catch (e) {
+      console.error('[MongoDB] addFeature error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.features) local.features = [];
+  local.features.unshift(doc);
+  saveLocalDb(local);
+  return doc;
+}
+
+export async function updateFeature(id, updated) {
+  const patch = { ...updated };
+  if (patch.cost !== undefined) {
+    patch.cost = Number(patch.cost) || 0;
+  }
+
+  if (isMongoConnected()) {
+    try {
+      await Feature.findOneAndUpdate({ id }, patch, { new: true });
+      return;
+    } catch (e) {
+      console.error('[MongoDB] updateFeature error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.features) local.features = [];
+  local.features = local.features.map(f => f.id === id ? { ...f, ...patch, id } : f);
+  saveLocalDb(local);
+}
+
+export async function deleteFeature(id) {
+  if (isMongoConnected()) {
+    try {
+      await Feature.findOneAndDelete({ id });
+      return;
+    } catch (e) {
+      console.error('[MongoDB] deleteFeature error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.features) local.features = [];
+  local.features = local.features.filter(f => f.id !== id);
+  saveLocalDb(local);
+}
+
+// ----------------------------------------------------
+// Invoices CRUD (Async Hybrid)
+// ----------------------------------------------------
+export async function getInvoices() {
+  if (isMongoConnected()) {
+    try {
+      return await Invoice.find().sort({ createdAt: -1 }).lean();
+    } catch (e) {
+      console.error('[MongoDB] getInvoices error:', e.message);
+    }
+  }
+  return getLocalDb().invoices || [];
+}
+
+export async function getInvoiceById(id) {
+  if (isMongoConnected()) {
+    try {
+      const inv = await Invoice.findOne({ id }).lean();
+      if (inv) return inv;
+    } catch (e) {
+      console.error('[MongoDB] getInvoiceById error:', e.message);
+    }
+  }
+  const local = getLocalDb();
+  return (local.invoices || []).find(inv => inv.id === id || inv.invoiceNumber === id) || null;
+}
+
+export async function addInvoice(invoiceData) {
+  const newId = invoiceData.id || ('inv-' + Date.now());
+  const doc = {
+    ...invoiceData,
+    id: newId
+  };
+
+  if (isMongoConnected()) {
+    try {
+      const created = await Invoice.create(doc);
+      return created.toObject();
+    } catch (e) {
+      console.error('[MongoDB] addInvoice error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.invoices) local.invoices = [];
+  local.invoices.unshift(doc);
+  saveLocalDb(local);
+  return doc;
+}
+
+export async function updateInvoice(id, updated) {
+  if (isMongoConnected()) {
+    try {
+      await Invoice.findOneAndUpdate({ id }, updated, { new: true, upsert: true });
+      return;
+    } catch (e) {
+      console.error('[MongoDB] updateInvoice error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.invoices) local.invoices = [];
+  const idx = local.invoices.findIndex(inv => inv.id === id);
+  if (idx !== -1) {
+    local.invoices[idx] = { ...local.invoices[idx], ...updated, id };
+  } else {
+    local.invoices.unshift({ ...updated, id });
+  }
+  saveLocalDb(local);
+}
+
+export async function deleteInvoice(id) {
+  if (isMongoConnected()) {
+    try {
+      await Invoice.findOneAndDelete({ id });
+      return;
+    } catch (e) {
+      console.error('[MongoDB] deleteInvoice error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.invoices) local.invoices = [];
+  local.invoices = local.invoices.filter(inv => inv.id !== id);
+  saveLocalDb(local);
+}
+
+// ----------------------------------------------------
+// Agreements CRUD (Async Hybrid)
+// ----------------------------------------------------
+export async function getAgreements() {
+  if (isMongoConnected()) {
+    try {
+      return await Agreement.find().sort({ createdAt: -1 }).lean();
+    } catch (e) {
+      console.error('[MongoDB] getAgreements error:', e.message);
+    }
+  }
+  return getLocalDb().agreements || [];
+}
+
+export async function getAgreementById(id) {
+  if (isMongoConnected()) {
+    try {
+      const agr = await Agreement.findOne({ id }).lean();
+      if (agr) return agr;
+    } catch (e) {
+      console.error('[MongoDB] getAgreementById error:', e.message);
+    }
+  }
+  const local = getLocalDb();
+  return (local.agreements || []).find(agr => agr.id === id || agr.agreementNumber === id) || null;
+}
+
+export async function addAgreement(agreementData) {
+  const newId = agreementData.id || ('agr-' + Date.now());
+  const doc = {
+    ...agreementData,
+    id: newId
+  };
+
+  if (isMongoConnected()) {
+    try {
+      const created = await Agreement.create(doc);
+      return created.toObject();
+    } catch (e) {
+      console.error('[MongoDB] addAgreement error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.agreements) local.agreements = [];
+  local.agreements.unshift(doc);
+  saveLocalDb(local);
+  return doc;
+}
+
+export async function updateAgreement(id, updated) {
+  if (isMongoConnected()) {
+    try {
+      await Agreement.findOneAndUpdate({ id }, updated, { new: true, upsert: true });
+      return;
+    } catch (e) {
+      console.error('[MongoDB] updateAgreement error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.agreements) local.agreements = [];
+  const idx = local.agreements.findIndex(agr => agr.id === id);
+  if (idx !== -1) {
+    local.agreements[idx] = { ...local.agreements[idx], ...updated, id };
+  } else {
+    local.agreements.unshift({ ...updated, id });
+  }
+  saveLocalDb(local);
+}
+
+export async function deleteAgreement(id) {
+  if (isMongoConnected()) {
+    try {
+      await Agreement.findOneAndDelete({ id });
+      return;
+    } catch (e) {
+      console.error('[MongoDB] deleteAgreement error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.agreements) local.agreements = [];
+  local.agreements = local.agreements.filter(agr => agr.id !== id);
+  saveLocalDb(local);
+}
+

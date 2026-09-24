@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agreement <%= agreement.agreementNumber %> | <%= siteSettings.companyName %></title>
+  <link rel="icon" type="image/png" href="/images/logo-emblem.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+      }
+      .page-container {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .page-break {
+        page-break-before: always;
+      }
+      @page {
+        size: A4;
+        margin: 14mm 16mm;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 antialiased min-h-screen py-8">
+
+  <!-- Floating Sticky Action Bar -->
+  <div class="no-print fixed top-4 right-4 z-50 flex items-center gap-3 bg-slate-900/90 backdrop-blur-md p-2.5 rounded-2xl border border-slate-700 shadow-2xl">
+    <a href="/admin#agreement" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition-colors flex items-center gap-1.5 text-decoration-none">
+      <span>← Back to Admin</span>
+    </a>
+    <button onclick="window.print()" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 shadow-lg shadow-blue-500/30 transition-all flex items-center gap-2 cursor-pointer">
+      <span>🖨️ Print / Save as PDF</span>
+    </button>
+  </div>
+
+  <!-- A4 Printable Agreement Sheet -->
+  <div class="page-container max-w-4xl mx-auto bg-white p-8 sm:p-14 rounded-3xl shadow-xl border border-slate-200 space-y-8 relative text-xs leading-relaxed text-slate-700">
+
+    <!-- Top Letterhead -->
+    <div class="flex items-center justify-between border-b-2 border-slate-900 pb-6">
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-slate-950 p-2 shadow flex items-center justify-center border border-blue-500/30">
+          <img src="/images/logo-emblem.png" alt="WebSolverCafe" class="w-full h-full object-contain" />
+        </div>
+        <div>
+          <h1 class="text-2xl font-black text-slate-900 tracking-tight font-heading">
+            <%= siteSettings.companyName || 'WebSolverCafe' %>
+          </h1>
+          <p class="text-xs font-semibold text-blue-600 tracking-wider uppercase font-mono">
+            Digital Engineering &amp; Software Solutions
+          </p>
+          <p class="text-[11px] text-slate-500">
+            <%= siteSettings.officeAddress || 'Sagar, Madhya Pradesh, India' %>
+          </p>
+        </div>
+      </div>
+
+      <div class="text-right space-y-1 font-mono text-[11px]">
+        <div class="px-3 py-1 rounded bg-slate-900 text-white font-bold inline-block">
+          CONTRACT / SLA
+        </div>
+        <p class="text-slate-900 font-bold"><%= agreement.agreementNumber %></p>
+        <p class="text-slate-500">Date: <%= agreement.agreementDate %></p>
+      </div>
+    </div>
+
+    <!-- Contract Title Header -->
+    <div class="text-center space-y-2 py-2">
+      <h2 class="text-lg sm:text-xl font-black uppercase tracking-wider text-slate-900 font-heading">
+        Master Software Development &amp; Service Level Agreement
+      </h2>
+      <p class="text-slate-500 font-mono text-[11px]">
+        Project: <strong class="text-slate-900"><%= agreement.projectTitle %></strong>
+      </p>
+    </div>
+
+    <!-- Parties Section -->
+    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+      <p>
+        This Software Development and Consulting Agreement (the <strong>"Agreement"</strong>) is entered into and made effective as of 
+        <strong class="text-slate-900"><%= agreement.effectiveDate || agreement.agreementDate %></strong> (the <strong>"Effective Date"</strong>), by and between:
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+        <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 block font-mono">
+            1. SERVICE PROVIDER
+          </span>
+          <p class="font-bold text-slate-900"><%= siteSettings.companyName || 'WebSolverCafe' %></p>
+          <p class="text-[11px] text-slate-600"><%= siteSettings.officeAddress %></p>
+          <p class="text-[11px] text-slate-600">Email: <%= siteSettings.contactEmail %> | Phone: +<%= siteSettings.whatsappNumber %></p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 block font-mono">
+            2. CLIENT / CUSTOMER
+          </span>
+          <p class="font-bold text-slate-900"><%= agreement.clientName || 'Client' %> (<%= agreement.clientTitle || 'Authorized Representative' %>)</p>
+          <% if (agreement.clientCompany) { %>
+            <p class="text-[11px] font-semibold text-slate-800"><%= agreement.clientCompany %></p>
+          <% } %>
+          <% if (agreement.clientAddress) { %>
+            <p class="text-[11px] text-slate-600"><%= agreement.clientAddress %></p>
+          <% } %>
+          <p class="text-[11px] text-slate-600">Email: <%= agreement.clientEmail || 'N/A' %> | Phone: <%= agreement.clientPhone || 'N/A' %></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 1: Scope of Work & Deliverables -->
+    <div class="space-y-3">
+      <h3 class="text-sm font-bold text-slate-900 uppercase font-heading flex items-center gap-2 border-b border-slate-200 pb-1.5">
+        <span class="w-5 h-5 rounded bg-blue-100 text-blue-700 flex items-center justify-center text-[10px] font-mono font-bold">1</span>
+        <span>Scope of Work &amp; Functional Deliverables</span>
+      </h3>
+      <p class="text-slate-600">
+        The Service Provider agrees to design, engineer, and deploy the functional software modules specified in the commercial schedule below for the Client's project titled 
+        <strong>"<%= agreement.projectTitle %>"</strong>:
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-900 text-white font-mono text-[10px] uppercase tracking-wider">
+            <tr>
+              <th class="py-2.5 px-3 w-10 text-center">#</th>
+              <th class="py-2.5 px-3">Feature &amp; Functionality Module</th>
+              <th class="py-2.5 px-3">Technical Description &amp; Deliverables</th>
+              <th class="py-2.5 px-3 text-right w-28">Valuation (₹)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <% (agreement.features || []).forEach(function(feat, idx) { %>
+              <tr class="<%= (idx % 2 === 0) ? 'bg-white' : 'bg-slate-50/70' %>">
+                <td class="py-3 px-3 text-center font-mono text-slate-400 font-bold"><%= idx + 1 %></td>
+                <td class="py-3 px-3 font-bold text-slate-900"><%= feat.name %></td>
+                <td class="py-3 px-3 text-[11px] text-slate-600 leading-relaxed"><%= feat.description %></td>
+                <td class="py-3 px-3 text-right font-mono font-semibold text-slate-800">₹<%= Number(feat.cost || 0).toLocaleString('en-IN') %></td>
+              </tr>
+            <% }); %>
+
+            <% if (!agreement.features || agreement.features.length === 0) { %>
+              <tr>
+                <td colspan="4" class="py-4 text-center text-slate-400">No specific features selected. General software consulting terms apply.</td>
+              </tr>
+            <% } %>
+          </tbody>
+          <tfoot class="bg-slate-50 font-bold text-slate-900 border-t border-slate-200">
+            <tr>
+              <td colspan="3" class="py-2.5 px-4 text-right uppercase tracking-wider font-mono text-[11px]">Total Project Commercial Value:</td>
+              <td class="py-2.5 px-3 text-right font-mono text-blue-700 text-sm">₹<%= Number(agreement.totalCost || 0).toLocaleString('en-IN') %></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <% if (agreement.scopeOfWorkTerms) { %>
+        <div class="p-3 bg-slate-50 rounded-xl text-[11px] text-slate-600 border border-slate-200">
+          <strong class="text-slate-800">Additional Scope Terms:</strong> <%= agreement.scopeOfWorkTerms %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Section 2: Timeline & Milestones -->
+    <div class="space-y-3">
+      <h3 class="text-sm font-bold text-slate-900 uppercase font-heading flex items-center gap-2 border-b border-slate-200 pb-1.5">
+        <span class="w-5 h-5 rounded bg-blue-100 text-blue-700 flex items-center justify-center text-[10px] font-mono font-bold">2</span>
+        <span>Project Timeline, Milestones &amp; Payment Schedule</span>
+      </h3>
+      
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <span class="font-bold text-slate-900 block">Project Delivery Timeline:</span>
+          <p class="text-slate-600 font-medium"><%= agreement.timeline || '4 - 6 Weeks from signing and asset handover' %></p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <span class="font-bold text-slate-900 block">Complimentary Warranty &amp; Bug Support:</span>
+          <p class="text-slate-600 font-medium"><%= agreement.warrantyPeriod || '30 Days post-deployment free bug support' %></p>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+        <span class="font-bold text-slate-900 block text-xs">Payment Terms &amp; Structured Installments:</span>
+        <% if (agreement.paymentSchedule) { %>
+          <div class="whitespace-pre-line text-slate-600 text-[11px] leading-relaxed"><%= agreement.paymentSchedule %></div>
+        <% } else { %>
+          <ul class="list-disc list-inside space-y-1 text-slate-600 text-[11px]">
+            <li><strong>Milestone 1 (40% Advance):</strong> Due upon signing of this Agreement prior to kickoff.</li>
+            <li><strong>Milestone 2 (40% Staging Approval):</strong> Due upon functional demonstration on staging server.</li>
+            <li><strong>Milestone 3 (20% Final Handover):</strong> Due prior to final production deployment &amp; code release.</li>
+          </ul>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Section 3: Legal Terms & Intellectual Property -->
+    <div class="space-y-4">
+      <h3 class="text-sm font-bold text-slate-900 uppercase font-heading flex items-center gap-2 border-b border-slate-200 pb-1.5">
+        <span class="w-5 h-5 rounded bg-blue-100 text-blue-700 flex items-center justify-center text-[10px] font-mono font-bold">3</span>
+        <span>Standard Legal Terms &amp; Intellectual Property</span>
+      </h3>
+
+      <div class="space-y-3 text-[11px] text-slate-600 leading-relaxed">
+        <div>
+          <strong class="text-slate-900">3.1 Intellectual Property &amp; Source Code Ownership:</strong>
+          <p><%= agreement.intellectualPropertyTerms || 'Upon 100% receipt of all agreed milestone payments, all custom source code, assets, and design deliverables developed exclusively for the Client will be transferred to the Client. WebSolverCafe retains ownership of pre-existing reusable core libraries, templates, and general design patterns.' %></p>
+        </div>
+
+        <div>
+          <strong class="text-slate-900">3.2 Confidentiality &amp; Non-Disclosure:</strong>
+          <p><%= agreement.confidentialityTerms || 'Both parties agree to treat all business, financial, and technical proprietary information disclosed during this project as strictly confidential, during the term of this Agreement and for a period of two (2) years thereafter.' %></p>
+        </div>
+
+        <div>
+          <strong class="text-slate-900">3.3 Change Requests &amp; Scope Expansion:</strong>
+          <p>Any features, revisions, or technical requirements requested by the Client outside the agreed Scope of Work in Section 1 will be assessed separately as a Change Request at WebSolverCafe\'s standard hourly/module development rate.</p>
+        </div>
+
+        <div>
+          <strong class="text-slate-900">3.4 Termination &amp; Governing Law:</strong>
+          <p><%= agreement.terminationTerms || 'Either party may terminate this agreement with seven (7) days written notice. In the event of termination, the Client shall pay for all work completed up to the date of termination.' %> This Agreement shall be governed by and construed in accordance with the laws of India, under the exclusive jurisdiction of the courts of <strong><%= agreement.governingLaw || 'Sagar, Madhya Pradesh' %></strong>.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Signatures & Authority Block -->
+    <div class="pt-8 border-t-2 border-slate-900 space-y-6">
+      <p class="text-center italic text-slate-500 text-[11px]">
+        IN WITNESS WHEREOF, the Parties hereto have caused this Software Development Agreement to be duly executed by their authorized representatives.
+      </p>
+
+      <div class="grid grid-cols-2 gap-8 pt-4">
+        <!-- Provider Signature -->
+        <div class="space-y-6 p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block font-mono">FOR SERVICE PROVIDER</span>
+            <p class="font-bold text-slate-900"><%= siteSettings.companyName || 'WebSolverCafe' %></p>
+          </div>
+          <div class="h-12 border-b border-dashed border-slate-400 flex items-end pb-1">
+            <span class="text-[11px] font-mono text-slate-400">Authorized Digital Signature</span>
+          </div>
+          <div class="space-y-0.5 text-[11px] text-slate-600">
+            <p><span class="font-medium text-slate-800">Signatory:</span> Director / Lead Architect</p>
+            <p><span class="font-medium text-slate-800">Date:</span> <%= agreement.agreementDate %></p>
+          </div>
+        </div>
+
+        <!-- Client Signature -->
+        <div class="space-y-6 p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block font-mono">FOR CLIENT</span>
+            <p class="font-bold text-slate-900"><%= agreement.clientCompany || agreement.clientName || 'Client Organization' %></p>
+          </div>
+          <div class="h-12 border-b border-dashed border-slate-400 flex items-end pb-1">
+            <span class="text-[11px] font-mono text-slate-400">Client Authorized Signature</span>
+          </div>
+          <div class="space-y-0.5 text-[11px] text-slate-600">
+            <p><span class="font-medium text-slate-800">Name:</span> <%= agreement.clientName || 'Authorized Signatory' %></p>
+            <p><span class="font-medium text-slate-800">Designation:</span> <%= agreement.clientTitle || 'Authorized Representative' %></p>
+            <p><span class="font-medium text-slate-800">Date:</span> <%= agreement.agreementDate %></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

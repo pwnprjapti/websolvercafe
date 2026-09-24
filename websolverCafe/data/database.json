@@ -444,5 +444,93 @@
       "demoUrl": "https://example.com/demo/pulsefit",
       "highlights": "Fluid 60fps UI, smartwatch telemetry, offline analytics"
     }
-  ]
+  ],
+  "features": [
+    {
+      "id": "feat-1",
+      "name": "User Authentication & RBAC (Role-Based Access Control)",
+      "description": "Secure JWT/Session authentication, password hashing with bcrypt, role management (Admin, Staff, Customer), profile dashboard, and session expiration.",
+      "cost": 6000,
+      "category": "Authentication"
+    },
+    {
+      "id": "feat-2",
+      "name": "Payment Gateway Integration (Razorpay / Stripe / UPI)",
+      "description": "Seamless online payment checkout supporting UPI QR, Credit/Debit cards, Net Banking, automated webhooks, payment receipt generation, and failure recovery.",
+      "cost": 8000,
+      "category": "Payments"
+    },
+    {
+      "id": "feat-3",
+      "name": "Custom Responsive UI/UX Design & Micro-Animations",
+      "description": "Bespoke modern UI crafted with Tailwind CSS / CSS3, high-contrast dark/light accents, 60fps micro-interactions, mobile-first fluid layout, and cross-browser support.",
+      "cost": 10000,
+      "category": "Frontend"
+    },
+    {
+      "id": "feat-4",
+      "name": "Admin Control & Content Management Dashboard",
+      "description": "Full-featured administrative portal with KPI metric cards, data tables, quick-search filters, modal CRUD editors, status toggles, and live system monitoring.",
+      "cost": 12000,
+      "category": "Admin & CMS"
+    },
+    {
+      "id": "feat-5",
+      "name": "E-Commerce Product Catalog, Cart & Checkout Flow",
+      "description": "Dynamic multi-category catalog, variant picker (color/size), shopping cart state persistence, discount promo codes, and multi-step streamlined checkout.",
+      "cost": 14000,
+      "category": "E-Commerce"
+    },
+    {
+      "id": "feat-6",
+      "name": "RESTful API Backend Architecture & Security Middleware",
+      "description": "Scalable Express/Node.js REST API with Helmet security headers, CORS origin whitelisting, rate limiting, request validation, and structured error logs.",
+      "cost": 9000,
+      "category": "Backend"
+    },
+    {
+      "id": "feat-7",
+      "name": "Database Schema Design & Automated Daily Backups",
+      "description": "Optimized MongoDB/PostgreSQL database models, indexed query patterns, relationship references, and automated daily data backup & recovery scripts.",
+      "cost": 7000,
+      "category": "Database"
+    },
+    {
+      "id": "feat-8",
+      "name": "WhatsApp Automation & Transactional SMS Engine",
+      "description": "Instant automated WhatsApp chat links, order confirmation alerts, customer inquiry dispatch, and SMS API integration.",
+      "cost": 5000,
+      "category": "Integrations"
+    },
+    {
+      "id": "feat-9",
+      "name": "AI-Powered Conversational Chatbot Assistant",
+      "description": "Custom trained AI chat widget integrated directly into the website to greet visitors, answer business FAQs 24/7, and capture qualified leads into the CRM.",
+      "cost": 15000,
+      "category": "AI & Automation"
+    },
+    {
+      "id": "feat-10",
+      "name": "Search Engine Optimization (SEO) & Web Vitals Speed Boost",
+      "description": "Structured JSON-LD schema, dynamic meta tags, OpenGraph social cards, sitemap.xml, robots.txt, image WebP compression, and 90+ Lighthouse score optimization.",
+      "cost": 6500,
+      "category": "SEO & Performance"
+    },
+    {
+      "id": "feat-11",
+      "name": "Push Notifications & Progressive Web App (PWA) Setup",
+      "description": "Service worker implementation for offline asset caching, app manifest for mobile home screen installation, and browser web push notifications.",
+      "cost": 7500,
+      "category": "Mobile & PWA"
+    },
+    {
+      "id": "feat-12",
+      "name": "Production Cloud Deployment, Domain DNS & SSL Certificate",
+      "description": "Deployment setup on cloud server (Render/AWS/VPS), custom domain DNS routing, automatic HTTPS/SSL certificate provisioning, and environment config.",
+      "cost": 5000,
+      "category": "DevOps"
+    }
+  ],
+  "invoices": [],
+  "agreements": []
 }

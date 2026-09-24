@@ -147,6 +147,45 @@
 
       <button
         type="button"
+        onclick="switchTab('invoice')"
+        data-tab="invoice"
+        id="tabBtn-invoice"
+        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
+      >
+        <span>📄 Generate Invoice</span>
+        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
+          <%= (invoices || []).length %>
+        </span>
+      </button>
+
+      <button
+        type="button"
+        onclick="switchTab('agreement')"
+        data-tab="agreement"
+        id="tabBtn-agreement"
+        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
+      >
+        <span>📜 Generate Agreement</span>
+        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
+          <%= (agreements || []).length %>
+        </span>
+      </button>
+
+      <button
+        type="button"
+        onclick="switchTab('features')"
+        data-tab="features"
+        id="tabBtn-features"
+        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
+      >
+        <span>⚡ Features Library</span>
+        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
+          <%= (features || []).length %>
+        </span>
+      </button>
+
+      <button
+        type="button"
         onclick="switchTab('settings')"
         data-tab="settings"
         id="tabBtn-settings"
@@ -969,6 +1008,15 @@
 
     </div>
 
+    <!-- ================= TAB: GENERATE INVOICE ================= -->
+    <%- include('partials/invoiceTab') %>
+
+    <!-- ================= TAB: GENERATE AGREEMENT ================= -->
+    <%- include('partials/agreementTab') %>
+
+    <!-- ================= TAB: FEATURES & PRICING LIBRARY ================= -->
+    <%- include('partials/featuresTab') %>
+
   </div>
 
   <!-- ================= EDIT SERVICE MODAL ================= -->
@@ -1244,6 +1292,13 @@
       </form>
     </div>
   </div>
+
+  <!-- ================= INVOICE, AGREEMENT & FEATURE MODALS ================= -->
+  <%- include('partials/invoiceAgreementModals') %>
+
+  <!-- Features Data Script for Client-side calculations -->
+  <script type="application/json" id="featuresLibraryData"><%- JSON.stringify(features || []).replace(/</g, '\\u003c') %></script>
+  <script src="/js/admin-tools.js"></script>
 
   <script>
     function switchTab(tabId) {
