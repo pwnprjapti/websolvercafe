@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
           (service.deliverables || []).forEach(d => {
             const div = document.createElement('div');
             div.className = 'flex items-start gap-2 text-xs text-slate-300';
-            div.innerHTML = `<span class="text-gold-400 font-bold">✓</span> <span>${d}</span>`;
+            div.innerHTML = `<svg class="w-3.5 h-3.5 text-blue-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg> <span>${d}</span>`;
             delContainer.appendChild(div);
           });
 
@@ -290,7 +290,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const botDiv = document.createElement('div');
         botDiv.className = 'flex gap-2.5 justify-start';
         botDiv.innerHTML = `
-          <div class="w-6 h-6 rounded-lg bg-[#060F1A] border border-gold-500/20 text-gold-400 flex items-center justify-center shrink-0 mt-0.5 text-xs">🤖</div>
+          <div class="w-6 h-6 rounded-lg bg-[#060F1A] border border-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" stroke-width="2"/><rect x="9" y="9" width="6" height="6" stroke-width="2"/></svg>
+          </div>
           <div class="p-3 rounded-2xl max-w-[80%] leading-relaxed bg-[#060F1A]/90 border border-white/10 text-slate-200 rounded-tl-xs">
             <p>${escapeHtml(reply)}</p>
             <span class="block text-[9px] mt-1 text-slate-500">Just now</span>

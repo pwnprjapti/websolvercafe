@@ -44,7 +44,8 @@
       <span>← Back to Admin</span>
     </a>
     <button onclick="window.print()" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 shadow-lg shadow-blue-500/30 transition-all flex items-center gap-2 cursor-pointer">
-      <span>🖨️ Print / Save as PDF</span>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+      <span>Print / Save as PDF</span>
     </button>
   </div>
 
@@ -132,7 +133,7 @@
         <% if (proposal.executiveSummary) { %>
           <div class="space-y-1.5">
             <h3 class="text-xs font-bold text-slate-900 uppercase font-heading flex items-center gap-1.5">
-              <span class="text-blue-600">✦</span> 1. Executive Summary &amp; Objective
+              <svg class="w-3.5 h-3.5 text-blue-600 inline shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg> 1. Executive Summary &amp; Objective
             </h3>
             <p class="text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200">
               <%= proposal.executiveSummary %>
@@ -143,7 +144,7 @@
         <% if (proposal.proposedSolution) { %>
           <div class="space-y-1.5">
             <h3 class="text-xs font-bold text-slate-900 uppercase font-heading flex items-center gap-1.5">
-              <span class="text-blue-600">✦</span> 2. Proposed Solution &amp; Technical Approach
+              <svg class="w-3.5 h-3.5 text-blue-600 inline shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg> 2. Proposed Solution &amp; Technical Approach
             </h3>
             <p class="text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200">
               <%= proposal.proposedSolution %>
@@ -169,7 +170,7 @@
     <!-- Scope of Work & Deliverables Table -->
     <div class="space-y-3">
       <h3 class="text-xs font-bold text-slate-900 uppercase font-heading flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
-        <span class="text-blue-600">✦</span> 3. Scope of Work &amp; Module Specifications
+        <svg class="w-3.5 h-3.5 text-blue-600 inline shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg> 3. Scope of Work &amp; Module Specifications
       </h3>
 
       <div class="overflow-x-auto rounded-xl border border-slate-200">
@@ -205,7 +206,7 @@
     <!-- Project Delivery Roadmap -->
     <div class="space-y-3">
       <h3 class="text-xs font-bold text-slate-900 uppercase font-heading flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
-        <span class="text-blue-600">✦</span> 4. Project Delivery Phases &amp; Timeline
+        <svg class="w-3.5 h-3.5 text-blue-600 inline shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg> 4. Project Delivery Phases &amp; Timeline
       </h3>
 
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-[11px]">
@@ -236,7 +237,7 @@
     <!-- Commercials & Investment Summary -->
     <div class="space-y-3">
       <h3 class="text-xs font-bold text-slate-900 uppercase font-heading flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
-        <span class="text-blue-600">✦</span> 5. Commercials &amp; Investment Summary
+        <svg class="w-3.5 h-3.5 text-blue-600 inline shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg> 5. Commercials &amp; Investment Summary
       </h3>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">

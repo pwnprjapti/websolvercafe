@@ -38,22 +38,24 @@
       <% if (typeof mongoConnected !== 'undefined' && mongoConnected) { %>
         <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-[11px] font-mono text-emerald-300">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>🍃 MongoDB Active</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+          <span>MongoDB Active</span>
         </span>
       <% } else { %>
         <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-sky-950/60 border border-blue-500/40 text-[11px] font-mono text-sky-300" title="Running on local JSON fallback while waiting for MongoDB connection">
           <span class="w-2 h-2 rounded-full bg-blue-400"></span>
-          <span>📁 Local JSON Storage</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+          <span>Local JSON Storage</span>
         </span>
       <% } %>
 
       <a
         href="/"
         target="_blank"
-        class="px-3.5 py-1.5 rounded-xl bg-[#060B14] border border-white/10 text-xs font-semibold text-slate-200 hover:text-blue-400 hover:border-blue-500/30 transition-colors flex items-center gap-1.5 text-decoration-none"
+        class="px-3.5 py-1.5 rounded-xl bg-[#060B14] border border-white/10 text-xs font-semibold text-slate-200 hover:text-blue-400 hover:border-blue-500/30 transition-colors flex items-center gap-1.5 text-decoration-none group"
       >
         <span>View Live Site</span>
-        <span>↗</span>
+        <svg class="w-3 h-3 text-slate-400 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
       </a>
 
       <a
@@ -69,8 +71,13 @@
   <% if (typeof msg !== 'undefined' && msg) { %>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 w-full">
       <div class="p-3 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 text-xs text-emerald-300 flex items-center justify-between">
-        <span>✓ <%= msg %></span>
-        <button onclick="this.parentElement.remove()" class="text-emerald-400 font-bold px-2">✕</button>
+        <span class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          <%= msg %>
+        </span>
+        <button onclick="this.parentElement.remove()" class="p-1 rounded-lg hover:bg-emerald-900/40 text-emerald-400 transition-colors cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
       </div>
     </div>
   <% } %>
@@ -87,7 +94,8 @@
         id="tabBtn-leads"
         class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer btn-gold shadow-md"
       >
-        <span>👥 Client Inquiries</span>
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        <span>Client Inquiries</span>
         <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-black/20 text-black">
           <%= leads.length %>
         </span>
@@ -100,7 +108,8 @@
         id="tabBtn-services"
         class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
       >
-        <span>⚡ Services Manager</span>
+        <svg class="w-4 h-4 shrink-0 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        <span>Services Manager</span>
         <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
           <%= services.length %>
         </span>
@@ -113,7 +122,8 @@
         id="tabBtn-portfolio"
         class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
       >
-        <span>📁 Portfolio Projects</span>
+        <svg class="w-4 h-4 shrink-0 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+        <span>Portfolio Projects</span>
         <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
           <%= portfolio.length %>
         </span>
@@ -126,7 +136,8 @@
         id="tabBtn-our-projects"
         class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
       >
-        <span>🚀 Our In-House Projects</span>
+        <svg class="w-4 h-4 shrink-0 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <span>Our In-House Projects</span>
         <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
           <%= (ourProjects || []).length %>
         </span>
@@ -139,7 +150,8 @@
         id="tabBtn-testimonials"
         class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
       >
-        <span>⭐ Testimonials</span>
+        <svg class="w-4 h-4 shrink-0 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        <span>Testimonials</span>
         <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
           <%= testimonials.length %>
         </span>
@@ -152,7 +164,8 @@
         id="tabBtn-invoice"
         class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
       >
-        <span>📄 Generate Invoice</span>
+        <svg class="w-4 h-4 shrink-0 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span>Generate Invoice</span>
         <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
           <%= (invoices || []).length %>
         </span>
@@ -165,7 +178,8 @@
         id="tabBtn-agreement"
         class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
       >
-        <span>📜 Generate Agreement</span>
+        <svg class="w-4 h-4 shrink-0 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        <span>Generate Agreement</span>
         <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
           <%= (agreements || []).length %>
         </span>
@@ -178,7 +192,8 @@
         id="tabBtn-proposal"
         class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
       >
-        <span>📋 Generate Proposal</span>
+        <svg class="w-4 h-4 shrink-0 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <span>Generate Proposal</span>
         <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
           <%= (proposals || []).length %>
         </span>
@@ -191,7 +206,8 @@
         id="tabBtn-features"
         class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
       >
-        <span>⚡ Features Library</span>
+        <svg class="w-4 h-4 shrink-0 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+        <span>Features Library</span>
         <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
           <%= (features || []).length %>
         </span>
@@ -204,7 +220,8 @@
         id="tabBtn-settings"
         class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
       >
-        <span>⚙️ Site Settings</span>
+        <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>Site Settings</span>
       </button>
     </div>
 
@@ -269,7 +286,8 @@
                       class="px-3 py-1.5 rounded-xl bg-whatsapp-600 hover:bg-whatsapp-500 text-white text-xs font-bold transition-colors flex items-center gap-1.5 text-decoration-none"
                       title="Open WhatsApp Chat"
                     >
-                      <span>💬 WhatsApp</span>
+                      <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                      <span>WhatsApp</span>
                     </a>
                   <% } %>
 
@@ -277,10 +295,10 @@
                   <form action="/admin/leads/delete/<%= lead.id %>" method="POST" onsubmit="return confirm('Delete this inquiry?');" class="inline">
                     <button
                       type="submit"
-                      class="p-1.5 rounded-xl bg-red-950/40 border border-red-500/20 text-red-400 hover:bg-red-900/60 transition-colors cursor-pointer"
+                      class="p-1.5 rounded-xl bg-red-950/40 border border-red-500/20 text-red-400 hover:bg-red-900/60 transition-colors cursor-pointer flex items-center justify-center"
                       title="Delete Lead"
                     >
-                      🗑️
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                     </button>
                   </form>
                 </div>
@@ -412,7 +430,19 @@
           <div class="p-6 rounded-3xl bg-[#0B1F33]/90 border border-white/10 hover:border-gold-500/30 transition-all space-y-4 shadow-xl flex flex-col justify-between">
             <div class="space-y-3">
               <div class="flex items-center justify-between">
-                <span class="text-2xl"><% if (service.iconName === 'Smartphone') { %>📱<% } else if (service.iconName === 'Apple') { %>🍎<% } else if (service.iconName === 'Bot') { %>🤖<% } else if (service.iconName === 'Globe') { %>🌐<% } else { %>⚡<% } %></span>
+                <div class="p-2 rounded-xl bg-[#060F1A] border border-blue-500/25 text-blue-400 flex items-center justify-center">
+                  <% if (service.iconName === 'Smartphone') { %>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2" stroke-width="2"/><line x1="12" y1="18" x2="12.01" y2="18" stroke-width="2"/></svg>
+                  <% } else if (service.iconName === 'Apple') { %>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                  <% } else if (service.iconName === 'Bot') { %>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2" stroke-width="2"/><circle cx="12" cy="5" r="2" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 7v4m-4 5h.01m7.99 0h.01"/></svg>
+                  <% } else if (service.iconName === 'Globe') { %>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="2"/><line x1="2" y1="12" x2="22" y2="12" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                  <% } else { %>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                  <% } %>
+                </div>
                 <span class="text-[11px] font-mono text-gold-300 px-3 py-1 rounded-full bg-[#060F1A] border border-gold-500/20"><%= service.timeline %></span>
               </div>
               <h4 class="text-lg font-bold text-white font-heading"><%= service.title %></h4>
@@ -432,7 +462,8 @@
                 class="px-3 py-1.5 rounded-xl bg-gold-500/10 border border-gold-500/30 text-xs font-semibold text-gold-300 hover:bg-gold-500/20 transition-colors cursor-pointer flex items-center gap-1.5"
                 title="Edit Service"
               >
-                <span>✏️ Edit</span>
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                <span>Edit</span>
               </button>
               <form action="/admin/services/delete/<%= service.id %>" method="POST" onsubmit="return confirm('Delete service <%= service.title %>?');">
                 <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-950/40 border border-red-500/30 text-xs font-semibold text-red-400 hover:bg-red-900/60 transition-colors cursor-pointer">
@@ -551,7 +582,7 @@
                 <h4 class="text-base font-bold text-white font-heading"><%= p.title %></h4>
                 <p class="text-[11px] text-gold-400 font-semibold"><%= p.client %></p>
                 <p class="text-xs text-slate-300 line-clamp-2"><%= p.description %></p>
-                <p class="text-xs text-emerald-400 font-semibold">📈 <%= p.results %></p>
+                <p class="text-xs text-emerald-400 font-semibold flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg> <span><%= p.results %></span></p>
               </div>
 
               <div class="pt-3 border-t border-white/5 flex items-center justify-between">
@@ -564,10 +595,11 @@
                   <button
                     type="button"
                     onclick="openEditProjectModal('<%= p.id %>')"
-                    class="px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/30 text-[11px] font-semibold text-gold-300 hover:bg-gold-500/20 transition-colors cursor-pointer flex items-center gap-1"
+                    class="px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/30 text-[11px] font-semibold text-gold-300 hover:bg-gold-500/20 transition-colors cursor-pointer flex items-center gap-1.5"
                     title="Edit Project"
                   >
-                    <span>✏️ Edit</span>
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                    <span>Edit</span>
                   </button>
                   <form action="/admin/portfolio/delete/<%= p.id %>" method="POST" onsubmit="return confirm('Delete project <%= p.title %>?');">
                     <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-950/40 border border-red-500/30 text-[11px] text-red-400 hover:bg-red-900/60 cursor-pointer">
@@ -626,7 +658,7 @@
             <div class="space-y-1">
               <label class="text-xs font-semibold text-slate-300">Category *</label>
               <select name="category" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400">
-                <optgroup label="🌐 Websites &amp; Web Portals">
+                <optgroup label="Websites &amp; Web Portals">
                   <option value="website" selected>Custom Website / Web Portal</option>
                   <option value="ecommerce">E-Commerce / Online Store</option>
                   <option value="business-website">Business / Corporate Website</option>
@@ -634,21 +666,21 @@
                   <option value="web-app">Full-Stack Web Application</option>
                   <option value="portfolio-site">Portfolio / Creative Showcase</option>
                 </optgroup>
-                <optgroup label="🚀 SaaS &amp; Cloud Platforms">
+                <optgroup label="SaaS &amp; Cloud Platforms">
                   <option value="saas">SaaS Product / Cloud Platform</option>
                   <option value="crm-erp">CRM &amp; ERP Management System</option>
                   <option value="dashboard">Analytics &amp; Admin Dashboard</option>
                 </optgroup>
-                <optgroup label="🤖 AI &amp; Automation">
+                <optgroup label="AI &amp; Automation Systems">
                   <option value="ai">AI Innovation / Autonomous Agent</option>
                   <option value="automation">Workflow &amp; Bot Automation</option>
                   <option value="chatbot">AI Chatbot / Virtual Assistant</option>
                 </optgroup>
-                <optgroup label="📱 Mobile &amp; Cross-Platform">
+                <optgroup label="Mobile &amp; Cross-Platform Apps">
                   <option value="mobile">Mobile Application (iOS &amp; Android)</option>
                   <option value="pwa">Progressive Web App (PWA)</option>
                 </optgroup>
-                <optgroup label="🛠️ Retail, Tools &amp; Other">
+                <optgroup label="Retail, Tools &amp; Infrastructure">
                   <option value="pos">Retail &amp; POS Billing Solution</option>
                   <option value="tools">Developer Tools &amp; Utilities</option>
                   <option value="api">API &amp; Backend Microservice</option>
@@ -718,7 +750,7 @@
               <p class="text-[11px] font-medium text-sky-300 line-clamp-1"><%= op.tagline %></p>
               <p class="text-xs text-slate-400 line-clamp-2"><%= op.description %></p>
               <% if (op.highlights) { %>
-                <p class="text-[10px] text-slate-300 line-clamp-1 bg-[#060F1A] px-2 py-1 rounded-lg border border-white/5">✦ <%= op.highlights %></p>
+                <p class="text-[10px] text-slate-300 line-clamp-1 bg-[#060F1A] px-2 py-1 rounded-lg border border-white/5 flex items-center gap-1.5"><svg class="w-3 h-3 text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M3 9h2m-2 6h2m16-6h2m-2 6h2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg> <span><%= op.highlights %></span></p>
               <% } %>
             </div>
 
@@ -732,10 +764,11 @@
                 <button
                   type="button"
                   onclick="openEditOurProjectModal('<%= op.id %>')"
-                  class="px-2.5 py-1 rounded-lg bg-blue-500/10 border border-blue-500/30 text-[11px] text-blue-300 hover:bg-blue-500/20 cursor-pointer flex items-center gap-1"
+                  class="px-2.5 py-1 rounded-lg bg-blue-500/10 border border-blue-500/30 text-[11px] text-blue-300 hover:bg-blue-500/20 cursor-pointer flex items-center gap-1.5"
                   title="Edit In-House Project"
                 >
-                  <span>✏️ Edit</span>
+                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                  <span>Edit</span>
                 </button>
                 <form action="/admin/our-projects/delete/<%= op.id %>" method="POST" onsubmit="return confirm('Delete in-house project <%= op.title %>?');">
                   <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-950/40 border border-red-500/30 text-[11px] text-red-400 hover:bg-red-900/60 cursor-pointer">
@@ -813,8 +846,10 @@
         <% testimonials.forEach(function(t) { %>
           <div class="p-6 rounded-3xl bg-[#0B1F33]/90 border border-white/10 space-y-4 shadow-xl flex flex-col justify-between">
             <div class="space-y-3">
-              <div class="flex items-center gap-1 text-gold-400 text-sm">
-                ★★★★★
+              <div class="flex items-center gap-1 text-gold-400">
+                <% for (let i = 0; i < 5; i++) { %>
+                  <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                <% } %>
               </div>
               <p class="text-xs text-slate-300 italic leading-relaxed">
                 "<%= t.content %>"
@@ -831,8 +866,8 @@
               </div>
 
               <form action="/admin/testimonials/delete/<%= t.id %>" method="POST" onsubmit="return confirm('Delete testimonial?');">
-                <button type="submit" class="p-1.5 rounded-lg text-red-400 hover:bg-red-950/40 cursor-pointer text-xs" title="Delete">
-                  🗑️
+                <button type="submit" class="p-1.5 rounded-lg text-red-400 hover:bg-red-950/40 cursor-pointer text-xs flex items-center justify-center transition-colors" title="Delete">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                 </button>
               </form>
             </div>
@@ -972,15 +1007,17 @@
             type="submit"
             class="btn-gold px-6 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer shadow-md"
           >
-            <span>💾 Save Site Settings</span>
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+            <span>Save Site Settings</span>
           </button>
         </div>
       </form>
 
       <!-- Change Admin Password Form -->
       <form action="/admin/password" method="POST" class="p-6 sm:p-8 rounded-3xl bg-[#0B1F33]/90 border border-white/10 space-y-4">
-        <h4 class="text-sm font-bold text-white font-heading">
-          🔑 Change Admin Password
+        <h4 class="text-sm font-bold text-white font-heading flex items-center gap-2">
+          <svg class="w-4 h-4 text-gold-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+          <span>Change Admin Password</span>
         </h4>
 
         <div class="flex flex-col sm:flex-row items-center gap-3">
@@ -1004,7 +1041,8 @@
       <!-- Reset Database Zone -->
       <div class="p-6 rounded-3xl bg-red-950/20 border border-red-500/20 space-y-3">
         <div class="flex items-center gap-2 text-red-400 font-bold text-sm">
-          <span>⚠️ Reset to Factory Defaults</span>
+          <svg class="w-4 h-4 shrink-0 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <span>Reset to Factory Defaults</span>
         </div>
         <p class="text-xs text-slate-400 leading-relaxed">
           If you ever want to reset all services, portfolio items, and sample testimonials back to original seed data, click below.
@@ -1012,9 +1050,10 @@
         <form action="/admin/reset" method="POST" onsubmit="return confirm('Are you sure you want to reset all data back to factory defaults?');">
           <button
             type="submit"
-            class="px-4 py-2 rounded-xl text-xs font-semibold text-red-400 bg-red-950/40 border border-red-500/40 hover:bg-red-900/40 transition-colors cursor-pointer flex items-center gap-1.5"
+            class="px-4 py-2 rounded-xl text-xs font-semibold text-red-400 bg-red-950/40 border border-red-500/40 hover:bg-red-900/40 transition-colors cursor-pointer flex items-center gap-2"
           >
-            <span>🔄 Reset All Data</span>
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>Reset All Data</span>
           </button>
         </form>
       </div>
@@ -1041,12 +1080,13 @@
       <div class="flex items-center justify-between pb-3 border-b border-white/10">
         <div>
           <h3 class="text-lg font-bold text-white font-heading flex items-center gap-2">
-            <span>✏️</span> Edit Service
+            <svg class="w-4 h-4 text-gold-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            <span>Edit Service</span>
           </h3>
           <p class="text-xs text-slate-400">Update service information and deliverables</p>
         </div>
-        <button type="button" onclick="closeEditServiceModal()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer text-sm">
-          ✕
+        <button type="button" onclick="closeEditServiceModal()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
@@ -1066,13 +1106,13 @@
           <div class="space-y-1">
             <label class="text-xs font-semibold text-slate-300">Icon Type</label>
             <select id="editServiceIcon" name="iconName" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400">
-              <option value="Globe">🌐 Globe / Web</option>
-              <option value="Smartphone">📱 Smartphone / Mobile</option>
-              <option value="Bot">🤖 Bot / AI Automation</option>
-              <option value="Apple">🍎 Apple / iOS Dev</option>
-              <option value="Zap">⚡ Zap / High Performance</option>
-              <option value="Code">💻 Code / Custom Engineering</option>
-              <option value="Shield">🛡️ Shield / Security & DevOps</option>
+              <option value="Globe">Globe / Web Architecture</option>
+              <option value="Smartphone">Smartphone / Mobile App</option>
+              <option value="Bot">Bot / AI Automation</option>
+              <option value="Apple">Apple / iOS Engineering</option>
+              <option value="Zap">Zap / Cloud & High Performance</option>
+              <option value="Code">Code / Custom Full-Stack</option>
+              <option value="Shield">Shield / Security & DevOps</option>
             </select>
           </div>
           <div class="space-y-1">
@@ -1120,12 +1160,13 @@
       <div class="flex items-center justify-between pb-3 border-b border-white/10">
         <div>
           <h3 class="text-lg font-bold text-white font-heading flex items-center gap-2">
-            <span>✏️</span> Edit Portfolio Project
+            <svg class="w-4 h-4 text-gold-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            <span>Edit Portfolio Project</span>
           </h3>
           <p class="text-xs text-slate-400">Update project details, client showcase, and metrics</p>
         </div>
-        <button type="button" onclick="closeEditProjectModal()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer text-sm">
-          ✕
+        <button type="button" onclick="closeEditProjectModal()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
@@ -1209,8 +1250,8 @@
           <h3 class="text-lg font-bold text-white font-heading">Edit In-House Project / Product</h3>
           <p class="text-xs text-slate-400">Update project details, category, technologies, and demo links.</p>
         </div>
-        <button type="button" onclick="closeEditOurProjectModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center text-sm cursor-pointer">
-          ✕
+        <button type="button" onclick="closeEditOurProjectModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
@@ -1234,7 +1275,7 @@
           <div class="space-y-1">
             <label class="text-xs font-semibold text-slate-300">Category *</label>
             <select id="editOurProjectCategory" name="category" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400">
-              <optgroup label="🌐 Websites &amp; Web Portals">
+              <optgroup label="Websites &amp; Web Portals">
                 <option value="website">Custom Website / Web Portal</option>
                 <option value="ecommerce">E-Commerce / Online Store</option>
                 <option value="business-website">Business / Corporate Website</option>
@@ -1242,21 +1283,21 @@
                 <option value="web-app">Full-Stack Web Application</option>
                 <option value="portfolio-site">Portfolio / Creative Showcase</option>
               </optgroup>
-              <optgroup label="🚀 SaaS &amp; Cloud Platforms">
+              <optgroup label="SaaS &amp; Cloud Platforms">
                 <option value="saas">SaaS Product / Cloud Platform</option>
                 <option value="crm-erp">CRM &amp; ERP Management System</option>
                 <option value="dashboard">Analytics &amp; Admin Dashboard</option>
               </optgroup>
-              <optgroup label="🤖 AI &amp; Automation">
+              <optgroup label="AI &amp; Automation Systems">
                 <option value="ai">AI Innovation / Autonomous Agent</option>
                 <option value="automation">Workflow &amp; Bot Automation</option>
                 <option value="chatbot">AI Chatbot / Virtual Assistant</option>
               </optgroup>
-              <optgroup label="📱 Mobile &amp; Cross-Platform">
+              <optgroup label="Mobile &amp; Cross-Platform Apps">
                 <option value="mobile">Mobile Application (iOS &amp; Android)</option>
                 <option value="pwa">Progressive Web App (PWA)</option>
               </optgroup>
-              <optgroup label="🛠️ Retail, Tools &amp; Other">
+              <optgroup label="Retail, Tools &amp; Infrastructure">
                 <option value="pos">Retail &amp; POS Billing Solution</option>
                 <option value="tools">Developer Tools &amp; Utilities</option>
                 <option value="api">API &amp; Backend Microservice</option>
