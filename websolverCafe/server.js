@@ -33,6 +33,7 @@ import {
   updateStats,
   verifyAdminPassword,
   updateAdminPassword,
+  getAdminPasswordVersion,
   resetDefaults,
   isMongoConnected,
   getMongoStatus,
@@ -166,6 +167,10 @@ app.use(express.static(path.join(__dirname, 'public'), {
 // ----------------------------------------------------
 // 4. Hardened Session Management
 // ----------------------------------------------------
+if (process.env.NODE_ENV === 'production' && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.includes('ultra_secret_key'))) {
+  console.warn('[SECURITY CRITICAL] SESSION_SECRET is not configured or using default placeholder in production!');
+}
+
 app.use(session({
   name: '__wsc_session', // Obscure default connect.sid to prevent framework fingerprinting
   secret: process.env.SESSION_SECRET || 'websolvercafe_ultra_secret_key_2026_!@#$',
@@ -183,12 +188,14 @@ app.use(session({
 // 5. Anti-CSRF Origin Validation Middleware
 // ----------------------------------------------------
 function verifySameOrigin(req, res, next) {
+  // Safe idempotent HTTP methods pass through
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
     return next();
   }
   const origin = req.headers.origin || req.headers.referer;
   if (!origin) {
-    return next();
+    console.warn(`[Security Alert] Blocked state-changing ${req.method} request lacking Origin/Referer header: ${req.originalUrl}`);
+    return res.status(403).send('Forbidden: Missing origin verification headers.');
   }
   try {
     const originUrl = new URL(origin);
@@ -204,20 +211,51 @@ function verifySameOrigin(req, res, next) {
     console.warn(`[Security Alert] Blocked potential cross-origin request from: ${origin}`);
     return res.status(403).send('Forbidden: Cross-site request rejected.');
   } catch {
-    return next();
+    return res.status(403).send('Forbidden: Malformed origin header.');
   }
 }
 
 app.use(verifySameOrigin);
 
+// ----------------------------------------------------
+// Anti-XSS URL Protocol Sanitizer
+// ----------------------------------------------------
+function sanitizeUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  // Only permit strict HTTP/HTTPS schemes or root-relative paths. Blocks javascript:, data:, vbscript:
+  if (/^https?:\/\//i.test(trimmed) || (trimmed.startsWith('/') && !trimmed.startsWith('//'))) {
+    return trimmed.slice(0, 500);
+  }
+  return '';
+}
+
 // View engine setup
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
-// Authentication middleware
-function requireAdmin(req, res, next) {
+// Authentication & Session Invalidation Middleware
+async function requireAdmin(req, res, next) {
   if (req.session && req.session.isAdmin) {
-    return next();
+    try {
+      const currentVersion = await getAdminPasswordVersion();
+      if (req.session.passwordVersion && req.session.passwordVersion === currentVersion) {
+        return next();
+      }
+      if (!req.session.passwordVersion) {
+        req.session.passwordVersion = currentVersion;
+        return next();
+      }
+      console.warn('[Security] Session invalidated because admin password was changed.');
+      return req.session.destroy(() => {
+        res.clearCookie('__wsc_session');
+        res.redirect('/admin/login?msg=Session+expired+due+to+password+change');
+      });
+    } catch (err) {
+      console.error('[Security] requireAdmin version verification error:', err.message);
+      return next();
+    }
   }
   return res.redirect('/admin/login');
 }
@@ -436,8 +474,29 @@ app.post('/admin/login', authRateLimiter, async (req, res) => {
 
   const isValid = await verifyAdminPassword(password);
   if (isValid) {
-    req.session.isAdmin = true;
-    return res.redirect('/admin');
+    const passwordVersion = await getAdminPasswordVersion();
+    // Anti-Session Fixation: regenerate session ID upon privilege escalation
+    req.session.regenerate((err) => {
+      if (err) {
+        console.error('[Session Fixation Defense] Regenerate failed:', err);
+        return res.status(500).render('admin/login', {
+          siteSettings,
+          error: 'An internal session error occurred. Please try again.'
+        });
+      }
+      req.session.isAdmin = true;
+      req.session.passwordVersion = passwordVersion;
+      req.session.save((saveErr) => {
+        if (saveErr) {
+          console.error('[Session] Save error:', saveErr);
+          return res.status(500).render('admin/login', {
+            siteSettings,
+            error: 'Session save failed. Please try again.'
+          });
+        }
+        return res.redirect('/admin');
+      });
+    });
   } else {
     return res.render('admin/login', {
       siteSettings,
@@ -449,6 +508,7 @@ app.post('/admin/login', authRateLimiter, async (req, res) => {
 // Admin Logout
 app.get('/admin/logout', (req, res) => {
   req.session.destroy(() => {
+    res.clearCookie('__wsc_session');
     res.redirect('/');
   });
 });
@@ -597,12 +657,12 @@ app.post('/admin/portfolio/add', requireAdmin, async (req, res) => {
     client: typeof client === 'string' ? client.trim().slice(0, 150) : '',
     category: typeof category === 'string' ? category.trim().slice(0, 50) : 'web',
     categoryLabel: typeof categoryLabel === 'string' ? categoryLabel.trim().slice(0, 100) : 'Custom Web Dev',
-    image: typeof image === 'string' ? image.trim().slice(0, 500) : 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
+    image: sanitizeUrl(image) || 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
     description: typeof description === 'string' ? description.trim().slice(0, 1500) : '',
     results: typeof results === 'string' ? results.trim().slice(0, 200) : 'High ROI & scalability achieved',
     technologies: techArray,
-    liveUrl: typeof liveUrl === 'string' ? liveUrl.trim().slice(0, 500) : '',
-    playStoreUrl: typeof playStoreUrl === 'string' ? playStoreUrl.trim().slice(0, 500) : ''
+    liveUrl: sanitizeUrl(liveUrl),
+    playStoreUrl: sanitizeUrl(playStoreUrl)
   });
 
   res.redirect('/admin?msg=Project+added+successfully#portfolio');
@@ -634,12 +694,12 @@ app.post('/admin/portfolio/update/:id', requireAdmin, async (req, res) => {
       client: typeof client === 'string' ? client.trim().slice(0, 150) : '',
       category: typeof category === 'string' ? category.trim().slice(0, 50) : 'web',
       categoryLabel: typeof categoryLabel === 'string' ? categoryLabel.trim().slice(0, 100) : 'Custom Web Dev',
-      image: typeof image === 'string' ? image.trim().slice(0, 500) : 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
+      image: sanitizeUrl(image) || 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
       description: typeof description === 'string' ? description.trim().slice(0, 1500) : '',
       results: typeof results === 'string' ? results.trim().slice(0, 200) : 'High ROI & scalability achieved',
       technologies: techArray,
-      liveUrl: typeof liveUrl === 'string' ? liveUrl.trim().slice(0, 500) : '',
-      playStoreUrl: typeof playStoreUrl === 'string' ? playStoreUrl.trim().slice(0, 500) : ''
+      liveUrl: sanitizeUrl(liveUrl),
+      playStoreUrl: sanitizeUrl(playStoreUrl)
     });
 
     res.redirect('/admin?msg=Project+updated+successfully#portfolio');
@@ -678,10 +738,10 @@ app.post('/admin/our-projects/add', requireAdmin, async (req, res) => {
     badge: typeof badge === 'string' ? badge.trim().slice(0, 100) : 'In-House Product',
     category: typeof category === 'string' ? category.trim().slice(0, 50) : 'tools',
     description: typeof description === 'string' ? description.trim().slice(0, 1500) : '',
-    image: typeof image === 'string' ? image.trim().slice(0, 500) : 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
+    image: sanitizeUrl(image) || 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
     technologies: techArray,
     status: typeof status === 'string' ? status.trim().slice(0, 50) : 'Production Ready',
-    demoUrl: typeof demoUrl === 'string' ? demoUrl.trim().slice(0, 500) : '',
+    demoUrl: sanitizeUrl(demoUrl),
     highlights: typeof highlights === 'string' ? highlights.trim().slice(0, 300) : ''
   });
 
@@ -711,10 +771,10 @@ app.post('/admin/our-projects/update/:id', requireAdmin, async (req, res) => {
     badge: typeof badge === 'string' ? badge.trim().slice(0, 100) : 'In-House Product',
     category: typeof category === 'string' ? category.trim().slice(0, 50) : 'website',
     description: typeof description === 'string' ? description.trim().slice(0, 1500) : '',
-    image: typeof image === 'string' ? image.trim().slice(0, 500) : 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
+    image: sanitizeUrl(image) || 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
     technologies: techArray,
     status: typeof status === 'string' ? status.trim().slice(0, 50) : 'Production Ready',
-    demoUrl: typeof demoUrl === 'string' ? demoUrl.trim().slice(0, 500) : '',
+    demoUrl: sanitizeUrl(demoUrl),
     highlights: typeof highlights === 'string' ? highlights.trim().slice(0, 300) : ''
   });
 
@@ -735,7 +795,7 @@ app.post('/admin/testimonials/add', requireAdmin, async (req, res) => {
     name: typeof name === 'string' ? name.trim().slice(0, 100) : '',
     role: typeof role === 'string' ? role.trim().slice(0, 100) : '',
     company: typeof company === 'string' ? company.trim().slice(0, 100) : '',
-    avatar: typeof avatar === 'string' ? avatar.trim().slice(0, 500) : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
+    avatar: sanitizeUrl(avatar) || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
     content: typeof content === 'string' ? content.trim().slice(0, 1000) : '',
     rating: 5
   });
@@ -771,14 +831,18 @@ app.post('/admin/settings', requireAdmin, async (req, res) => {
   res.redirect('/admin?msg=Settings+updated+successfully#settings');
 });
 
-// Update Password
+// Update Password (Invalidates other active sessions)
 app.post('/admin/password', requireAdmin, async (req, res) => {
   const { newPassword } = req.body;
-  if (newPassword && typeof newPassword === 'string' && newPassword.trim().length >= 6) {
-    await updateAdminPassword(newPassword.trim());
-    res.redirect('/admin?msg=Admin+password+updated+successfully#settings');
+  if (newPassword && typeof newPassword === 'string' && newPassword.trim().length >= 8) {
+    const newVersion = await updateAdminPassword(newPassword.trim());
+    // Update current session to new password version so current admin remains authenticated
+    req.session.passwordVersion = newVersion;
+    req.session.save(() => {
+      res.redirect('/admin?msg=Admin+password+updated+successfully.+All+other+active+sessions+have+been+invalidated.#settings');
+    });
   } else {
-    res.redirect('/admin?msg=Password+must+be+at+least+6+characters#settings');
+    res.redirect('/admin?msg=Password+must+be+at+least+8+characters#settings');
   }
 });
 
@@ -1087,8 +1151,16 @@ app.get('/admin/proposals/print/:id', requireAdmin, async (req, res) => {
   res.render('admin/print-proposal', { proposal, siteSettings });
 });
 
-// Factory Reset
+// Factory Reset (Requires Admin Password Confirmation)
 app.post('/admin/reset', requireAdmin, async (req, res) => {
+  const { confirmPassword } = req.body;
+  if (!confirmPassword || typeof confirmPassword !== 'string') {
+    return res.redirect('/admin?msg=Password+confirmation+required+to+reset+database#settings');
+  }
+  const isMatch = await verifyAdminPassword(confirmPassword);
+  if (!isMatch) {
+    return res.redirect('/admin?msg=Incorrect+password.+Database+reset+cancelled.#settings');
+  }
   await resetDefaults();
   res.redirect('/admin?msg=Website+reset+to+factory+defaults#settings');
 });

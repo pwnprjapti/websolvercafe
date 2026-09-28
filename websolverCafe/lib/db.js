@@ -638,43 +638,68 @@ async function comparePasswordCandidate(inputPass, storedTarget) {
   return timingSafeCompare(inputPass, storedTarget);
 }
 
+export async function getAdminPasswordVersion() {
+  if (isMongoConnected()) {
+    try {
+      const doc = await Setting.findOne({ key: 'global_settings' }).select('passwordVersion').lean();
+      if (doc && doc.passwordVersion) {
+        return doc.passwordVersion;
+      }
+    } catch (e) {
+      console.error('[MongoDB] getAdminPasswordVersion error:', e.message);
+    }
+  }
+  const local = getLocalDb();
+  return local.passwordVersion || 1;
+}
+
 export async function verifyAdminPassword(password) {
   if (!password || typeof password !== 'string') return false;
 
-  // 1. Check against process.env.ADMIN_PASSWORD
-  if (process.env.ADMIN_PASSWORD) {
-    const envMatch = await comparePasswordCandidate(password, process.env.ADMIN_PASSWORD);
-    if (envMatch) return true;
-  }
-
-  // 2. Check against MongoDB stored password
+  // 1. Check against MongoDB stored password first (overrides default/env)
   if (isMongoConnected()) {
     try {
       const doc = await Setting.findOne({ key: 'global_settings' }).lean();
       if (doc && doc.adminPassword) {
-        const mongoMatch = await comparePasswordCandidate(password, doc.adminPassword);
-        if (mongoMatch) return true;
+        return await comparePasswordCandidate(password, doc.adminPassword);
       }
     } catch (e) {
       console.error('[MongoDB] verifyAdminPassword error:', e.message);
     }
   }
 
-  // 3. Fallback to local database
+  // 2. Check against local database stored password
   const local = getLocalDb();
-  return await comparePasswordCandidate(password, local.adminPassword || 'admin123');
+  if (local && local.adminPassword) {
+    return await comparePasswordCandidate(password, local.adminPassword);
+  }
+
+  // 3. Fallback to process.env.ADMIN_PASSWORD if not yet customized in database
+  if (process.env.ADMIN_PASSWORD) {
+    return await comparePasswordCandidate(password, process.env.ADMIN_PASSWORD);
+  }
+
+  // Strict fallback: no hardcoded 'admin123'
+  console.warn('[Security Warning] No admin password configured in database or environment!');
+  return false;
 }
 
 export async function updateAdminPassword(newPassword) {
-  if (!newPassword || typeof newPassword !== 'string') return;
+  if (!newPassword || typeof newPassword !== 'string') return 1;
   // Hash password with 12 bcrypt salt rounds
   const hashedPassword = await bcrypt.hash(newPassword, 12);
+  const newVersion = Date.now();
 
   if (isMongoConnected()) {
     try {
       await Setting.findOneAndUpdate(
         { key: 'global_settings' },
-        { $set: { adminPassword: hashedPassword } },
+        { 
+          $set: { 
+            adminPassword: hashedPassword,
+            passwordVersion: newVersion
+          } 
+        },
         { upsert: true }
       );
     } catch (e) {
@@ -684,7 +709,9 @@ export async function updateAdminPassword(newPassword) {
 
   const local = getLocalDb();
   local.adminPassword = hashedPassword;
+  local.passwordVersion = newVersion;
   saveLocalDb(local);
+  return newVersion;
 }
 
 // ----------------------------------------------------

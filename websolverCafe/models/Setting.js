@@ -10,6 +10,7 @@ const settingSchema = new mongoose.Schema({
     tagline: { type: String, default: 'SOLVE • BUILD • GROW' }
   },
   adminPassword: { type: String, default: 'admin123' },
+  passwordVersion: { type: Number, default: 1 },
   stats: [{
     label: { type: String },
     value: { type: String },

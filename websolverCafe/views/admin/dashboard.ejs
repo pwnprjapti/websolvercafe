@@ -1047,7 +1047,17 @@
         <p class="text-xs text-slate-400 leading-relaxed">
           If you ever want to reset all services, portfolio items, and sample testimonials back to original seed data, click below.
         </p>
-        <form action="/admin/reset" method="POST" onsubmit="return confirm('Are you sure you want to reset all data back to factory defaults?');">
+        <form action="/admin/reset" method="POST" class="space-y-3" onsubmit="return confirm('WARNING: Are you absolutely sure you want to reset all data back to factory defaults? This action cannot be undone.');">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Confirm with Admin Password:</label>
+            <input
+              type="password"
+              name="confirmPassword"
+              required
+              placeholder="Enter current admin password"
+              class="w-full max-w-sm px-3.5 py-2 rounded-xl bg-slate-900/80 border border-red-500/30 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-red-400"
+            />
+          </div>
           <button
             type="submit"
             class="px-4 py-2 rounded-xl text-xs font-semibold text-red-400 bg-red-950/40 border border-red-500/40 hover:bg-red-900/40 transition-colors cursor-pointer flex items-center gap-2"
