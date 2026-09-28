@@ -142,6 +142,15 @@ const leadRateLimiter = rateLimit({
   message: { error: 'Too many inquiries received from this IP address. Please wait before submitting again.' }
 });
 
+// Rate Limiter: Protect Sensitive Admin Operations (Password change, Factory Reset)
+const adminSensitiveLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // Maximum 10 sensitive actions per 15 minutes per IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: 'Too many sensitive administrative requests. Please wait 15 minutes before trying again.'
+});
+
 // Rate Limiter: General DDoS / Burst Protection
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
@@ -156,8 +165,8 @@ app.use(generalLimiter);
 // 3. Body Parsers with Strict Payload Size Limits
 // ----------------------------------------------------
 // Prevents memory exhaustion / large payload Denial of Service (DoS)
-app.use(express.urlencoded({ extended: true, limit: '25kb' }));
-app.use(express.json({ limit: '25kb' }));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
+app.use(express.json({ limit: '100kb' }));
 
 // Static Assets
 app.use(express.static(path.join(__dirname, 'public'), {
@@ -192,25 +201,56 @@ function verifySameOrigin(req, res, next) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
     return next();
   }
-  const origin = req.headers.origin || req.headers.referer;
-  if (!origin) {
+
+  // Handle browsers that send Origin: "null" (incognito/privacy shields) by falling back to Referer
+  let candidate = req.headers.origin;
+  if (!candidate || candidate === 'null') {
+    candidate = req.headers.referer;
+  }
+
+  // If candidate is still missing
+  if (!candidate || candidate === 'null') {
+    const host = (req.headers.host || '').toLowerCase();
+    // Allow local development where origin/referer headers may be omitted
+    if (host.includes('localhost') || host.includes('127.0.0.1')) {
+      return next();
+    }
     console.warn(`[Security Alert] Blocked state-changing ${req.method} request lacking Origin/Referer header: ${req.originalUrl}`);
     return res.status(403).send('Forbidden: Missing origin verification headers.');
   }
+
   try {
-    const originUrl = new URL(origin);
-    const hostHeader = req.headers.host;
+    let normalized = candidate;
+    if (!normalized.startsWith('http://') && !normalized.startsWith('https://')) {
+      const proto = req.headers['x-forwarded-proto'] || (req.secure ? 'https' : 'http');
+      normalized = `${proto}://${normalized}`;
+    }
+
+    const originUrl = new URL(normalized);
+    const hostHeader = (req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase();
+    const originHost = originUrl.host.toLowerCase();
+    const originHostname = originUrl.hostname.toLowerCase();
+
+    // Check match against host, forwarded host, or localhost loopback
     if (
-      originUrl.host === hostHeader ||
-      (hostHeader && hostHeader.includes(originUrl.hostname)) ||
-      originUrl.hostname === 'localhost' ||
-      originUrl.hostname === '127.0.0.1'
+      originHost === hostHeader ||
+      (hostHeader && hostHeader.split(',')[0].trim() === originHost) ||
+      (hostHeader && hostHeader.includes(originHostname)) ||
+      originHostname === 'localhost' ||
+      originHostname === '127.0.0.1' ||
+      originHostname === '::1'
     ) {
       return next();
     }
-    console.warn(`[Security Alert] Blocked potential cross-origin request from: ${origin}`);
+
+    console.warn(`[Security Alert] Blocked potential cross-origin request from: ${candidate} (Host: ${hostHeader})`);
     return res.status(403).send('Forbidden: Cross-site request rejected.');
-  } catch {
+  } catch (err) {
+    console.error('[Security Alert] Origin parse error:', candidate, err.message);
+    const host = (req.headers.host || '').toLowerCase();
+    if (host.includes('localhost') || host.includes('127.0.0.1')) {
+      return next();
+    }
     return res.status(403).send('Forbidden: Malformed origin header.');
   }
 }
@@ -231,6 +271,12 @@ function sanitizeUrl(url) {
   return '';
 }
 
+// Whitelist Tab Identifier Sanitizer
+function sanitizeTab(tab) {
+  const allowed = ['services', 'portfolio', 'our-projects', 'testimonials', 'leads', 'settings', 'features', 'invoice', 'agreement', 'proposal'];
+  return (typeof tab === 'string' && allowed.includes(tab.trim())) ? tab.trim() : 'features';
+}
+
 // View engine setup
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -238,6 +284,11 @@ app.set('views', path.join(__dirname, 'views'));
 // Authentication & Session Invalidation Middleware
 async function requireAdmin(req, res, next) {
   if (req.session && req.session.isAdmin) {
+    // Set strict anti-caching headers for authenticated admin routes (Anti-Cache Snooping)
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
+
     try {
       const currentVersion = await getAdminPasswordVersion();
       if (req.session.passwordVersion && req.session.passwordVersion === currentVersion) {
@@ -832,7 +883,7 @@ app.post('/admin/settings', requireAdmin, async (req, res) => {
 });
 
 // Update Password (Invalidates other active sessions)
-app.post('/admin/password', requireAdmin, async (req, res) => {
+app.post('/admin/password', requireAdmin, adminSensitiveLimiter, async (req, res) => {
   const { newPassword } = req.body;
   if (newPassword && typeof newPassword === 'string' && newPassword.trim().length >= 8) {
     const newVersion = await updateAdminPassword(newPassword.trim());
@@ -851,8 +902,9 @@ app.post('/admin/password', requireAdmin, async (req, res) => {
 // ----------------------------------------------------
 app.post('/admin/features/add', requireAdmin, async (req, res) => {
   const { name, description, cost, category, returnTab } = req.body;
+  const targetTab = sanitizeTab(returnTab);
   if (!name || typeof name !== 'string') {
-    return res.redirect('/admin?msg=Feature+name+is+required#' + (returnTab || 'features'));
+    return res.redirect('/admin?msg=Feature+name+is+required#' + targetTab);
   }
 
   await addFeature({
@@ -862,12 +914,13 @@ app.post('/admin/features/add', requireAdmin, async (req, res) => {
     category: typeof category === 'string' ? category.trim().slice(0, 50) : 'General'
   });
 
-  res.redirect('/admin?msg=Feature+added+successfully#' + (returnTab || 'features'));
+  res.redirect('/admin?msg=Feature+added+successfully#' + targetTab);
 });
 
 app.post('/admin/features/update/:id', requireAdmin, async (req, res) => {
   const { id } = req.params;
   const { name, description, cost, category, returnTab } = req.body;
+  const targetTab = sanitizeTab(returnTab);
 
   await updateFeature(id, {
     name: typeof name === 'string' ? name.trim().slice(0, 150) : '',
@@ -876,14 +929,14 @@ app.post('/admin/features/update/:id', requireAdmin, async (req, res) => {
     category: typeof category === 'string' ? category.trim().slice(0, 50) : 'General'
   });
 
-  res.redirect('/admin?msg=Feature+updated+successfully#' + (returnTab || 'features'));
+  res.redirect('/admin?msg=Feature+updated+successfully#' + targetTab);
 });
 
 app.post('/admin/features/delete/:id', requireAdmin, async (req, res) => {
   const { id } = req.params;
-  const returnTab = req.body.returnTab || req.query.returnTab || 'features';
+  const targetTab = sanitizeTab(req.body.returnTab || req.query.returnTab);
   await deleteFeature(id);
-  res.redirect('/admin?msg=Feature+deleted#' + returnTab);
+  res.redirect('/admin?msg=Feature+deleted#' + targetTab);
 });
 
 // ----------------------------------------------------
@@ -924,6 +977,10 @@ app.post('/admin/invoices/save', requireAdmin, async (req, res) => {
     }
   } else if (Array.isArray(items)) {
     parsedItems = items;
+  }
+  // Cap items array to protect against CPU/Memory Exhaustion DoS
+  if (Array.isArray(parsedItems)) {
+    parsedItems = parsedItems.slice(0, 100);
   }
 
   const invoiceData = {
@@ -1014,6 +1071,10 @@ app.post('/admin/agreements/save', requireAdmin, async (req, res) => {
   } else if (Array.isArray(features)) {
     parsedFeatures = features;
   }
+  // Cap features array to protect against CPU/Memory Exhaustion DoS
+  if (Array.isArray(parsedFeatures)) {
+    parsedFeatures = parsedFeatures.slice(0, 100);
+  }
 
   const agreementData = {
     agreementNumber: typeof agreementNumber === 'string' && agreementNumber.trim() ? agreementNumber.trim() : ('WSC-AGR-' + Date.now().toString().slice(-6)),
@@ -1102,6 +1163,10 @@ app.post('/admin/proposals/save', requireAdmin, async (req, res) => {
   } else if (Array.isArray(features)) {
     parsedFeatures = features;
   }
+  // Cap features array to protect against CPU/Memory Exhaustion DoS
+  if (Array.isArray(parsedFeatures)) {
+    parsedFeatures = parsedFeatures.slice(0, 100);
+  }
 
   const proposalData = {
     proposalNumber: typeof proposalNumber === 'string' && proposalNumber.trim() ? proposalNumber.trim() : ('WSC-PROP-' + Date.now().toString().slice(-6)),
@@ -1151,8 +1216,8 @@ app.get('/admin/proposals/print/:id', requireAdmin, async (req, res) => {
   res.render('admin/print-proposal', { proposal, siteSettings });
 });
 
-// Factory Reset (Requires Admin Password Confirmation)
-app.post('/admin/reset', requireAdmin, async (req, res) => {
+// Factory Reset (Requires Admin Password Confirmation & Rate Limiting)
+app.post('/admin/reset', requireAdmin, adminSensitiveLimiter, async (req, res) => {
   const { confirmPassword } = req.body;
   if (!confirmPassword || typeof confirmPassword !== 'string') {
     return res.redirect('/admin?msg=Password+confirmation+required+to+reset+database#settings');
@@ -1163,6 +1228,23 @@ app.post('/admin/reset', requireAdmin, async (req, res) => {
   }
   await resetDefaults();
   res.redirect('/admin?msg=Website+reset+to+factory+defaults#settings');
+});
+
+// 404 Route Not Found Handler
+app.use((req, res) => {
+  if (req.accepts('html')) {
+    return res.status(404).redirect('/');
+  }
+  res.status(404).json({ error: 'Endpoint not found.' });
+});
+
+// Global Centralized Production Error Handler (Anti-Information Leak)
+app.use((err, req, res, next) => {
+  console.error('[Unhandled Server Error]', err);
+  if (res.headersSent) {
+    return next(err);
+  }
+  res.status(500).send('Internal Server Error. Please contact administrator.');
 });
 
 // Start Server
