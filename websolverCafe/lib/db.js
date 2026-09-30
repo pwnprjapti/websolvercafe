@@ -89,8 +89,24 @@ export async function connectMongo() {
       connectTimeoutMS: 3000
     });
     isConnecting = false;
-    console.log(`[MongoDB] Connected successfully to: ${mongoose.connection.host}/${mongoose.connection.name}`);
     await seedMongoIfEmpty();
+
+    // Startup reset hook for cloud deployments (e.g. Render)
+    if (process.env.RESET_ADMIN_PASSWORD && process.env.RESET_ADMIN_PASSWORD.trim().length >= 6) {
+      try {
+        const resetPass = process.env.RESET_ADMIN_PASSWORD.trim();
+        const hashed = await bcrypt.hash(resetPass, 12);
+        const newVersion = Date.now();
+        await Setting.findOneAndUpdate(
+          { key: 'global_settings' },
+          { $set: { adminPassword: hashed, passwordVersion: newVersion } },
+          { upsert: true }
+        );
+        console.log('[MongoDB Auth] 🔑 Admin password successfully reset in MongoDB database from RESET_ADMIN_PASSWORD!');
+      } catch (err) {
+        console.error('[MongoDB Auth] Failed to reset admin password from RESET_ADMIN_PASSWORD:', err.message);
+      }
+    }
   } catch (err) {
     isConnecting = false;
     console.warn(`[MongoDB] Notice: Could not connect to MongoDB (${err.message}). Using local JSON database (data/database.json) fallback.`);
