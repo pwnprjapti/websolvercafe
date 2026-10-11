@@ -18,6 +18,8 @@
         background: #ffffff !important;
         color: #0f172a !important;
         padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
       .page-container {
         box-shadow: none !important;
@@ -55,18 +57,18 @@
     <!-- Top Letterhead -->
     <div class="flex items-center justify-between border-b-2 border-slate-900 pb-6">
       <div class="flex items-center gap-4">
-        <div class="w-14 h-14 rounded-2xl bg-slate-950 p-2 shadow flex items-center justify-center border border-blue-500/30">
-          <img src="/images/logo-emblem.png" alt="WebSolverCafe" class="w-full h-full object-contain" />
+        <div class="w-14 h-14 rounded-2xl bg-white p-1.5 shadow-md flex items-center justify-center border border-blue-400/40 shrink-0">
+          <img src="/images/logo-emblem.png" alt="WebSolverCafe Logo" class="w-full h-full object-contain" />
         </div>
         <div>
-          <h1 class="text-2xl font-black text-slate-900 tracking-tight font-heading">
-            <%= siteSettings.companyName || 'WebSolverCafe' %>
+          <h1 class="text-2xl font-black text-slate-900 tracking-tight font-heading flex items-center">
+            WEBSOLVER<span class="text-blue-600">CAFE</span>
           </h1>
           <p class="text-xs font-semibold text-blue-600 tracking-wider uppercase font-mono">
-            Digital Engineering &amp; Software Solutions
+            <%= siteSettings.tagline || 'SOLVE • BUILD • GROW' %>
           </p>
-          <p class="text-[11px] text-slate-500">
-            <%= siteSettings.officeAddress || 'Sagar, Madhya Pradesh, India' %>
+          <p class="text-[11px] text-slate-500 mt-0.5">
+            <%= siteSettings.officeAddress || 'Behind Makroniya Railway Station, Sagar, Madhya Pradesh, India - 470004' %>
           </p>
         </div>
       </div>

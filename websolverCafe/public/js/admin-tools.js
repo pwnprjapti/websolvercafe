@@ -393,11 +393,13 @@ function previewInvoiceModal() {
       <!-- Header -->
       <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-200 pb-6">
         <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-xl bg-slate-900 p-2 flex items-center justify-center">
-            <img src="/images/logo-emblem.png" alt="WebSolverCafe" class="w-full h-full object-contain" />
+          <div class="w-12 h-12 rounded-xl bg-white p-1.5 shadow-md border border-blue-400/40 flex items-center justify-center shrink-0">
+            <img src="/images/logo-emblem.png" alt="WebSolverCafe Logo" class="w-full h-full object-contain" />
           </div>
           <div>
-            <h2 class="text-xl font-black text-slate-900 font-heading">WebSolverCafe</h2>
+            <h2 class="text-xl font-black text-slate-900 font-heading flex items-center">
+              WEBSOLVER<span class="text-blue-600">CAFE</span>
+            </h2>
             <p class="text-[11px] font-bold text-blue-600 font-mono">SOLVE • BUILD • GROW</p>
             <p class="text-[10px] text-slate-500">Behind Makroniya Railway Station, Sagar, MP, India</p>
           </div>
@@ -514,16 +516,31 @@ function printCurrentInvoicePreview() {
     <html>
       <head>
         <title>Invoice Print</title>
+        <base href="${window.location.origin}/">
         <script src="https://cdn.tailwindcss.com"></script>
         <style>
           @page { size: A4; margin: 15mm; }
-          body { font-family: sans-serif; background: #fff; color: #111; padding: 20px; }
+          body { font-family: sans-serif; background: #fff; color: #111; padding: 20px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         </style>
       </head>
       <body>
         ${content.innerHTML}
         <script>
-          window.onload = function() { window.print(); };
+          function triggerPrint() {
+            const images = Array.from(document.images);
+            Promise.all(images.map(img => {
+              if (img.complete) return Promise.resolve();
+              return new Promise(resolve => {
+                img.onload = img.onerror = resolve;
+              });
+            })).then(() => {
+              setTimeout(() => {
+                window.print();
+              }, 250);
+            });
+          }
+          window.addEventListener('load', triggerPrint);
+          if (document.readyState === 'complete') triggerPrint();
         </script>
       </body>
     </html>
@@ -645,9 +662,16 @@ function previewAgreementModal() {
       
       <!-- Top Title -->
       <div class="flex items-center justify-between border-b-2 border-slate-900 pb-4">
-        <div>
-          <h2 class="text-xl font-black text-slate-900 font-heading">WebSolverCafe</h2>
-          <p class="text-[11px] font-mono text-blue-600 font-bold uppercase">Software Development Agreement</p>
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-white p-1.5 shadow-md border border-blue-400/40 flex items-center justify-center shrink-0">
+            <img src="/images/logo-emblem.png" alt="WebSolverCafe Logo" class="w-full h-full object-contain" />
+          </div>
+          <div>
+            <h2 class="text-xl font-black text-slate-900 font-heading flex items-center">
+              WEBSOLVER<span class="text-blue-600">CAFE</span>
+            </h2>
+            <p class="text-[11px] font-mono text-blue-600 font-bold uppercase">Software Development Agreement</p>
+          </div>
         </div>
         <div class="text-right font-mono text-[11px]">
           <p class="font-bold text-slate-900">${escapeHtml(agreementNumber)}</p>
@@ -753,16 +777,31 @@ function printCurrentAgreementPreview() {
     <html>
       <head>
         <title>Agreement Contract Print</title>
+        <base href="${window.location.origin}/">
         <script src="https://cdn.tailwindcss.com"></script>
         <style>
           @page { size: A4; margin: 15mm; }
-          body { font-family: sans-serif; background: #fff; color: #111; padding: 25px; }
+          body { font-family: sans-serif; background: #fff; color: #111; padding: 25px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         </style>
       </head>
       <body>
         ${content.innerHTML}
         <script>
-          window.onload = function() { window.print(); };
+          function triggerPrint() {
+            const images = Array.from(document.images);
+            Promise.all(images.map(img => {
+              if (img.complete) return Promise.resolve();
+              return new Promise(resolve => {
+                img.onload = img.onerror = resolve;
+              });
+            })).then(() => {
+              setTimeout(() => {
+                window.print();
+              }, 250);
+            });
+          }
+          window.addEventListener('load', triggerPrint);
+          if (document.readyState === 'complete') triggerPrint();
         </script>
       </body>
     </html>
@@ -890,9 +929,16 @@ function previewProposalModal() {
       
       <!-- Top Title -->
       <div class="flex items-center justify-between border-b-2 border-slate-900 pb-4">
-        <div>
-          <h2 class="text-xl font-black text-slate-900 font-heading">WebSolverCafe</h2>
-          <p class="text-[11px] font-mono text-blue-600 font-bold uppercase">Business &amp; Technical Proposal</p>
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-white p-1.5 shadow-md border border-blue-400/40 flex items-center justify-center shrink-0">
+            <img src="/images/logo-emblem.png" alt="WebSolverCafe Logo" class="w-full h-full object-contain" />
+          </div>
+          <div>
+            <h2 class="text-xl font-black text-slate-900 font-heading flex items-center">
+              WEBSOLVER<span class="text-blue-600">CAFE</span>
+            </h2>
+            <p class="text-[11px] font-mono text-blue-600 font-bold uppercase">Business &amp; Technical Proposal</p>
+          </div>
         </div>
         <div class="text-right font-mono text-[11px]">
           <p class="font-bold text-slate-900">${escapeHtml(proposalNumber)}</p>
@@ -999,16 +1045,31 @@ function printCurrentProposalPreview() {
     <html>
       <head>
         <title>Project Proposal Print</title>
+        <base href="${window.location.origin}/">
         <script src="https://cdn.tailwindcss.com"></script>
         <style>
           @page { size: A4; margin: 15mm; }
-          body { font-family: sans-serif; background: #fff; color: #111; padding: 25px; }
+          body { font-family: sans-serif; background: #fff; color: #111; padding: 25px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         </style>
       </head>
       <body>
         ${content.innerHTML}
         <script>
-          window.onload = function() { window.print(); };
+          function triggerPrint() {
+            const images = Array.from(document.images);
+            Promise.all(images.map(img => {
+              if (img.complete) return Promise.resolve();
+              return new Promise(resolve => {
+                img.onload = img.onerror = resolve;
+              });
+            })).then(() => {
+              setTimeout(() => {
+                window.print();
+              }, 250);
+            });
+          }
+          window.addEventListener('load', triggerPrint);
+          if (document.readyState === 'complete') triggerPrint();
         </script>
       </body>
     </html>
