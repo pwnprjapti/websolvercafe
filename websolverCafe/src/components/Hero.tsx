@@ -1,308 +1,178 @@
-import React, { useState } from 'react';
-import { 
-  Zap, 
-  Users, 
-  Layers, 
-  ShieldCheck, 
-  ArrowRight, 
-  MessageCircle, 
-  CheckCircle2, 
-  Sparkles 
-} from 'lucide-react';
-import { LeadSubmission } from '../types';
+import React from 'react';
+import { ArrowRight, ShieldCheck, TrendingUp, Send, Mail, CheckCircle2 } from 'lucide-react';
 import { useData } from '../context/DataContext';
+import { BrandLogo } from './BrandLogo';
 
-export const Hero: React.FC = () => {
-  const { addLead, siteSettings, services } = useData();
+const GithubIcon = () => (
+  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M9 18c-4.51 2-5-2-7-2" />
+  </svg>
+);
 
-  const [formData, setFormData] = useState<LeadSubmission>({
-    name: '',
-    email: '',
-    mobile: '',
-    websiteType: services[0]?.title || 'Custom Web Development',
-    preferredContact: 'WhatsApp',
-    businessDetails: ''
-  });
+interface HeroProps {
+  onOpenMarketplace?: () => void;
+}
 
-  const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setTimeout(() => {
-      addLead(formData);
-      setLoading(false);
-      setSubmitted(true);
-    }, 600);
-  };
-
-  const openWhatsApp = () => {
-    const text = encodeURIComponent(`Hi WebSolverCafe, I want to start a project for: ${formData.websiteType}. My name is ${formData.name || 'there'}.`);
-    window.open(`https://wa.me/${siteSettings.whatsappNumber}?text=${text}`, '_blank');
-  };
+export const Hero: React.FC<HeroProps> = ({ onOpenMarketplace }) => {
+  const { siteSettings } = useData();
+  const metrics = [
+    { value: siteSettings.metric1Value || '100%', label: siteSettings.metric1Label || 'Custom Engineered' },
+    { value: siteSettings.metric2Value || '24/7', label: siteSettings.metric2Label || 'AI & Automation' },
+    { value: siteSettings.metric3Value || 'End-to-End', label: siteSettings.metric3Label || 'Web, Mobile & API' },
+  ];
 
   return (
-    <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden bg-[#060F1A]">
-      {/* Subtle Dotted Background & Ambient Navy/Gold Glows */}
-      <div className="absolute inset-0 navy-dots opacity-40 pointer-events-none" />
-      <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-navy-800/40 blur-[140px] rounded-full pointer-events-none" />
-      <div className="absolute top-1/3 right-10 w-[450px] h-[450px] bg-gold-600/10 blur-[130px] rounded-full pointer-events-none" />
+    <section
+      id="home"
+      className="relative py-16 sm:py-24 overflow-hidden bg-gradient-to-b from-blue-50/70 via-white to-white"
+    >
+      {/* Subtle Blue Dot Grid */}
+      <div className="pointer-events-none absolute inset-0 blue-grid-bg opacity-60" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          
-          {/* Left Column: Value Proposition & Trust Features (7 Cols) */}
-          <div className="lg:col-span-7 space-y-8 text-center lg:text-left">
-            
-            {/* Top Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0B1F33] border border-gold-500/30 shadow-md">
-              <Sparkles className="w-3.5 h-3.5 text-gold-400" />
-              <span className="text-xs font-semibold text-gold-300 uppercase tracking-wider">
-                {siteSettings.tagline || 'PREMIUM DIGITAL DEVELOPMENT AGENCY'}
-              </span>
-            </div>
-
-            {/* Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black font-heading text-white tracking-tight leading-[1.15]">
-              We craft <br className="hidden sm:inline" />
-              <span className="text-gold-pure">
-                premium digital solutions
-              </span>
-              <br />
-              that help businesses scale.
-            </h1>
-
-            {/* Subtitle */}
-            <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto lg:mx-0 font-normal leading-relaxed">
-              From high-performance custom web development and mobile applications to autonomous AI automation, we deliver enterprise-grade results that drive measurable growth.
-            </p>
-
-            {/* Trust Cards Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 max-w-2xl mx-auto lg:mx-0 text-left">
-              <div className="p-4 rounded-2xl bg-[#0B1F33]/60 border border-white/5 hover:border-gold-500/20 transition-all flex items-start gap-3.5">
-                <div className="p-2.5 rounded-xl bg-[#060F1A] border border-gold-500/20 text-gold-400 shrink-0">
-                  <Zap className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-white">Lightning Fast Delivery</h4>
-                  <p className="text-xs text-slate-400 mt-0.5">We deliver projects on time without compromising quality.</p>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-[#0B1F33]/60 border border-white/5 hover:border-gold-500/20 transition-all flex items-start gap-3.5">
-                <div className="p-2.5 rounded-xl bg-[#060F1A] border border-emerald-500/20 text-emerald-400 shrink-0">
-                  <Users className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-white">Dedicated Team</h4>
-                  <p className="text-xs text-slate-400 mt-0.5">Experienced developers committed to your project success.</p>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-[#0B1F33]/60 border border-white/5 hover:border-gold-500/20 transition-all flex items-start gap-3.5">
-                <div className="p-2.5 rounded-xl bg-[#060F1A] border border-blue-500/20 text-blue-400 shrink-0">
-                  <Layers className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-white">Scalable Architecture</h4>
-                  <p className="text-xs text-slate-400 mt-0.5">Built to grow with your business, from startup to enterprise.</p>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-[#0B1F33]/60 border border-white/5 hover:border-gold-500/20 transition-all flex items-start gap-3.5">
-                <div className="p-2.5 rounded-xl bg-[#060F1A] border border-purple-500/20 text-purple-400 shrink-0">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-white">100% Satisfaction</h4>
-                  <p className="text-xs text-slate-400 mt-0.5">We build partnerships that drive real commercial results.</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Quick Action Badges */}
-            <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3 text-xs text-slate-400">
-              <span className="flex items-center gap-1.5 text-slate-300 font-medium">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                Free Architectural Consultation
-              </span>
-              <span className="text-slate-600">•</span>
-              <span className="flex items-center gap-1.5 text-slate-300 font-medium">
-                <CheckCircle2 className="w-4 h-4 text-gold-400" />
-                Zero Technical Debt
-              </span>
-              <span className="text-slate-600">•</span>
-              <span className="flex items-center gap-1.5 text-slate-300 font-medium">
-                <CheckCircle2 className="w-4 h-4 text-blue-400" />
-                Full IP Ownership
-              </span>
-            </div>
-
+      <div className="relative z-10 max-w-6xl mx-auto px-5 grid lg:grid-cols-12 items-center gap-12">
+        {/* Left 7 Columns: Value Proposition */}
+        <div className="lg:col-span-7 space-y-6">
+          <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 border border-blue-200 px-3.5 py-1.5">
+            <span className="h-2 w-2 rounded-full bg-blue-600 animate-pulse" />
+            <span className="text-xs font-semibold text-blue-700">
+              {siteSettings.heroBadge || 'Available for Freelance & Consulting'}
+            </span>
           </div>
 
-          {/* Right Column: Interactive Lead Generation Card (5 Cols) */}
-          <div className="lg:col-span-5 relative">
-            {/* Subtle glow border */}
-            <div className="relative rounded-3xl bg-[#0B1F33]/95 border border-gold-500/30 p-6 sm:p-8 shadow-2xl shadow-black/80 backdrop-blur-2xl">
-              
-              {submitted ? (
-                <div className="py-10 text-center space-y-4 animate-in fade-in zoom-in-95 duration-300">
-                  <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto border border-emerald-500/40">
-                    <CheckCircle2 className="w-8 h-8" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-white font-heading">Thank You!</h3>
-                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-sm mx-auto">
-                    We've received your requirements for <strong className="text-gold-400">{formData.websiteType}</strong>. We will reach out via <strong className="text-white">{formData.preferredContact}</strong> shortly.
-                  </p>
-                  <button
-                    onClick={() => setSubmitted(false)}
-                    className="px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 bg-white/10 hover:bg-white/15 transition-colors cursor-pointer"
-                  >
-                    Submit Another Inquiry
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xl font-extrabold text-white font-heading flex items-center gap-2">
-                        <span>Start Your Project</span>
-                        <span className="w-2 h-2 rounded-full bg-gold-400 animate-ping inline-block" />
-                      </h3>
-                      <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-gold-500/20 text-gold-300 border border-gold-500/30">
-                        Quick Quote
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-400">
-                      Tell us what you need and get an immediate response.
-                    </p>
-                  </div>
+          <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight text-slate-900 leading-[1.12]">
+            {siteSettings.heroHeadline || "Hi, I'm Pawan —"}{' '}
+            <span className="text-blue-600">{siteSettings.heroHighlight || 'I Engineer Digital Products'}</span>{' '}
+            That Drive Growth.
+          </h1>
 
-                  <div className="space-y-3 pt-1">
-                    {/* Full Name */}
-                    <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-300">Full Name *</label>
-                      <input
-                        type="text"
-                        required
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        placeholder="e.g. Michael Vance"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-gold-400 transition-colors"
-                      />
-                    </div>
+          <p className="text-sm sm:text-base font-semibold text-slate-700">
+            {siteSettings.roleLine || 'Full-Stack Web & App Developer • AI & Automation Engineer'}
+          </p>
 
-                    {/* Email & Mobile */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div className="space-y-1">
-                        <label className="text-xs font-semibold text-slate-300">Email Address *</label>
-                        <input
-                          type="email"
-                          required
-                          value={formData.email}
-                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          placeholder="name@company.com"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-gold-400 transition-colors"
-                        />
-                      </div>
+          <p className="text-base text-slate-600 leading-relaxed max-w-xl">
+            {siteSettings.heroBio}
+          </p>
 
-                      <div className="space-y-1">
-                        <label className="text-xs font-semibold text-slate-300">Mobile Number *</label>
-                        <input
-                          type="tel"
-                          required
-                          value={formData.mobile}
-                          onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
-                          placeholder="+1 (555) 000-0000"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-gold-400 transition-colors"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Service Type Dropdown (Dynamically from Services) */}
-                    <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-300">Service / Project Type *</label>
-                      <select
-                        value={formData.websiteType}
-                        onChange={(e) => setFormData({ ...formData, websiteType: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs focus:outline-none focus:border-gold-400 transition-colors"
-                      >
-                        {services.map((s) => (
-                          <option key={s.id} value={s.title}>{s.title}</option>
-                        ))}
-                        <option value="Complete Digital Transformation">Complete Digital Transformation (Web + App + AI)</option>
-                      </select>
-                    </div>
-
-                    {/* Preferred Contact Method */}
-                    <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-300">Preferred Contact Method</label>
-                      <div className="grid grid-cols-3 gap-2">
-                        {(['WhatsApp', 'Phone Call', 'Email'] as const).map((method) => (
-                          <button
-                            type="button"
-                            key={method}
-                            onClick={() => setFormData({ ...formData, preferredContact: method })}
-                            className={`py-2 px-2 text-center rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
-                              formData.preferredContact === method
-                                ? 'bg-gold-500/20 border-gold-500 text-gold-300'
-                                : 'bg-[#060F1A] border-white/5 text-slate-400 hover:text-white'
-                            }`}
-                          >
-                            {method}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Business Details */}
-                    <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-300">Business Details *</label>
-                      <textarea
-                        rows={3}
-                        required
-                        value={formData.businessDetails}
-                        onChange={(e) => setFormData({ ...formData, businessDetails: e.target.value })}
-                        placeholder="Tell us more about your business and what you need..."
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-gold-400 transition-colors resize-none"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Submit Button */}
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="btn-gold w-full py-3.5 rounded-xl text-xs font-bold tracking-wide flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-2"
-                  >
-                    {loading ? (
-                      <span>Submitting Request...</span>
-                    ) : (
-                      <>
-                        <span>Get Free Consultation</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </>
-                    )}
-                  </button>
-
-                  {/* Or Chat on WhatsApp */}
-                  <div className="pt-2 text-center">
-                    <button
-                      type="button"
-                      onClick={openWhatsApp}
-                      className="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-whatsapp-600/90 hover:bg-whatsapp-500 border border-whatsapp-500/30 flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
-                    >
-                      <MessageCircle className="w-4 h-4 fill-white text-whatsapp-600" />
-                      <span>Or Chat Directly on WhatsApp</span>
-                    </button>
-                  </div>
-                </form>
-              )}
-
-            </div>
+          {/* Primary & Secondary CTAs */}
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <a
+              href="#contact"
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition-colors"
+            >
+              <span>{siteSettings.heroPrimaryCta || 'Start a Project'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
+            <a
+              href="/marketplace"
+              onClick={(e) => {
+                if (onOpenMarketplace) {
+                  e.preventDefault();
+                  onOpenMarketplace();
+                }
+              }}
+              className="inline-flex items-center gap-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-800 transition-colors"
+            >
+              <span>Browse Scripts &amp; Software</span>
+            </a>
           </div>
 
+          {/* Social Links */}
+          <div className="flex items-center gap-3 pt-2">
+            <span className="text-xs font-medium text-slate-500 mr-1">Connect:</span>
+            <a
+              href={siteSettings.telegramUrl || 'https://t.me/your-telegram'}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Telegram"
+              className="rounded-lg bg-white border border-slate-200 p-2.5 text-slate-600 hover:text-blue-600 hover:border-blue-300 transition-colors"
+            >
+              <Send className="w-4 h-4" />
+            </a>
+            <a
+              href={siteSettings.githubUrl || 'https://github.com/your-github'}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub"
+              className="rounded-lg bg-white border border-slate-200 p-2.5 text-slate-600 hover:text-blue-600 hover:border-blue-300 transition-colors"
+            >
+              <GithubIcon />
+            </a>
+            <a
+              href={`mailto:${siteSettings.contactEmail || 'your-email@example.com'}`}
+              aria-label="Email"
+              className="rounded-lg bg-white border border-slate-200 p-2.5 text-slate-600 hover:text-blue-600 hover:border-blue-300 transition-colors"
+            >
+              <Mail className="w-4 h-4" />
+            </a>
+          </div>
+        </div>
+
+        {/* Right 5 Columns: Developer Impact & ROI Card */}
+        <div className="lg:col-span-5">
+          <div className="rounded-2xl bg-white border border-slate-200 shadow-xl shadow-blue-900/5 overflow-hidden">
+            {/* Top Blue Accent Bar */}
+            <div className="h-1.5 bg-gradient-to-r from-blue-600 via-blue-500 to-sky-400" />
+
+            <div className="p-6 space-y-6">
+              {/* Card Header with Trust & Profit Logo */}
+              <div className="flex items-center justify-between gap-3">
+                <BrandLogo size="sm" showSubtext />
+                <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2.5 py-1 text-[11px] font-semibold text-blue-700">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  Trusted Delivery
+                </span>
+              </div>
+
+              {/* Key Metrics Row */}
+              <div className="grid grid-cols-3 gap-3 rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
+                {metrics.map((m) => (
+                  <div key={m.label}>
+                    <div className="text-base sm:text-lg font-extrabold text-blue-600">
+                      {m.value}
+                    </div>
+                    <div className="text-[11px] font-medium text-slate-600 leading-tight mt-0.5">
+                      {m.label}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Delivery Focus List */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  <span>Core Engineering Focus</span>
+                  <span className="inline-flex items-center gap-1 text-blue-600">
+                    <TrendingUp className="w-3.5 h-3.5" />
+                    ROI Driven
+                  </span>
+                </div>
+
+                {[
+                  { title: 'Custom Web & SaaS Platforms', tag: 'Next.js • React • Node' },
+                  { title: 'Android & iOS Mobile Apps', tag: 'Kotlin • SwiftUI' },
+                  { title: 'AI Agents & Workflow Automation', tag: 'LLMs • RAG • APIs' },
+                ].map((item) => (
+                  <div
+                    key={item.title}
+                    className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-slate-900 truncate">
+                          {item.title}
+                        </div>
+                        <div className="text-[11px] text-slate-500 font-mono">
+                          {item.tag}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

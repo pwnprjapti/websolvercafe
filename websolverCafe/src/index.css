@@ -3,83 +3,80 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 7px;
-}
-::-webkit-scrollbar-track {
-  background: #060F1A;
-}
-::-webkit-scrollbar-thumb {
-  background: #0E253D;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #18385A;
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: #060F1A;
-  color: #F8F9FB;
-  font-family: 'Inter', sans-serif;
+  background-color: #ffffff;
+  color: #0f172a;
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4, .font-heading {
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Navy & Gold Luxury Cards */
+:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+/* Crisp White & Blue Surface Cards */
+.surface-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.surface-card:hover {
+  border-color: #93c5fd;
+  box-shadow: 0 12px 30px -10px rgba(37, 99, 235, 0.14);
+}
+
+/* Subtle dot pattern for white & blue hero */
+.blue-grid-bg {
+  background-image: radial-gradient(rgba(37, 99, 235, 0.1) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Scroll-triggered Reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Admin fallback helpers */
 .navy-card {
-  background: rgba(11, 31, 51, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(224, 177, 74, 0.12);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  background: #0b1220;
+  border: 1px solid rgba(59, 130, 246, 0.2);
 }
 
-.navy-card:hover {
-  border-color: rgba(224, 177, 74, 0.35);
-  box-shadow: 0 10px 30px -10px rgba(224, 177, 74, 0.15);
-}
-
-/* Gold text gradient */
-.text-gold-gradient {
-  background: linear-gradient(135deg, #FFFFFF 15%, #F5BE47 60%, #E0B14A 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.text-gold-pure {
-  background: linear-gradient(135deg, #FDE68A 0%, #E0B14A 50%, #D4A643 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* Gold action buttons */
 .btn-gold {
-  background: linear-gradient(135deg, #E0B14A 0%, #D4A643 50%, #C99A3A 100%);
-  color: #060F1A;
-  font-weight: 700;
-  box-shadow: 0 8px 24px -6px rgba(224, 177, 74, 0.35);
-  transition: all 0.25s ease;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
 }
 
-.btn-gold:hover {
-  background: linear-gradient(135deg, #F5BE47 0%, #E0B14A 50%, #D4A643 100%);
-  box-shadow: 0 12px 28px -6px rgba(224, 177, 74, 0.5);
-  transform: translateY(-1px);
-}
-
-.btn-gold:active {
-  transform: translateY(0px);
-}
-
-/* Dotted grid */
-.navy-dots {
-  background-image: radial-gradient(rgba(224, 177, 74, 0.09) 1px, transparent 1px);
-  background-size: 28px 28px;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }

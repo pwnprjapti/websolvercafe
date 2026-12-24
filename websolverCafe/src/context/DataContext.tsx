@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { 
   ServiceItem, 
   PortfolioItem, 
+  MarketplaceItem,
   TestimonialItem, 
   AgencyStat, 
   SiteSettings, 
@@ -14,13 +15,44 @@ import {
   TESTIMONIALS as DEFAULT_TESTIMONIALS, 
   AGENCY_STATS as DEFAULT_STATS 
 } from '../data/agencyData';
+import { MARKETPLACE_ITEMS as DEFAULT_MARKETPLACE } from '../data/marketplaceData';
 
 const DEFAULT_SETTINGS: SiteSettings = {
-  whatsappNumber: import.meta.env.VITE_WHATSAPP_NUMBER || '919999999999',
-  contactEmail: import.meta.env.VITE_CONTACT_EMAIL || 'contact@websolvercafe.com',
-  officeAddress: import.meta.env.VITE_OFFICE_ADDRESS || 'Behind Makroniya Railway Station, Sagar, Madhya Pradesh, India - 470004',
-  companyName: import.meta.env.VITE_COMPANY_NAME || 'WebSolverCafe',
-  tagline: import.meta.env.VITE_COMPANY_TAGLINE || 'Premium Digital Development Agency'
+  whatsappNumber: import.meta.env.VITE_WHATSAPP_NUMBER || '910000000000',
+  contactEmail: import.meta.env.VITE_CONTACT_EMAIL || 'your-email@example.com',
+  officeAddress: import.meta.env.VITE_OFFICE_ADDRESS || 'India (Remote Worldwide)',
+  companyName: import.meta.env.VITE_COMPANY_NAME || 'Pawan.dev',
+  tagline: import.meta.env.VITE_COMPANY_TAGLINE || 'Full-Stack Web & App Developer • AI & Automation Engineer',
+  brandName: 'Pawan.dev',
+  brandSubtext: 'Build • Trust • Grow',
+  fullName: 'Pawan',
+  roleLine: 'Full-Stack Web & App Developer • AI & Automation Engineer',
+  heroBadge: 'Available for Freelance & Consulting',
+  heroHeadline: "Hi, I'm Pawan —",
+  heroHighlight: 'I Engineer Digital Products',
+  heroBio: 'I help founders and businesses launch reliable web apps, native mobile apps, and AI automation systems built for speed, trust, and measurable ROI.',
+  heroPrimaryCta: 'Start a Project',
+  heroSecondaryCta: 'Explore Work',
+  metric1Value: '100%',
+  metric1Label: 'Custom Engineered',
+  metric2Value: '24/7',
+  metric2Label: 'AI & Automation',
+  metric3Value: 'End-to-End',
+  metric3Label: 'Web, Mobile & API',
+  aboutTitle: 'Focused on Trust, Speed & Business Value',
+  aboutBio: "I'm Pawan, a full-stack web & app developer and AI & automation engineer. I partner with startups and businesses to build software that is reliable, easy to maintain, and engineered for measurable growth.",
+  servicesTitle: 'How I Can Help Your Business',
+  servicesSubtitle: 'End-to-end engineering tailored for reliability, speed, and commercial growth.',
+  marketplaceTitle: 'Scripts & Software Marketplace',
+  marketplaceSubtitle: 'Ready-to-deploy scripts, bots, and full-stack software built by me to save you weeks of development.',
+  projectsTitle: 'Featured Projects',
+  contactTitle: "Let's Build Something Profitable & Reliable",
+  contactSubtitle: "Share your project idea or requirements and I'll get back to you with a clear plan and timeline.",
+  domain: 'pawan.dev',
+  telegramHandle: '@pawandev',
+  telegramUrl: 'https://t.me/your-telegram',
+  githubUrl: 'https://github.com/your-github',
+  footerTagline: 'Engineering reliable web apps, mobile apps, and AI automation systems built for growth.'
 };
 
 const DEFAULT_LEADS: LeadRecord[] = [
@@ -51,6 +83,7 @@ const DEFAULT_LEADS: LeadRecord[] = [
 interface DataContextType {
   services: ServiceItem[];
   portfolio: PortfolioItem[];
+  marketplace: MarketplaceItem[];
   testimonials: TestimonialItem[];
   stats: AgencyStat[];
   siteSettings: SiteSettings;
@@ -71,6 +104,11 @@ interface DataContextType {
   addProject: (project: Omit<PortfolioItem, 'id'>) => void;
   updateProject: (project: PortfolioItem) => void;
   deleteProject: (id: string) => void;
+
+  // Marketplace CRUD
+  addMarketplaceItem: (item: Omit<MarketplaceItem, 'id'>) => void;
+  updateMarketplaceItem: (item: MarketplaceItem) => void;
+  deleteMarketplaceItem: (id: string) => void;
   
   // Testimonials CRUD
   addTestimonial: (t: Omit<TestimonialItem, 'id'>) => void;
@@ -104,6 +142,11 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return saved ? JSON.parse(saved) : DEFAULT_PORTFOLIO;
   });
 
+  const [marketplace, setMarketplace] = useState<MarketplaceItem[]>(() => {
+    const saved = localStorage.getItem('wsc_marketplace');
+    return saved ? JSON.parse(saved) : DEFAULT_MARKETPLACE;
+  });
+
   const [testimonials, setTestimonials] = useState<TestimonialItem[]>(() => {
     const saved = localStorage.getItem('wsc_testimonials');
     return saved ? JSON.parse(saved) : DEFAULT_TESTIMONIALS;
@@ -125,7 +168,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   });
 
   const [adminPassword, setAdminPassword] = useState<string>(() => {
-    return localStorage.getItem('wsc_admin_password') || import.meta.env.VITE_ADMIN_PASSWORD || 'change-this-admin-password';
+    return localStorage.getItem('wsc_admin_password') || '';
   });
 
   const [isAdmin, setIsAdmin] = useState<boolean>(() => {
@@ -140,6 +183,10 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   useEffect(() => {
     localStorage.setItem('wsc_portfolio', JSON.stringify(portfolio));
   }, [portfolio]);
+
+  useEffect(() => {
+    localStorage.setItem('wsc_marketplace', JSON.stringify(marketplace));
+  }, [marketplace]);
 
   useEffect(() => {
     localStorage.setItem('wsc_testimonials', JSON.stringify(testimonials));
@@ -216,6 +263,23 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setPortfolio(prev => prev.filter(p => p.id !== id));
   };
 
+  // Marketplace CRUD
+  const addMarketplaceItem = (newItem: Omit<MarketplaceItem, 'id'>) => {
+    const item: MarketplaceItem = {
+      ...newItem,
+      id: 'mkt-' + Date.now()
+    };
+    setMarketplace(prev => [item, ...prev]);
+  };
+
+  const updateMarketplaceItem = (updated: MarketplaceItem) => {
+    setMarketplace(prev => prev.map(m => m.id === updated.id ? updated : m));
+  };
+
+  const deleteMarketplaceItem = (id: string) => {
+    setMarketplace(prev => prev.filter(m => m.id !== id));
+  };
+
   // Testimonials CRUD
   const addTestimonial = (newT: Omit<TestimonialItem, 'id'>) => {
     const item: TestimonialItem = {
@@ -265,6 +329,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const resetDefaults = () => {
     setServices(DEFAULT_SERVICES);
     setPortfolio(DEFAULT_PORTFOLIO);
+    setMarketplace(DEFAULT_MARKETPLACE);
     setTestimonials(DEFAULT_TESTIMONIALS);
     setStats(DEFAULT_STATS);
     setSiteSettings(DEFAULT_SETTINGS);
@@ -277,6 +342,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     <DataContext.Provider value={{
       services,
       portfolio,
+      marketplace,
       testimonials,
       stats,
       siteSettings,
@@ -291,6 +357,9 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       addProject,
       updateProject,
       deleteProject,
+      addMarketplaceItem,
+      updateMarketplaceItem,
+      deleteMarketplaceItem,
       addTestimonial,
       updateTestimonial,
       deleteTestimonial,

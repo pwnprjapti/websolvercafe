@@ -3,11 +3,8 @@ import mongoose from 'mongoose';
 const settingSchema = new mongoose.Schema({
   key: { type: String, default: 'global_settings', unique: true },
   siteSettings: {
-    whatsappNumber: { type: String, default: '919999999999' },
-    contactEmail: { type: String, default: 'contact@websolvercafe.com' },
-    officeAddress: { type: String, default: 'Behind Makroniya Railway Station, Sagar, Madhya Pradesh, India - 470004' },
-    companyName: { type: String, default: 'WebSolverCafe' },
-    tagline: { type: String, default: 'SOLVE • BUILD • GROW' }
+    type: mongoose.Schema.Types.Mixed,
+    default: {}
   },
   adminPassword: { type: String, default: 'admin123' },
   passwordVersion: { type: Number, default: 1 },
@@ -17,7 +14,8 @@ const settingSchema = new mongoose.Schema({
     desc: { type: String }
   }]
 }, {
-  timestamps: true
+  timestamps: true,
+  strict: false
 });
 
 export const Setting = mongoose.models.Setting || mongoose.model('Setting', settingSchema);

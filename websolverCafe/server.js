@@ -19,6 +19,10 @@ import {
   addOurProject,
   updateOurProject,
   deleteOurProject,
+  getMarketplace,
+  addMarketplaceItem,
+  updateMarketplaceItem,
+  deleteMarketplaceItem,
   getTestimonials,
   addTestimonial,
   updateTestimonial,
@@ -27,6 +31,11 @@ import {
   addLead,
   updateLeadStatus,
   deleteLead,
+  getOrders,
+  getOrderById,
+  addOrder,
+  updateOrderStatus,
+  deleteOrder,
   getSettings,
   updateSettings,
   getStats,
@@ -84,7 +93,6 @@ app.use(helmet({
       scriptSrc: [
         "'self'",
         "'unsafe-inline'",
-        "'unsafe-eval'",
         "https://cdn.tailwindcss.com"
       ],
       scriptSrcAttr: ["'unsafe-inline'"],
@@ -102,7 +110,7 @@ app.use(helmet({
         "'self'",
         "data:",
         "https:",
-        "http:"
+        ...(process.env.NODE_ENV === 'production' ? [] : ["http:"])
       ],
       connectSrc: ["'self'"],
       frameSrc: ["'none'"],
@@ -169,9 +177,11 @@ app.use(generalLimiter);
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 app.use(express.json({ limit: '100kb' }));
 
-// Static Assets
+// Static Assets with caching headers for fast loading
 app.use(express.static(path.join(__dirname, 'public'), {
-  maxAge: process.env.NODE_ENV === 'production' ? '1d' : '0'
+  etag: true,
+  lastModified: true,
+  maxAge: process.env.NODE_ENV === 'production' ? '7d' : '1h'
 }));
 
 // ----------------------------------------------------
@@ -226,18 +236,18 @@ function verifySameOrigin(req, res, next) {
       }
 
       const originUrl = new URL(normalized);
-      const hostHeader = (req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase();
+      const rawHost = (req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase();
+      const hostHeader = rawHost.split(',')[0].trim();
       const originHost = originUrl.host.toLowerCase();
       const originHostname = originUrl.hostname.toLowerCase();
+      const isDevLoopback =
+        process.env.NODE_ENV !== 'production' &&
+        (originHostname === 'localhost' || originHostname === '127.0.0.1' || originHostname === '::1');
 
-      // Check match against host, forwarded host, or localhost loopback
+      // Strict host equality check (blocks substring/subdomain bypasses)
       const isAllowed =
-        originHost === hostHeader ||
-        (hostHeader && hostHeader.split(',')[0].trim() === originHost) ||
-        (hostHeader && hostHeader.includes(originHostname)) ||
-        originHostname === 'localhost' ||
-        originHostname === '127.0.0.1' ||
-        originHostname === '::1';
+        (hostHeader && originHost === hostHeader) ||
+        isDevLoopback;
 
       if (!isAllowed) {
         console.warn(`[Security Alert] Blocked potential cross-origin request from: ${candidate} (Host: ${hostHeader})`);
@@ -275,9 +285,14 @@ function sanitizeUrl(url) {
 
 // Whitelist Tab Identifier Sanitizer
 function sanitizeTab(tab) {
-  const allowed = ['services', 'portfolio', 'our-projects', 'testimonials', 'leads', 'settings', 'features', 'invoice', 'agreement', 'proposal'];
+  const allowed = ['services', 'portfolio', 'our-projects', 'marketplace', 'testimonials', 'leads', 'settings', 'features', 'invoice', 'agreement', 'proposal'];
   return (typeof tab === 'string' && allowed.includes(tab.trim())) ? tab.trim() : 'features';
 }
+
+app.use((req, res, next) => {
+  res.locals.safeUrl = sanitizeUrl;
+  next();
+});
 
 // View engine setup
 app.set('view engine', 'ejs');
@@ -354,6 +369,7 @@ app.get('/', async (req, res) => {
     const services = await getServices();
     const portfolio = await getPortfolio();
     const ourProjects = await getOurProjects();
+    const marketplace = await getMarketplace();
     const testimonials = await getTestimonials();
 
     res.render('index', {
@@ -362,10 +378,29 @@ app.get('/', async (req, res) => {
       services,
       portfolio,
       ourProjects,
+      marketplace,
       testimonials
     });
   } catch (err) {
     console.error('[Error] Rendering homepage:', err.message);
+    res.status(500).send('Internal Server Error');
+  }
+});
+
+// Marketplace Page (SSR - Scripts & Software Store)
+app.get('/marketplace', async (req, res) => {
+  try {
+    const siteSettings = await getSettings();
+    const services = await getServices();
+    const marketplace = await getMarketplace();
+
+    res.render('marketplace', {
+      siteSettings,
+      services,
+      marketplace
+    });
+  } catch (err) {
+    console.error('[Error] Rendering marketplace page:', err.message);
     res.status(500).send('Internal Server Error');
   }
 });
@@ -499,6 +534,213 @@ app.post('/api/leads', leadRateLimiter, async (req, res) => {
   }
 });
 
+import {
+  parsePriceAmount,
+  generateUniquePayableAmount,
+  buildUpiPayload,
+  extractAmountAndUtr
+} from './lib/upi.js';
+
+// 7b. Marketplace Order Submission API + Dynamic UPI QR Generation
+app.post('/api/orders', leadRateLimiter, async (req, res) => {
+  try {
+    const { scriptId, scriptTitle, plan, price, name, email, phone, whatsapp } = req.body;
+
+    if (
+      typeof scriptTitle !== 'string' ||
+      typeof plan !== 'string' ||
+      typeof price !== 'string' ||
+      typeof name !== 'string' ||
+      typeof email !== 'string' ||
+      typeof phone !== 'string' ||
+      typeof whatsapp !== 'string'
+    ) {
+      return res.status(400).json({ error: 'Invalid order payload.' });
+    }
+
+    const cleanName = name.trim().slice(0, 100);
+    const cleanEmail = email.trim().slice(0, 120);
+    const cleanPhone = phone.trim().slice(0, 30);
+    const cleanWhatsapp = whatsapp.trim().slice(0, 30);
+    const cleanScriptTitle = scriptTitle.trim().slice(0, 160);
+    const cleanPlan = plan.trim().slice(0, 40);
+    const cleanPrice = price.trim().slice(0, 40);
+    const cleanScriptId = typeof scriptId === 'string' ? scriptId.trim().slice(0, 60) : '';
+
+    if (!cleanName || !cleanEmail || !cleanPhone || !cleanWhatsapp || !cleanScriptTitle) {
+      return res.status(400).json({ error: 'All buyer and script fields are required.' });
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(cleanEmail)) {
+      return res.status(400).json({ error: 'Please enter a valid email address.' });
+    }
+
+    const siteSettings = await getSettings();
+    const upiId = String(siteSettings.upiId || process.env.MERCHANT_UPI_ID || '').trim();
+    const merchantName = String(siteSettings.upiMerchantName || process.env.MERCHANT_NAME || siteSettings.companyName || 'WebSolverCafe').trim();
+    const mcc = String(siteSettings.upiMcc || process.env.MERCHANT_MCC || '5411').trim();
+    const orderId = 'ord-' + Date.now();
+    const baseAmount = parsePriceAmount(cleanPrice);
+
+    let payment = null;
+    let payableAmount = '';
+    let upiUrl = '';
+    let qrImage = '';
+
+    if (upiId && upiId.includes('@') && baseAmount > 0) {
+      const existingOrders = await getOrders();
+      payableAmount = generateUniquePayableAmount(baseAmount, existingOrders);
+      const payload = buildUpiPayload({
+        upiId,
+        merchantName,
+        amount: payableAmount,
+        orderId,
+        mcc
+      });
+      upiUrl = payload.upiUrl;
+      qrImage = payload.qrImage;
+      payment = {
+        orderId,
+        amount: payableAmount,
+        upiId,
+        merchantName,
+        upiUrl,
+        qrImage,
+        expiresIn: 30
+      };
+    }
+
+    const newOrder = await addOrder({
+      id: orderId,
+      scriptId: cleanScriptId,
+      scriptTitle: cleanScriptTitle,
+      plan: cleanPlan,
+      price: cleanPrice,
+      payableAmount,
+      upiUrl,
+      qrImage,
+      createdTimestamp: Date.now(),
+      name: cleanName,
+      email: cleanEmail,
+      phone: cleanPhone,
+      whatsapp: cleanWhatsapp
+    });
+
+    return res.status(201).json({ success: true, order: newOrder, payment });
+  } catch (err) {
+    console.error('[Error] Order submission:', err.message);
+    return res.status(500).json({ error: 'Failed to record order.' });
+  }
+});
+
+// 7c. Order Payment Status Polling API
+app.get('/api/orders/:id/status', async (req, res) => {
+  try {
+    const order = await getOrderById(req.params.id);
+    if (!order) {
+      return res.status(404).json({ status: 'error', message: 'Order not found' });
+    }
+    const createdMs = order.createdTimestamp ? Number(order.createdTimestamp) : Date.parse(order.createdAt || '') || 0;
+    let currentStatus = order.status || 'pending';
+    if (currentStatus === 'pending' && createdMs > 0 && (Date.now() - createdMs) >= 30000) {
+      currentStatus = 'expired';
+    }
+    return res.json({
+      status: currentStatus,
+      orderId: order.id,
+      amount: order.payableAmount || order.price,
+      utr: order.utr || null,
+      paidAt: order.paidAt || null
+    });
+  } catch (err) {
+    return res.status(500).json({ status: 'error', message: 'Status check failed' });
+  }
+});
+
+// 7d. Payment Capture Android App Webhook (SMS & Notification Auto-Verification)
+app.all('/api/upi-webhook', async (req, res) => {
+  try {
+    const siteSettings = await getSettings();
+    const expectedSecret = String(siteSettings.upiWebhookSecret || process.env.APP_WEBHOOK_SECRET || '').trim();
+    const providedSecret = String(
+      req.query.secret ||
+      req.headers['x-user-token'] ||
+      req.body?.secret ||
+      req.body?.token ||
+      ''
+    ).trim();
+
+    if (!expectedSecret || !providedSecret || providedSecret !== expectedSecret) {
+      return res.status(403).json({ status: 'error', message: 'Invalid webhook secret' });
+    }
+
+    const action = String(req.query.action || '');
+    if (action === 'connect' || action === 'ping') {
+      return res.json({
+        status: 'success',
+        message: 'Connected to WebSolverCafe Marketplace UPI',
+        data: {
+          merchant_name: siteSettings.upiMerchantName || process.env.MERCHANT_NAME || 'WebSolverCafe',
+          upi_id: siteSettings.upiId || process.env.MERCHANT_UPI_ID || ''
+        }
+      });
+    }
+
+    const message = String(req.body?.message || req.body?.text || req.query.message || '').trim();
+    if (!message) {
+      return res.json({ status: 'error', message: 'Empty notification message' });
+    }
+
+    const { amount, utr } = extractAmountAndUtr(message);
+    if (!amount) {
+      return res.json({ status: 'success', matched: false, message: 'No amount detected' });
+    }
+
+    const checkAmt = amount.toFixed(2);
+    const sixtyMinsAgo = Date.now() - 60 * 60 * 1000;
+    const orders = await getOrders();
+    const matchedOrder = orders.find((o) => {
+      if ((o.status || 'pending') !== 'pending') return false;
+      const oAmt = o.payableAmount ? Number(o.payableAmount).toFixed(2) : null;
+      if (oAmt !== checkAmt) return false;
+      const createdMs = o.createdTimestamp ? Number(o.createdTimestamp) : Date.parse(o.createdAt || '') || 0;
+      return createdMs === 0 || createdMs >= sixtyMinsAgo;
+    });
+
+    if (!matchedOrder) {
+      return res.json({
+        status: 'success',
+        matched: false,
+        message: 'Notification recorded (no matching pending order)',
+        data: { amount: checkAmt, utr: utr || '' }
+      });
+    }
+
+    const finalUtr = utr || ('AUTO_' + Date.now());
+    const paidAt = new Date().toLocaleString();
+    await updateOrderStatus(matchedOrder.id, 'paid', {
+      utr: finalUtr,
+      paidAt,
+      paymentMethod: 'UPI'
+    });
+
+    return res.json({
+      status: 'success',
+      matched: true,
+      message: `Payment of ₹${checkAmt} verified for order ${matchedOrder.id}`,
+      data: {
+        amount: checkAmt,
+        utr: finalUtr,
+        order_id: matchedOrder.id
+      }
+    });
+  } catch (err) {
+    console.error('[UPI Webhook Error]:', err.message);
+    return res.status(500).json({ status: 'error', message: 'Webhook processing error' });
+  }
+});
+
 // ----------------------------------------------------
 // 8. Hardened Admin Authentication Routes
 // ----------------------------------------------------
@@ -577,8 +819,10 @@ app.get('/admin', requireAdmin, async (req, res) => {
     const services = await getServices();
     const portfolio = await getPortfolio();
     const ourProjects = await getOurProjects();
+    const marketplace = await getMarketplace();
     const testimonials = await getTestimonials();
     const leads = await getLeads();
+    const orders = await getOrders();
     const features = await getFeatures();
     const invoices = await getInvoices();
     const agreements = await getAgreements();
@@ -593,8 +837,10 @@ app.get('/admin', requireAdmin, async (req, res) => {
       services,
       portfolio,
       ourProjects,
+      marketplace,
       testimonials,
       leads,
+      orders,
       features,
       invoices,
       agreements,
@@ -629,6 +875,46 @@ app.post('/admin/leads/delete/:id', requireAdmin, async (req, res) => {
   res.redirect('/admin#leads');
 });
 
+// Update Order Status
+app.post('/admin/orders/status/:id', requireAdmin, async (req, res) => {
+  const { id } = req.params;
+  const { status } = req.body;
+  if (typeof status === 'string') {
+    await updateOrderStatus(id, status.trim().slice(0, 50));
+  }
+  res.redirect('/admin?msg=Order+status+updated#marketplace');
+});
+
+// Delete Order
+app.post('/admin/orders/delete/:id', requireAdmin, async (req, res) => {
+  await deleteOrder(req.params.id);
+  res.redirect('/admin?msg=Order+deleted#marketplace');
+});
+
+// Save Marketplace UPI Payment Settings (overrides .env defaults)
+app.post('/admin/marketplace/payment-settings', requireAdmin, async (req, res) => {
+  const { upiId, upiMerchantName, upiMcc, upiWebhookSecret } = req.body;
+  await updateSettings({
+    upiId: typeof upiId === 'string' ? upiId.trim().slice(0, 120) : '',
+    upiMerchantName: typeof upiMerchantName === 'string' ? upiMerchantName.trim().slice(0, 120) : 'WebSolverCafe',
+    upiMcc: typeof upiMcc === 'string' && upiMcc.trim() ? upiMcc.trim().slice(0, 10) : '5411',
+    upiWebhookSecret: typeof upiWebhookSecret === 'string' ? upiWebhookSecret.trim().slice(0, 120) : ''
+  });
+  res.redirect('/admin?msg=Payment+settings+saved+successfully#marketplace');
+});
+
+// Update Marketplace Storefront Settings (Title & Subtitle)
+app.post('/admin/marketplace/settings', requireAdmin, async (req, res) => {
+  const { marketplaceTitle, marketplaceSubtitle } = req.body;
+  const current = await getSettings();
+  await updateSettings({
+    ...current,
+    marketplaceTitle: typeof marketplaceTitle === 'string' ? marketplaceTitle.trim().slice(0, 120) : current.marketplaceTitle,
+    marketplaceSubtitle: typeof marketplaceSubtitle === 'string' ? marketplaceSubtitle.trim().slice(0, 300) : current.marketplaceSubtitle
+  });
+  res.redirect('/admin?msg=Marketplace+store+settings+updated#marketplace');
+});
+
 // Add Service
 app.post('/admin/services/add', requireAdmin, async (req, res) => {
   const { title, subtitle, iconName, timeline, shortDesc, fullDesc, deliverables, techTags } = req.body;
@@ -642,7 +928,7 @@ app.post('/admin/services/add', requireAdmin, async (req, res) => {
     iconName: typeof iconName === 'string' ? iconName.trim().slice(0, 50) : 'Globe',
     timeline: typeof timeline === 'string' ? timeline.trim().slice(0, 50) : '3 - 6 Weeks',
     shortDesc: typeof shortDesc === 'string' ? shortDesc.trim().slice(0, 300) : '',
-    fullDesc: typeof fullDesc === 'string' ? fullDesc.trim().slice(0, 2000) : (shortDesc || ''),
+    fullDesc: typeof fullDesc === 'string' ? fullDesc.trim().slice(0, 2000) : (typeof shortDesc === 'string' ? shortDesc.trim().slice(0, 2000) : ''),
     deliverables: delArray,
     features: ['24/7 dedicated support', 'Production-grade code', 'Milestone demo reviews'],
     techTags: techArray
@@ -670,7 +956,7 @@ app.post('/admin/services/update/:id', requireAdmin, async (req, res) => {
       iconName: typeof iconName === 'string' ? iconName.trim().slice(0, 50) : 'Globe',
       timeline: typeof timeline === 'string' ? timeline.trim().slice(0, 50) : '3 - 6 Weeks',
       shortDesc: typeof shortDesc === 'string' ? shortDesc.trim().slice(0, 300) : '',
-      fullDesc: typeof fullDesc === 'string' ? fullDesc.trim().slice(0, 2000) : (shortDesc || ''),
+      fullDesc: typeof fullDesc === 'string' ? fullDesc.trim().slice(0, 2000) : (typeof shortDesc === 'string' ? shortDesc.trim().slice(0, 2000) : ''),
       deliverables: delArray,
       techTags: techArray
     });
@@ -864,24 +1150,108 @@ app.post('/admin/testimonials/delete/:id', requireAdmin, async (req, res) => {
 
 // Update Settings & Metrics
 app.post('/admin/settings', requireAdmin, async (req, res) => {
-  const { whatsappNumber, contactEmail, officeAddress, companyName, tagline, stat0, stat1, stat2, stat3 } = req.body;
+  const b = req.body;
+  const str = (v, max = 300, fallback = '') => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : fallback);
 
+  const existing = await getSettings();
   await updateSettings({
-    whatsappNumber: typeof whatsappNumber === 'string' ? whatsappNumber.trim().slice(0, 30) : '919999999999',
-    contactEmail: typeof contactEmail === 'string' ? contactEmail.trim().slice(0, 120) : 'contact@websolvercafe.com',
-    officeAddress: typeof officeAddress === 'string' ? officeAddress.trim().slice(0, 300) : '',
-    companyName: typeof companyName === 'string' ? companyName.trim().slice(0, 100) : 'WebSolverCafe',
-    tagline: typeof tagline === 'string' ? tagline.trim().slice(0, 150) : 'SOLVE • BUILD • GROW'
+    ...existing,
+    whatsappNumber: str(b.whatsappNumber, 30, existing.whatsappNumber),
+    contactEmail: str(b.contactEmail, 120, existing.contactEmail),
+    officeAddress: str(b.officeAddress, 300, existing.officeAddress),
+    companyName: str(b.companyName, 100, existing.companyName),
+    tagline: str(b.tagline, 150, existing.tagline),
+    brandName: str(b.brandName, 80, existing.brandName),
+    brandSubtext: str(b.brandSubtext, 80, existing.brandSubtext),
+    fullName: str(b.fullName, 80, existing.fullName),
+    roleLine: str(b.roleLine, 180, existing.roleLine),
+    heroBadge: str(b.heroBadge, 120, existing.heroBadge),
+    heroHeadline: str(b.heroHeadline, 180, existing.heroHeadline),
+    heroHighlight: str(b.heroHighlight, 180, existing.heroHighlight),
+    heroBio: str(b.heroBio, 500, existing.heroBio),
+    heroPrimaryCta: str(b.heroPrimaryCta, 60, existing.heroPrimaryCta),
+    heroSecondaryCta: str(b.heroSecondaryCta, 60, existing.heroSecondaryCta),
+    metric1Value: str(b.metric1Value, 30, existing.metric1Value),
+    metric1Label: str(b.metric1Label, 60, existing.metric1Label),
+    metric2Value: str(b.metric2Value, 30, existing.metric2Value),
+    metric2Label: str(b.metric2Label, 60, existing.metric2Label),
+    metric3Value: str(b.metric3Value, 30, existing.metric3Value),
+    metric3Label: str(b.metric3Label, 60, existing.metric3Label),
+    aboutTitle: str(b.aboutTitle, 180, existing.aboutTitle),
+    aboutBio: str(b.aboutBio, 600, existing.aboutBio),
+    servicesTitle: str(b.servicesTitle, 180, existing.servicesTitle),
+    servicesSubtitle: str(b.servicesSubtitle, 300, existing.servicesSubtitle),
+    marketplaceTitle: str(b.marketplaceTitle, 180, existing.marketplaceTitle),
+    marketplaceSubtitle: str(b.marketplaceSubtitle, 300, existing.marketplaceSubtitle),
+    projectsTitle: str(b.projectsTitle, 180, existing.projectsTitle),
+    contactTitle: str(b.contactTitle, 180, existing.contactTitle),
+    contactSubtitle: str(b.contactSubtitle, 300, existing.contactSubtitle),
+    domain: str(b.domain, 120, existing.domain),
+    telegramHandle: str(b.telegramHandle, 80, existing.telegramHandle),
+    telegramUrl: sanitizeUrl(str(b.telegramUrl, 200, existing.telegramUrl)) || existing.telegramUrl || '#',
+    githubUrl: sanitizeUrl(str(b.githubUrl, 200, existing.githubUrl)) || existing.githubUrl || '#',
+    footerTagline: str(b.footerTagline, 300, existing.footerTagline),
   });
 
-  await updateStats([
-    { label: 'Projects Delivered', value: typeof stat0 === 'string' ? stat0.trim().slice(0, 30) : '150+', desc: 'Across 14+ global industries' },
-    { label: 'Happy Clients', value: typeof stat1 === 'string' ? stat1.trim().slice(0, 30) : '98%', desc: 'Long-term recurring partnerships' },
-    { label: 'Years Experience', value: typeof stat2 === 'string' ? stat2.trim().slice(0, 30) : '8+', desc: 'Proven digital engineering expertise' },
-    { label: 'Team Members', value: typeof stat3 === 'string' ? stat3.trim().slice(0, 30) : '25+', desc: 'Senior engineers, designers & AI leads' }
-  ]);
+  if (b.stat0 || b.stat1 || b.stat2 || b.stat3) {
+    await updateStats([
+      { label: 'Projects Delivered', value: str(b.stat0, 30, '150+'), desc: 'Across 14+ global industries' },
+      { label: 'Happy Clients', value: str(b.stat1, 30, '98%'), desc: 'Long-term recurring partnerships' },
+      { label: 'Years Experience', value: str(b.stat2, 30, '8+'), desc: 'Proven digital engineering expertise' },
+      { label: 'Team Members', value: str(b.stat3, 30, '25+'), desc: 'Senior engineers, designers & AI leads' }
+    ]);
+  }
 
   res.redirect('/admin?msg=Settings+updated+successfully#settings');
+});
+
+// Marketplace CRUD (Scripts & Software Store)
+app.post('/admin/marketplace/add', requireAdmin, async (req, res) => {
+  const { title, category, price, originalPrice, version, license, shortDesc, features, techTags, buyUrl, demoUrl } = req.body;
+  const catMap = { script: 'Automation Script', software: 'Software & SaaS', bot: 'Bot & AI', template: 'Starter Template' };
+  const safeCat = catMap[category] ? category : 'script';
+  await addMarketplaceItem({
+    title: (title || 'Untitled Script').trim(),
+    category: safeCat,
+    categoryLabel: catMap[safeCat],
+    price: (price || '₹999').trim(),
+    originalPrice: (originalPrice || '').trim(),
+    version: (version || 'v1.0').trim(),
+    license: (license || 'Commercial License').trim(),
+    shortDesc: (shortDesc || '').trim(),
+    features: typeof features === 'string' ? features.split('\n').map(s => s.trim()).filter(Boolean) : [],
+    techTags: typeof techTags === 'string' ? techTags.split(',').map(s => s.trim()).filter(Boolean) : [],
+    buyUrl: sanitizeUrl((buyUrl || '').trim()),
+    demoUrl: sanitizeUrl((demoUrl || '').trim()),
+    featured: true
+  });
+  res.redirect('/admin?msg=Marketplace+product+added#marketplace');
+});
+
+app.post('/admin/marketplace/edit/:id', requireAdmin, async (req, res) => {
+  const { title, category, price, originalPrice, version, license, shortDesc, features, techTags, buyUrl, demoUrl } = req.body;
+  const catMap = { script: 'Automation Script', software: 'Software & SaaS', bot: 'Bot & AI', template: 'Starter Template' };
+  const safeCat = catMap[category] ? category : 'script';
+  await updateMarketplaceItem(req.params.id, {
+    title: (title || 'Untitled Script').trim(),
+    category: safeCat,
+    categoryLabel: catMap[safeCat],
+    price: (price || '₹999').trim(),
+    originalPrice: (originalPrice || '').trim(),
+    version: (version || 'v1.0').trim(),
+    license: (license || 'Commercial License').trim(),
+    shortDesc: (shortDesc || '').trim(),
+    features: typeof features === 'string' ? features.split('\n').map(s => s.trim()).filter(Boolean) : [],
+    techTags: typeof techTags === 'string' ? techTags.split(',').map(s => s.trim()).filter(Boolean) : [],
+    buyUrl: sanitizeUrl((buyUrl || '').trim()),
+    demoUrl: sanitizeUrl((demoUrl || '').trim()),
+  });
+  res.redirect('/admin?msg=Marketplace+product+updated#marketplace');
+});
+
+app.post('/admin/marketplace/delete/:id', requireAdmin, async (req, res) => {
+  await deleteMarketplaceItem(req.params.id);
+  res.redirect('/admin?msg=Marketplace+product+deleted#marketplace');
 });
 
 // Update Password (Invalidates other active sessions)
@@ -1233,9 +1603,14 @@ app.post('/admin/reset', requireAdmin, adminSensitiveLimiter, async (req, res) =
 });
 
 // 404 Route Not Found Handler
-app.use((req, res) => {
+app.use(async (req, res) => {
   if (req.accepts('html')) {
-    return res.status(404).redirect('/');
+    try {
+      const siteSettings = await getSettings();
+      return res.status(404).render('404', { siteSettings });
+    } catch {
+      return res.status(404).send('404 - Page Not Found');
+    }
   }
   res.status(404).json({ error: 'Endpoint not found.' });
 });

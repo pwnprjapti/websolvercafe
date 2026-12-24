@@ -1,112 +1,131 @@
-<section id="services" class="py-24 relative overflow-hidden bg-[#060B14]">
-  <!-- Ambient background glow -->
-  <div class="absolute top-1/2 left-0 w-96 h-96 bg-blue-600/10 blur-[150px] rounded-full pointer-events-none"></div>
-  <div class="absolute bottom-10 right-0 w-96 h-96 bg-cyan-500/10 blur-[150px] rounded-full pointer-events-none"></div>
-
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-    
-    <!-- Section Header -->
-    <div class="text-center max-w-3xl mx-auto space-y-4 mb-16 scroll-reveal" data-anim="flip-3d">
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0A1526] border border-blue-500/30 text-xs font-semibold text-sky-300">
-        <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-        <span>OUR CORE SERVICES</span>
+<section id="services" class="scroll-mt-16 py-16 sm:py-24 bg-white">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12 scroll-reveal">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Services &amp; Solutions</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 mt-1">
+          <%= siteSettings.servicesTitle || 'How I Can Help Your Business' %>
+        </h2>
       </div>
-
-      <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-white font-heading tracking-tight">
-        Comprehensive digital solutions <br />
-        <span class="text-brand-pure">designed to elevate your business.</span>
-      </h2>
-
-      <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-        We combine modern full-stack engineering, custom UI/UX design, and cutting-edge AI automation to deliver enterprise-grade digital products that drive scale.
+      <p class="text-sm text-slate-600 max-w-md">
+        <%= siteSettings.servicesSubtitle || 'End-to-end engineering tailored for reliability, speed, and commercial growth.' %>
       </p>
     </div>
 
-    <!-- Services Cards Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       <% services.forEach(function(service, idx) { %>
-        <% const staggerDelay = (idx % 3 === 0) ? 'delay-100' : (idx % 3 === 1) ? 'delay-200' : 'delay-300'; %>
-        <div class="rounded-3xl bg-[#0A1526]/85 border border-white/10 hover:border-blue-500/40 p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-blue-950/50 backdrop-blur-xl group scroll-reveal <%= staggerDelay %>" data-anim="flip-3d">
-          <div class="space-y-4">
-            <!-- Header with Icon & Timeline -->
-            <div class="flex items-center justify-between">
-              <div class="p-3 rounded-2xl bg-[#060B14] border border-blue-500/25 group-hover:border-blue-500/50 text-blue-400 flex items-center justify-center">
-                <% if (service.iconName === 'Smartphone') { %>
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="18" x2="12.01" y2="18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <% } else if (service.iconName === 'Apple') { %>
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        <div class="surface-card rounded-2xl p-6 flex flex-col justify-between scroll-reveal">
+          <div>
+            <div class="flex items-center justify-between mb-5">
+              <div class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 text-blue-600">
+                <% if (service.iconName === 'Globe') { %>
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>
+                <% } else if (service.iconName === 'Smartphone' || service.iconName === 'Apple') { %>
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01"/></svg>
                 <% } else if (service.iconName === 'Bot') { %>
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="5" r="2" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 7v4m-4 5h.01m7.99 0h.01"/></svg>
-                <% } else if (service.iconName === 'Globe') { %>
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="2"/><line x1="2" y1="12" x2="22" y2="12" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg>
                 <% } else { %>
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
                 <% } %>
               </div>
-              <span class="flex items-center gap-1.5 text-[11px] font-mono text-sky-300 px-3 py-1 rounded-full bg-[#060B14] border border-blue-500/25">
-                <span><%= service.timeline %></span>
+              <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-600">
+                <%= service.timeline || '2 - 4 Weeks' %>
               </span>
             </div>
 
-            <div>
-              <h3 class="text-xl font-bold text-white font-heading group-hover:text-blue-400 transition-colors">
-                <%= service.title %>
-              </h3>
-              <p class="text-xs font-medium text-blue-400/90 mt-1">
-                <%= service.subtitle %>
-              </p>
-            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2"><%= service.title %></h3>
+            <p class="text-sm text-slate-600 leading-relaxed mb-4"><%= service.shortDesc %></p>
 
-            <p class="text-xs text-slate-300 leading-relaxed">
-              <%= service.shortDesc %>
-            </p>
-
-            <!-- Core Deliverables -->
-            <div class="space-y-2 pt-2 border-t border-white/5">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">
-                Key Capabilities
-              </span>
-              <div class="space-y-1.5">
-                <% (service.deliverables || []).slice(0, 3).forEach(function(del) { %>
-                  <div class="flex items-start gap-2 text-xs text-slate-300">
-                    <svg class="w-3.5 h-3.5 text-blue-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                    <span><%= del %></span>
-                  </div>
+            <% if (service.techTags && service.techTags.length > 0) { %>
+              <div class="flex flex-wrap gap-1.5 mb-5">
+                <% service.techTags.slice(0, 3).forEach(function(tag) { %>
+                  <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700"><%= tag %></span>
                 <% }); %>
               </div>
-            </div>
-
-            <!-- Tech Chips -->
-            <div class="flex flex-wrap gap-1.5 pt-1">
-              <% (service.techTags || []).forEach(function(tech) { %>
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded-lg bg-[#060B14] text-slate-300 border border-white/5">
-                  <%= tech %>
-                </span>
-              <% }); %>
-            </div>
+            <% } %>
           </div>
 
-          <!-- Card Footer Actions -->
-          <div class="mt-6 pt-4 border-t border-white/10 grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              class="btn-view-service-detail py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-200 bg-[#060B14] hover:bg-white/5 border border-white/10 hover:border-blue-500/30 transition-colors cursor-pointer text-center"
-              data-service='<%- JSON.stringify(service).replace(/'/g, "&apos;") %>'
-            >
-              View Details
-            </button>
-
-            <a
-              href="#contact"
-              onclick="const sel = document.getElementById('contactServiceSelect'); if(sel) sel.value = '<%= service.title %>';"
-              class="btn-gold py-2.5 px-3 rounded-xl text-xs font-bold transition-all text-decoration-none text-center flex items-center justify-center gap-1"
-            >
-              <span>Get Started →</span>
-            </a>
-          </div>
+          <a href="#contact" class="inline-flex items-center justify-between text-xs font-semibold text-blue-600 hover:text-blue-700 pt-3 border-t border-slate-100">
+            <span>Get Fixed Quote</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M7 7h10v10"/></svg>
+          </a>
         </div>
       <% }); %>
     </div>
 
+    <!-- Transparent Starting Pricing & Milestone Strip -->
+    <div class="mt-14 rounded-3xl bg-slate-50 border border-slate-200 p-6 sm:p-8 scroll-reveal">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Transparent Pricing</span>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+            Clear Starting Ranges — Pay Only as Milestones Ship
+          </h3>
+        </div>
+        <div class="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 self-start md:self-auto">
+          <span>30% Kickoff → 40% Staging Demo → 30% Launch</span>
+        </div>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-3">
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Starter &amp; Landing</div>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span class="pricing-countup text-2xl font-extrabold text-slate-900 tabular-nums" data-count-target="7999" data-count-prefix="₹">₹7,999</span>
+              <span class="text-xs text-slate-500">onwards</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-2">High-converting business website, portfolio, or landing page delivered in 5–7 days.</p>
+            <ul class="mt-4 space-y-1.5 text-xs text-slate-700">
+              <li class="flex items-center gap-2"><span class="text-blue-600 font-bold">✓</span> Mobile-first responsive design</li>
+              <li class="flex items-center gap-2"><span class="text-blue-600 font-bold">✓</span> WhatsApp + Lead Capture integration</li>
+              <li class="flex items-center gap-2"><span class="text-blue-600 font-bold">✓</span> Basic SEO &amp; Free Cloud Deployment</li>
+            </ul>
+          </div>
+          <a href="#contact" class="mt-5 inline-flex items-center justify-center rounded-xl border border-slate-300 hover:border-blue-500 hover:text-blue-600 px-4 py-2 text-xs font-semibold text-slate-800 transition-colors">
+            Choose Starter
+          </a>
+        </div>
+
+        <div class="rounded-2xl bg-white border-2 border-blue-600 p-5 flex flex-col justify-between shadow-md shadow-blue-600/10 relative">
+          <span class="absolute -top-3 right-4 rounded-full bg-blue-600 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Most Popular</span>
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-blue-600">Business Web App / Store</div>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span class="pricing-countup text-2xl font-extrabold text-slate-900 tabular-nums" data-count-target="19999" data-count-prefix="₹">₹19,999</span>
+              <span class="text-xs text-slate-500">onwards</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-2">Full-stack web app, WooCommerce/custom store, or client portal with admin dashboard.</p>
+            <ul class="mt-4 space-y-1.5 text-xs text-slate-700">
+              <li class="flex items-center gap-2"><span class="text-blue-600 font-bold">✓</span> Custom Admin Panel &amp; Database</li>
+              <li class="flex items-center gap-2"><span class="text-blue-600 font-bold">✓</span> Razorpay / Stripe / UPI Checkout</li>
+              <li class="flex items-center gap-2"><span class="text-blue-600 font-bold">✓</span> 30-Day Free Post-Launch Support</li>
+            </ul>
+          </div>
+          <a href="#contact" class="mt-5 inline-flex items-center justify-center rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2 text-xs font-semibold text-white transition-colors">
+            Start Business Build
+          </a>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">AI Agent &amp; Mobile App</div>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span class="pricing-countup text-2xl font-extrabold text-slate-900 tabular-nums" data-count-target="29999" data-count-prefix="₹">₹29,999</span>
+              <span class="text-xs text-slate-500">onwards</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-2">Custom AI RAG chatbots, workflow automation, or native Android/iOS mobile apps.</p>
+            <ul class="mt-4 space-y-1.5 text-xs text-slate-700">
+              <li class="flex items-center gap-2"><span class="text-blue-600 font-bold">✓</span> OpenAI / Gemini + Custom Data RAG</li>
+              <li class="flex items-center gap-2"><span class="text-blue-600 font-bold">✓</span> Scalable APIs, Webhooks &amp; Auth</li>
+              <li class="flex items-center gap-2"><span class="text-blue-600 font-bold">✓</span> Full Source Code &amp; Documentation</li>
+            </ul>
+          </div>
+          <a href="#contact" class="mt-5 inline-flex items-center justify-center rounded-xl border border-slate-300 hover:border-blue-500 hover:text-blue-600 px-4 py-2 text-xs font-semibold text-slate-800 transition-colors">
+            Discuss Custom Scope
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
 </section>

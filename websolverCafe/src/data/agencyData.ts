@@ -288,29 +288,29 @@ export const PROCESS_STEPS: ProcessStep[] = [
 export const TESTIMONIALS: TestimonialItem[] = [
   {
     id: '1',
-    name: 'Tariq Al-Mansoor',
-    role: 'Managing Director',
-    company: 'Elite Motors Dubai',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
-    content: 'WebSolverCafe transformed our digital presence completely. The custom showroom website and WhatsApp booking flow brought us high-ticket international clients within the first week of launch.',
+    name: 'Rohit Sharma',
+    role: 'Founder',
+    company: 'QuickCart Logistics',
+    avatar: '',
+    content: 'Pawan built our order tracking portal and automated WhatsApp status alerts in under three weeks. Communication was direct and clear throughout, and our support calls dropped noticeably right after launch.',
     rating: 5
   },
   {
     id: '2',
-    name: 'Sarah Jenkins',
-    role: 'Co-Founder & COO',
-    company: 'FinPulse Services',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
-    content: 'Their team built our AI customer agent and modern client portal with incredible speed and technical rigor. They feel like technical co-founders rather than just another agency.',
+    name: 'Ananya Verma',
+    role: 'Product Lead',
+    company: 'FinLedger Tools',
+    avatar: '',
+    content: 'We hired Pawan to integrate an AI document Q&A assistant into our customer dashboard. He handled both the backend APIs and React UI cleanly, and fixed edge cases quickly without needing hand-holding.',
     rating: 5
   },
   {
     id: '3',
-    name: 'Vikram Mehta',
-    role: 'Founder',
-    company: 'Handcrafted Heritage',
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80',
-    content: 'Our custom WooCommerce marketplace handles hundreds of vendors and thousands of orders effortlessly. WebSolverCafe’s post-launch support and dedication are truly world-class.',
+    name: 'Karan Malhotra',
+    role: 'Operations Manager',
+    company: 'DigiDrop Store',
+    avatar: '',
+    content: 'The Telegram payment verification and auto-delivery script we got from Pawan has been running smoothly on our VPS for months. Clean code, easy setup docs, and fast help whenever we needed a tweak.',
     rating: 5
   }
 ];

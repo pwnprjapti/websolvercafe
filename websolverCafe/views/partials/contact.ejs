@@ -1,226 +1,150 @@
-<section id="contact" class="py-24 relative overflow-hidden bg-[#060B14]">
-  <!-- Background ambient lighting -->
-  <div class="absolute top-1/2 left-1/4 w-[600px] h-[400px] bg-blue-900/20 blur-[150px] rounded-full pointer-events-none"></div>
-  <div class="absolute bottom-10 right-1/4 w-[500px] h-[350px] bg-cyan-500/10 blur-[150px] rounded-full pointer-events-none"></div>
-
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-    
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-      
-      <!-- Left Column: Contact Info & Fast Connect (5 Cols) -->
-      <div class="lg:col-span-5 space-y-8 scroll-reveal" data-anim="pulse-focus">
-        <div class="space-y-4">
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0A1526] border border-blue-500/30 text-xs font-semibold text-sky-300">
-            <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-            <span>HAVE A PROJECT IN MIND?</span>
-          </div>
-
-          <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-white font-heading tracking-tight leading-[1.15]">
-            Let's Build Something <br />
-            <span class="text-brand-pure">Extraordinary Together.</span>
+<section id="contact" class="scroll-mt-16 py-16 sm:py-24 bg-white">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="grid gap-10 lg:grid-cols-12 items-start">
+      <!-- Left 5 Columns: Direct Contact Channels -->
+      <div class="lg:col-span-5 space-y-6 scroll-reveal">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Get In Touch</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 mt-1">
+            <%= siteSettings.contactTitle || "Let's Build Something Profitable & Reliable" %>
           </h2>
-
-          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-            Send us a message with your requirements and we'll respond as soon as possible with a tailored architectural roadmap and quote.
+          <p class="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed">
+            <%= siteSettings.contactSubtitle || "Share your project idea or requirements and I'll get back to you within 2 hours with a clear plan, fixed quote, and timeline." %>
           </p>
         </div>
 
-        <!-- Direct Connect Cards -->
-        <div class="space-y-3.5 pt-2">
-          <!-- WhatsApp Card -->
-          <a
-            href="https://wa.me/<%= siteSettings.whatsappNumber %>?text=Hello%20WebSolverCafe,%20I%20have%20a%20project%20inquiry."
-            target="_blank"
-            class="p-5 rounded-3xl bg-[#0A1526]/80 border border-whatsapp-500/30 hover:border-whatsapp-500/60 transition-all flex items-center justify-between cursor-pointer group shadow-lg text-decoration-none block"
-          >
-            <div class="flex items-center gap-4">
-              <div class="p-3 rounded-2xl bg-whatsapp-600/20 text-whatsapp-500 group-hover:scale-110 transition-transform">
-                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.592 2.654-.697c.974.531 1.826.818 2.806.819h.005c3.18 0 5.767-2.586 5.767-5.766.001-3.181-2.585-5.767-5.766-5.767zm7.391 5.767c-.002 4.075-3.319 7.39-7.393 7.39-1.229 0-2.433-.306-3.498-.887l-3.89 1.02 1.038-3.79c-.635-1.101-.97-2.355-.97-3.733.002-4.074 3.319-7.39 7.394-7.39 4.074.001 7.39 3.318 7.39 7.39z"/></svg>
+        <div class="space-y-3">
+          <% const waNum = (siteSettings.whatsappNumber || '').replace(/[^0-9]/g, ''); %>
+          <% if (waNum) { %>
+            <a href="https://wa.me/<%= waNum %>?text=<%= encodeURIComponent('Hi Pawan, I saw your portfolio and would like to discuss a project.') %>" target="_blank" rel="noreferrer" class="surface-card rounded-xl p-4 flex items-center gap-3.5 border-emerald-200 bg-emerald-50/40 hover:border-emerald-400">
+              <div class="p-2.5 rounded-lg bg-emerald-100 text-emerald-700 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
               </div>
-              <div>
-                <h4 class="text-sm font-bold text-white group-hover:text-whatsapp-400 transition-colors">
-                  Chat on WhatsApp
-                </h4>
-                <p class="text-xs text-slate-400">
-                  Get an instant response via WhatsApp
-                </p>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-semibold text-emerald-700">Fastest Response • WhatsApp</div>
+                <div class="text-sm font-bold text-slate-900 truncate">Chat Directly (+<%= waNum %>)</div>
               </div>
+              <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M7 7h10v10"/></svg>
+            </a>
+          <% } %>
+
+          <% const tgUrl = typeof safeUrl === 'function' ? safeUrl(siteSettings.telegramUrl) : ''; %>
+          <% if (tgUrl && !tgUrl.includes('your-telegram')) { %>
+            <a href="<%= tgUrl %>" target="_blank" rel="noreferrer" class="surface-card rounded-xl p-4 flex items-center gap-3.5">
+              <div class="p-2.5 rounded-lg bg-blue-50 text-blue-600 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-medium text-slate-500">Telegram</div>
+                <div class="text-sm font-semibold text-slate-900 truncate"><%= siteSettings.telegramHandle || '@pawandev' %></div>
+              </div>
+            </a>
+          <% } %>
+
+          <a href="mailto:<%= siteSettings.contactEmail || 'pwnprjapti@gmail.com' %>" class="surface-card rounded-xl p-4 flex items-center gap-3.5">
+            <div class="p-2.5 rounded-lg bg-blue-50 text-blue-600 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
             </div>
-            <span class="text-xs font-bold text-whatsapp-400 font-mono">
-              Instant →
-            </span>
+            <div class="min-w-0">
+              <div class="text-xs font-medium text-slate-500">Email</div>
+              <div class="text-sm font-semibold text-slate-900 truncate"><%= siteSettings.contactEmail || 'pwnprjapti@gmail.com' %></div>
+            </div>
           </a>
-
-          <!-- Email Card -->
-          <div class="p-5 rounded-3xl bg-[#0A1526]/80 border border-white/5 flex items-center gap-4">
-            <div class="p-3 rounded-2xl bg-[#060B14] border border-blue-500/25 text-blue-400 shrink-0">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-            </div>
-            <div>
-              <h4 class="text-sm font-bold text-white">Email Address</h4>
-              <p class="text-xs text-slate-400 mt-0.5"><%= siteSettings.contactEmail %></p>
-            </div>
-          </div>
-
-          <!-- Office Address Card -->
-          <div class="p-5 rounded-3xl bg-[#0A1526]/80 border border-white/5 flex items-start gap-4">
-            <div class="p-3 rounded-2xl bg-[#060B14] border border-blue-500/25 text-blue-400 shrink-0 mt-0.5">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            </div>
-            <div>
-              <h4 class="text-sm font-bold text-white">Registered Office</h4>
-              <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">
-                <%= siteSettings.officeAddress %>
-              </p>
-            </div>
-          </div>
-
-          <!-- Response Time SLA -->
-          <div class="p-4 rounded-2xl bg-[#060B14] border border-white/10 flex items-center justify-between text-xs text-slate-400">
-            <span class="flex items-center gap-2 text-slate-300 font-medium">
-              <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              Average Response Time: &lt; 4 Hours
-            </span>
-            <span class="flex items-center gap-1.5 text-emerald-400 font-semibold">
-              <svg class="w-3.5 h-3.5 text-emerald-400 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-              <span>Mutual NDA</span>
-            </span>
-          </div>
         </div>
 
-      </div>
-
-      <!-- Right Column: Contact Inquiry Form (7 Cols) -->
-      <div class="lg:col-span-7 scroll-reveal delay-100" data-anim="pulse-focus">
-        <div class="rounded-3xl bg-[#0A1526]/95 border border-blue-500/30 p-6 sm:p-10 shadow-2xl backdrop-blur-2xl">
-          
-          <!-- Success State Box -->
-          <div id="contactLeadSuccess" class="hidden py-12 text-center space-y-4">
-            <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto border border-emerald-500/40">
-              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-            </div>
-            <h3 class="text-2xl font-bold text-white font-heading">Message Sent Successfully</h3>
-            <p class="text-slate-300 text-sm max-w-md mx-auto leading-relaxed">
-              Thank you for reaching out! Our technical director is reviewing your project details. We will contact you via your preferred communication method shortly.
-            </p>
-            <button
-              type="button"
-              onclick="document.getElementById('contactLeadSuccess').classList.add('hidden'); document.getElementById('contactLeadForm').classList.remove('hidden');"
-              class="px-6 py-2.5 rounded-xl text-xs font-semibold text-slate-300 bg-white/10 hover:bg-white/15 transition-colors cursor-pointer"
-            >
-              Send Another Message
-            </button>
-          </div>
-
-          <!-- Contact Form -->
-          <form id="contactLeadForm" class="space-y-4">
-            <div class="space-y-1">
-              <h3 class="text-xl font-bold text-white font-heading">
-                Tell Us About Your Project
-              </h3>
-              <p class="text-xs text-slate-400">
-                Fill out this quick form and we’ll schedule a free architectural consultation.
-              </p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div class="space-y-1">
-                <label class="text-xs font-semibold text-slate-300">Your Name *</label>
-                <input
-                  type="text"
-                  name="name"
-                  required
-                  placeholder="e.g. Alex Morgan"
-                  class="w-full px-4 py-3 rounded-xl bg-[#060B14] border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-blue-400 transition-colors"
-                />
-              </div>
-
-              <div class="space-y-1">
-                <label class="text-xs font-semibold text-slate-300">Email Address *</label>
-                <input
-                  type="email"
-                  name="email"
-                  required
-                  placeholder="name@company.com"
-                  class="w-full px-4 py-3 rounded-xl bg-[#060B14] border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-blue-400 transition-colors"
-                />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="space-y-1">
-                <label class="text-xs font-semibold text-slate-300">Mobile Number *</label>
-                <input
-                  type="tel"
-                  name="mobile"
-                  required
-                  placeholder="+1 (555) 000-0000"
-                  class="w-full px-4 py-3 rounded-xl bg-[#060B14] border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-blue-400 transition-colors"
-                />
-              </div>
-
-              <div class="space-y-1">
-                <label class="text-xs font-semibold text-slate-300">Service Required *</label>
-                <select
-                  id="contactServiceSelect"
-                  name="websiteType"
-                  class="w-full px-4 py-3 rounded-xl bg-[#060B14] border border-white/10 text-white text-xs focus:outline-none focus:border-blue-400 transition-colors"
-                >
-                  <% services.forEach(function(s) { %>
-                    <option value="<%= s.title %>"><%= s.title %></option>
-                  <% }); %>
-                  <option value="Complete Digital Transformation">Complete Digital Transformation (Web + Mobile + AI)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="space-y-1">
-              <label class="text-xs font-semibold text-slate-300">Preferred Contact Method</label>
-              <div class="grid grid-cols-3 gap-2">
-                <label class="py-2 px-2 text-center rounded-xl text-xs font-semibold transition-all cursor-pointer border bg-[#060B14] border-white/5 hover:border-blue-500/30 flex items-center justify-center gap-1.5 text-slate-300">
-                  <input type="radio" name="preferredContact" value="WhatsApp" checked class="accent-[#0075FF]" />
-                  <span>WhatsApp</span>
-                </label>
-                <label class="py-2 px-2 text-center rounded-xl text-xs font-semibold transition-all cursor-pointer border bg-[#060B14] border-white/5 hover:border-blue-500/30 flex items-center justify-center gap-1.5 text-slate-300">
-                  <input type="radio" name="preferredContact" value="Phone Call" class="accent-[#0075FF]" />
-                  <span>Phone</span>
-                </label>
-                <label class="py-2 px-2 text-center rounded-xl text-xs font-semibold transition-all cursor-pointer border bg-[#060B14] border-white/5 hover:border-blue-500/30 flex items-center justify-center gap-1.5 text-slate-300">
-                  <input type="radio" name="preferredContact" value="Email" class="accent-[#0075FF]" />
-                  <span>Email</span>
-                </label>
-              </div>
-            </div>
-
-            <div class="space-y-1">
-              <label class="text-xs font-semibold text-slate-300">Project Details *</label>
-              <textarea
-                rows="4"
-                name="businessDetails"
-                required
-                placeholder="Tell us about your project, timeline, target audience, or desired features..."
-                class="w-full px-4 py-3 rounded-xl bg-[#060B14] border border-white/10 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-blue-400 transition-colors resize-none"
-              ></textarea>
-            </div>
-
-            <button
-              type="submit"
-              class="btn-gold w-full py-4 rounded-xl text-xs font-bold tracking-wide flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <span>Submit Project Inquiry</span>
-              <span>→</span>
-            </button>
-
-            <p class="text-[11px] text-center text-slate-400 pt-1 flex items-center justify-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-              <span>Your information is protected by strict confidentiality. Zero spam guarantee.</span>
-            </p>
-          </form>
-
+        <!-- Micro Trust Guarantee -->
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-700">Zero-Risk Consultation</div>
+          <ul class="space-y-1.5 text-xs text-slate-600">
+            <li class="flex items-center gap-2">
+              <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></svg>
+              <span>Free scope breakdown &amp; fixed-price quote within 24 hours</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></svg>
+              <span>No spam, no obligation — 100% confidential (NDA ready)</span>
+            </li>
+          </ul>
         </div>
       </div>
 
+      <!-- Right 7 Columns: Clean Project Inquiry Form -->
+      <div class="lg:col-span-7 surface-card rounded-2xl p-6 sm:p-8 scroll-reveal">
+        <div id="contactSuccess" class="hidden py-12 text-center space-y-4">
+          <div class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900">Inquiry Received!</h3>
+          <p class="text-sm text-slate-600 max-w-md mx-auto">
+            Thanks for reaching out. I'll review your requirements and get back to you shortly with a clear plan and timeline.
+          </p>
+          <button type="button" id="resetContactForm" class="text-xs font-semibold text-blue-600 hover:underline cursor-pointer">
+            Send another inquiry
+          </button>
+        </div>
+
+        <form id="portfolioContactForm" class="space-y-4">
+          <div id="contactError" class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700"></div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="contactName" class="block text-xs font-semibold text-slate-700 mb-1.5">Your Name *</label>
+              <input id="contactName" type="text" name="name" required maxlength="100" placeholder="Enter your name" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none" />
+            </div>
+            <div>
+              <label for="contactEmail" class="block text-xs font-semibold text-slate-700 mb-1.5">Email Address *</label>
+              <input id="contactEmail" type="email" name="email" required maxlength="120" placeholder="you@example.com" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="contactMobile" class="block text-xs font-semibold text-slate-700 mb-1.5">WhatsApp / Phone *</label>
+              <input id="contactMobile" type="tel" name="mobile" required maxlength="30" placeholder="+91 98765 43210" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none" />
+            </div>
+            <div>
+              <label for="contactPreferred" class="block text-xs font-semibold text-slate-700 mb-1.5">Preferred Contact</label>
+              <select id="contactPreferred" name="preferredContact" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none">
+                <option value="WhatsApp">WhatsApp (Fastest)</option>
+                <option value="Email">Email</option>
+                <option value="Phone Call">Phone Call</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="contactWebsiteType" class="block text-xs font-semibold text-slate-700 mb-1.5">What do you want to build?</label>
+              <select id="contactWebsiteType" name="websiteType" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none">
+                <% services.forEach(function(s) { %>
+                  <option value="<%= s.title %>"><%= s.title %></option>
+                <% }); %>
+                <option value="Marketplace Script / Customization">Marketplace Script / Customization</option>
+              </select>
+            </div>
+            <div>
+              <label for="contactBudget" class="block text-xs font-semibold text-slate-700 mb-1.5">Estimated Budget</label>
+              <select id="contactBudget" name="budget" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none">
+                <option value="Under ₹10,000 (Starter / Script)">Under ₹10,000 (Starter / Script)</option>
+                <option value="₹10,000 - ₹25,000 (Business Site / MVP)" selected>₹10,000 – ₹25,000 (Business / MVP)</option>
+                <option value="₹25,000 - ₹60,000 (Full App / AI System)">₹25,000 – ₹60,000 (Full App / AI)</option>
+                <option value="₹60,000+ (Enterprise / Custom SaaS)">₹60,000+ (Enterprise / SaaS)</option>
+                <option value="Need Guidance / Quote">Not sure — Need a Quote</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="contactDetails" class="block text-xs font-semibold text-slate-700 mb-1.5">Project Details *</label>
+            <textarea id="contactDetails" name="businessDetails" rows="4" required maxlength="900" placeholder="Briefly describe your goals, key features, and target timeline..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"></textarea>
+          </div>
+
+          <button id="contactSubmitBtn" type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition-colors cursor-pointer">
+            <span>Get Free Quote &amp; Project Plan</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
+        </form>
+      </div>
     </div>
-
   </div>
 </section>

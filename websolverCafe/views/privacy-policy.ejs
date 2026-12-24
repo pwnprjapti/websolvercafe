@@ -1,128 +1,66 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
-<%- include('partials/head', { title: 'Privacy Policy | ' + siteSettings.companyName }) %>
-<body class="bg-[#060B14] text-slate-100 font-sans antialiased selection:bg-blue-600 selection:text-white">
-  
-  <!-- Navigation Header -->
+<head>
+  <%- include('partials/head', { title: 'Privacy Policy | ' + (siteSettings.brandName || 'Pawan.dev') }) %>
+</head>
+<body class="bg-white text-slate-900 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
   <%- include('partials/navbar') %>
 
-  <!-- Main Content Flow -->
-  <main class="pt-28 sm:pt-36 pb-20">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-      
-      <!-- Breadcrumb -->
-      <nav class="flex items-center gap-2 text-xs text-slate-400 mb-8" aria-label="Breadcrumb">
-        <a href="/" class="hover:text-blue-400 transition-colors text-decoration-none">Home</a>
-        <span class="text-slate-600">/</span>
-        <span class="text-sky-300 font-medium">Privacy Policy</span>
+  <main class="py-14 sm:py-20 bg-gradient-to-b from-blue-50/50 via-white to-white">
+    <div class="max-w-4xl mx-auto px-5">
+      <nav class="flex items-center gap-2 text-xs text-slate-500 mb-8" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-blue-600 transition-colors">Home</a>
+        <span>/</span>
+        <span class="text-blue-600 font-semibold">Privacy Policy</span>
       </nav>
 
-      <!-- Page Header -->
-      <div class="space-y-4 pb-12 border-b border-white/10">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0A1526] border border-blue-500/30 text-xs font-semibold text-sky-300">
-          <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-          <span>LEGAL COMPLIANCE</span>
-        </div>
-        <h1 class="text-3xl sm:text-5xl font-black text-white font-heading tracking-tight">
-          Privacy Policy
-        </h1>
-        <p class="text-sm sm:text-base text-slate-300">
-          Last Updated: September 14, 2026 • Effective Immediately
-        </p>
+      <div class="space-y-3 pb-8 border-b border-slate-200">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-xs font-semibold text-blue-700">
+          Legal Compliance
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900">Privacy Policy</h1>
+        <p class="text-sm text-slate-500">Last Updated: September 14, 2026 • Effective Immediately</p>
       </div>
 
-      <!-- Legal Content -->
-      <div class="pt-10 space-y-10 text-slate-300 text-sm sm:text-base leading-relaxed">
-        
-        <section class="space-y-3">
-          <h2 class="text-xl sm:text-2xl font-bold text-white font-heading">1. Introduction &amp; Commitment</h2>
+      <div class="pt-8 space-y-8 text-slate-700 text-sm sm:text-base leading-relaxed">
+        <section class="space-y-2">
+          <h2 class="text-xl font-bold text-slate-900">1. Introduction &amp; Commitment</h2>
           <p>
-            Welcome to <strong class="text-white"><%= siteSettings.companyName %></strong> ("we", "us", "our"). We are committed to protecting the personal information and privacy of our visitors, clients, and partners. This Privacy Policy details how we collect, use, store, and safeguard your data when you visit our website (<a href="https://websolvercafe.com" class="text-blue-400 underline">websolvercafe.com</a>), communicate with us, or utilize our software engineering, web development, and digital automation services.
+            Welcome to <strong class="text-slate-900"><%= siteSettings.brandName || siteSettings.companyName || 'Pawan.dev' %></strong>. We are committed to protecting the personal information and privacy of our visitors and clients. This Privacy Policy explains how we collect, use, and safeguard your data when you visit our website or engage our software engineering services.
           </p>
         </section>
 
-        <section class="space-y-3">
-          <h2 class="text-xl sm:text-2xl font-bold text-white font-heading">2. Information We Collect</h2>
-          <p>We only collect information that is strictly necessary to deliver high-quality digital solutions and provide seamless communication:</p>
-          <ul class="list-disc list-inside space-y-2 pl-2">
-            <li><strong class="text-white">Contact Information:</strong> Name, business email address, WhatsApp/mobile telephone number, and company name provided voluntarily through inquiry forms.</li>
-            <li><strong class="text-white">Project Requirements &amp; Scope:</strong> Technical specifications, business details, budget constraints, and project timelines provided during discovery.</li>
-            <li><strong class="text-white">Technical &amp; Log Data:</strong> IP address (anonymized/hashed for security), browser type, device characteristics, referral URLs, and pages visited to detect brute-force attacks and optimize page speed.</li>
+        <section class="space-y-2">
+          <h2 class="text-xl font-bold text-slate-900">2. Information We Collect</h2>
+          <ul class="list-disc list-inside space-y-1.5 pl-1">
+            <li><strong class="text-slate-900">Contact Information:</strong> Name, email address, WhatsApp/phone number, and inquiry details submitted voluntarily via our contact form.</li>
+            <li><strong class="text-slate-900">Project Requirements:</strong> Technical specifications, scope, and timelines shared during project discovery.</li>
+            <li><strong class="text-slate-900">Security &amp; Log Data:</strong> Basic request metadata used strictly for rate limiting, abuse prevention, and site reliability.</li>
           </ul>
         </section>
 
-        <section class="space-y-3">
-          <h2 class="text-xl sm:text-2xl font-bold text-white font-heading">3. How We Use Your Information</h2>
-          <p>Your information is processed strictly for legitimate business and engineering operations:</p>
-          <ul class="list-disc list-inside space-y-2 pl-2">
-            <li>To formulate customized architectural proposals, milestone roadmaps, and commercial quotes.</li>
-            <li>To communicate project status, schedule technical demos, and provide ongoing SLA maintenance.</li>
-            <li>To safeguard our web infrastructure against Distributed Denial of Service (DDoS), credential stuffing, and malicious automated scanning.</li>
-            <li>To fulfill statutory tax, legal, and compliance obligations under applicable law.</li>
+        <section class="space-y-2">
+          <h2 class="text-xl font-bold text-slate-900">3. How We Use Your Information</h2>
+          <ul class="list-disc list-inside space-y-1.5 pl-1">
+            <li>To prepare project proposals, estimates, and milestone schedules.</li>
+            <li>To communicate project updates, staging demos, and post-launch support.</li>
+            <li>To protect our infrastructure against spam, brute-force attacks, and unauthorized access.</li>
           </ul>
-          <p class="pt-2 text-sky-300 font-semibold">
-            We never sell, rent, trade, or monetize your personal information to third-party advertisers or data brokers under any circumstances.
-          </p>
+          <p class="pt-1">We never sell, rent, or trade your personal information to third parties.</p>
         </section>
 
-        <section class="space-y-3">
-          <h2 class="text-xl sm:text-2xl font-bold text-white font-heading">4. Data Security &amp; Encryption Standards</h2>
+        <section class="space-y-2">
+          <h2 class="text-xl font-bold text-slate-900">4. Data Security &amp; Contact</h2>
           <p>
-            We implement enterprise-grade technical safeguards including end-to-end TLS/SSL transport encryption (HTTPS), strict Content Security Policies (CSP), bcrypt credential hashing, HTTP-only SameSite session cookies, and automated IP rate-limiting to prevent unauthorized access or data exfiltration.
+            We enforce HTTPS encryption, strict input validation, and access controls to keep your data safe. For any privacy questions or data deletion requests, contact us at
+            <a href="mailto:<%= siteSettings.contactEmail || 'pwnprjapti@gmail.com' %>" class="text-blue-600 font-semibold hover:underline"><%= siteSettings.contactEmail || 'pwnprjapti@gmail.com' %></a>.
           </p>
         </section>
-
-        <section class="space-y-3">
-          <h2 class="text-xl sm:text-2xl font-bold text-white font-heading">5. Third-Party Integrations &amp; Sub-Processors</h2>
-          <p>
-            In the course of delivering projects, we may interface with reputable third-party infrastructure providers (such as cloud hosting providers, MongoDB Atlas, payment processors like Stripe/Razorpay, and communication channels like WhatsApp). All third parties are bound by strict confidentiality and data protection agreements.
-          </p>
-        </section>
-
-        <section class="space-y-3">
-          <h2 class="text-xl sm:text-2xl font-bold text-white font-heading">6. Cookies &amp; Tracking Technologies</h2>
-          <p>
-            Our website uses strictly essential session cookies required for authentication and security tokens. We do not use intrusive third-party cross-site advertising cookies. You can configure your browser to block cookies, though administrative functions may be impaired.
-          </p>
-        </section>
-
-        <section class="space-y-3">
-          <h2 class="text-xl sm:text-2xl font-bold text-white font-heading">7. Your Rights (GDPR &amp; IT Act)</h2>
-          <p>Depending on your location, you hold legal rights regarding your personal information:</p>
-          <ul class="list-disc list-inside space-y-2 pl-2">
-            <li>The right to request a copy of the personal data we hold about you.</li>
-            <li>The right to request correction of inaccurate or incomplete information.</li>
-            <li>The right to request permanent erasure of your data from our inquiry database.</li>
-            <li>The right to withdraw communication consent at any time.</li>
-          </ul>
-        </section>
-
-        <section class="space-y-3 p-6 rounded-2xl bg-[#0A1526] border border-blue-500/20">
-          <h2 class="text-lg sm:text-xl font-bold text-white font-heading">8. Contact &amp; Grievance Redressal</h2>
-          <p class="text-xs sm:text-sm">
-            For questions, data access requests, or privacy concerns, please contact our Data Protection Officer:
-          </p>
-          <div class="pt-2 text-xs space-y-1 font-mono text-slate-300">
-            <p><strong class="text-white">Organization:</strong> <%= siteSettings.companyName %></p>
-            <p><strong class="text-white">Email:</strong> <a href="mailto:<%= siteSettings.contactEmail %>" class="text-blue-400 underline"><%= siteSettings.contactEmail %></a></p>
-            <p><strong class="text-white">WhatsApp / Phone:</strong> +<%= siteSettings.whatsappNumber %></p>
-            <p><strong class="text-white">Office:</strong> <%= siteSettings.officeAddress %></p>
-          </div>
-        </section>
-
       </div>
-
     </div>
   </main>
 
-  <!-- Global Footer -->
   <%- include('partials/footer') %>
-
-  <!-- Interactive Popups / Modals -->
-  <%- include('partials/serviceModal') %>
-  <%- include('partials/aiAssistant') %>
-
-  <!-- Client-side Interactive Vanilla JS -->
-  <script src="/js/main.js"></script>
+  <script src="/js/main.js" defer></script>
 </body>
 </html>

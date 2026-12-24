@@ -1,97 +1,58 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
-<%- include('partials/head', { title: 'Refund & Cancellation Policy | ' + siteSettings.companyName }) %>
-<body class="bg-[#060B14] text-slate-100 font-sans antialiased selection:bg-blue-600 selection:text-white">
-  
-  <!-- Navigation Header -->
+<head>
+  <%- include('partials/head', { title: 'Refund Policy | ' + (siteSettings.brandName || 'Pawan.dev') }) %>
+</head>
+<body class="bg-white text-slate-900 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
   <%- include('partials/navbar') %>
 
-  <!-- Main Content Flow -->
-  <main class="pt-28 sm:pt-36 pb-20">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-      
-      <!-- Breadcrumb -->
-      <nav class="flex items-center gap-2 text-xs text-slate-400 mb-8" aria-label="Breadcrumb">
-        <a href="/" class="hover:text-blue-400 transition-colors text-decoration-none">Home</a>
-        <span class="text-slate-600">/</span>
-        <span class="text-sky-300 font-medium">Refund Policy</span>
+  <main class="py-14 sm:py-20 bg-gradient-to-b from-blue-50/50 via-white to-white">
+    <div class="max-w-4xl mx-auto px-5">
+      <nav class="flex items-center gap-2 text-xs text-slate-500 mb-8" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-blue-600 transition-colors">Home</a>
+        <span>/</span>
+        <span class="text-blue-600 font-semibold">Refund Policy</span>
       </nav>
 
-      <!-- Page Header -->
-      <div class="space-y-4 pb-12 border-b border-white/10">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0A1526] border border-blue-500/30 text-xs font-semibold text-sky-300">
-          <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" stroke-width="2"/><line x1="2" y1="10" x2="22" y2="10" stroke-width="2"/></svg>
-          <span>BILLING TRANSPARENCY</span>
-        </div>
-        <h1 class="text-3xl sm:text-5xl font-black text-white font-heading tracking-tight">
-          Refund &amp; Cancellation Policy
-        </h1>
-        <p class="text-sm sm:text-base text-slate-300">
-          Last Updated: September 14, 2026 • Effective Immediately
-        </p>
+      <div class="space-y-3 pb-8 border-b border-slate-200">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-xs font-semibold text-blue-700">
+          Billing Transparency
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900">Refund &amp; Cancellation Policy</h1>
+        <p class="text-sm text-slate-500">Last Updated: September 14, 2026 • Effective Immediately</p>
       </div>
 
-      <!-- Content -->
-      <div class="pt-10 space-y-10 text-slate-300 text-sm sm:text-base leading-relaxed">
-        
-        <section class="space-y-3">
-          <h2 class="text-xl sm:text-2xl font-bold text-white font-heading">1. Custom Software &amp; Engineering Nature</h2>
+      <div class="pt-8 space-y-8 text-slate-700 text-sm sm:text-base leading-relaxed">
+        <section class="space-y-2">
+          <h2 class="text-xl font-bold text-slate-900">1. Milestone-Based Project Protection</h2>
           <p>
-            At <strong class="text-white"><%= siteSettings.companyName %></strong>, all web development, mobile application builds, and AI automation solutions are bespoke digital services crafted through intensive engineering hours. We operate with full transparency through structured milestones to ensure complete client alignment at every stage.
+            At <strong class="text-slate-900"><%= siteSettings.brandName || siteSettings.companyName || 'Pawan.dev' %></strong>, projects are structured in transparent milestones so you never pay for unverified work.
           </p>
-        </section>
-
-        <section class="space-y-3">
-          <h2 class="text-xl sm:text-2xl font-bold text-white font-heading">2. Milestone-Based Project Cancellation</h2>
-          <p>Clients may request cancellation of an ongoing project under the following conditions:</p>
-          <ul class="list-disc list-inside space-y-2 pl-2">
-            <li><strong class="text-white">Discovery Phase:</strong> If a client requests cancellation before architectural wireframes or coding sprints have commenced, a full refund less applicable administrative and banking transaction fees will be issued.</li>
-            <li><strong class="text-white">Active Milestone in Progress:</strong> If cancellation occurs during an ongoing milestone sprint, fees corresponding to completed labor hours and deliverables up to the date of written notice will be calculated. Any unused deposit balance will be refunded.</li>
-            <li><strong class="text-white">Completed &amp; Approved Milestones:</strong> Payments made for milestones that have been reviewed, demonstrated, and formally approved by the client are strictly non-refundable.</li>
+          <ul class="list-disc list-inside space-y-1.5 pl-1">
+            <li><strong class="text-slate-900">Before Kickoff / Coding Starts:</strong> Full refund of any advance deposit (minus payment gateway fees) if cancelled before design/coding begins.</li>
+            <li><strong class="text-slate-900">Active Milestone:</strong> Only completed and demonstrated work hours are billed; any unused deposit balance is refunded.</li>
+            <li><strong class="text-slate-900">Approved Milestones:</strong> Payments for milestones already demonstrated and approved by the client are non-refundable.</li>
           </ul>
         </section>
 
-        <section class="space-y-3">
-          <h2 class="text-xl sm:text-2xl font-bold text-white font-heading">3. Non-Refundable Items</h2>
-          <p>The following costs incurred on behalf of the client are strictly non-refundable:</p>
-          <ul class="list-disc list-inside space-y-2 pl-2">
-            <li>Third-party domain registrations, SSL certificates, and cloud server hosting fees.</li>
-            <li>Third-party commercial software licenses, plugins, fonts, and stock digital assets purchased specifically for the project.</li>
-            <li>Third-party API consumption credits (such as OpenAI, Twilio, Google Maps, AWS).</li>
-          </ul>
-        </section>
-
-        <section class="space-y-3">
-          <h2 class="text-xl sm:text-2xl font-bold text-white font-heading">4. Refund Processing &amp; Timeline</h2>
+        <section class="space-y-2">
+          <h2 class="text-xl font-bold text-slate-900">2. Digital Marketplace Scripts</h2>
           <p>
-            Approved refunds are initiated within <strong class="text-white">7 to 10 business days</strong> following formal written mutual confirmation. Refunds will be credited back exclusively to the original payment source (bank transfer, credit/debit card, or payment gateway) used during transaction.
+            Because downloadable source code cannot be "returned" after delivery, marketplace script purchases are non-refundable once downloaded—unless the script has a verified technical defect that we cannot resolve within 7 days.
           </p>
         </section>
 
-        <section class="space-y-3 p-6 rounded-2xl bg-[#0A1526] border border-blue-500/20">
-          <h2 class="text-lg sm:text-xl font-bold text-white font-heading">5. How to Request Cancellation or Refund</h2>
-          <p class="text-xs sm:text-sm">
-            To submit a cancellation or billing review request, please email our finance team with your project reference ID:
+        <section class="space-y-2">
+          <h2 class="text-xl font-bold text-slate-900">3. Non-Refundable Third-Party Costs</h2>
+          <p>
+            Third-party domain names, hosting servers, API credits, and paid software licenses purchased on the client's behalf are non-refundable.
           </p>
-          <div class="pt-2 text-xs space-y-1 font-mono text-slate-300">
-            <p><strong class="text-white">Finance Support:</strong> <a href="mailto:<%= siteSettings.contactEmail %>" class="text-blue-400 underline"><%= siteSettings.contactEmail %></a></p>
-            <p><strong class="text-white">Direct WhatsApp:</strong> +<%= siteSettings.whatsappNumber %></p>
-          </div>
         </section>
-
       </div>
-
     </div>
   </main>
 
-  <!-- Global Footer -->
   <%- include('partials/footer') %>
-
-  <!-- Interactive Popups / Modals -->
-  <%- include('partials/serviceModal') %>
-  <%- include('partials/aiAssistant') %>
-
-  <!-- Client-side Interactive Vanilla JS -->
-  <script src="/js/main.js"></script>
+  <script src="/js/main.js" defer></script>
 </body>
 </html>

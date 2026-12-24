@@ -1,49 +1,25 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
-<%- include('partials/head', { title: siteSettings.companyName + ' | ' + siteSettings.tagline }) %>
-<body class="bg-[#060B14] text-slate-100 font-sans antialiased selection:bg-blue-600 selection:text-white">
-  
-  <!-- Navigation Header -->
+<head>
+  <%- include('partials/head') %>
+</head>
+<body class="bg-white text-slate-900 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
   <%- include('partials/navbar') %>
 
-  <!-- Main Content Flow -->
   <main>
-    <!-- Hero Section with Instant Lead Form -->
     <%- include('partials/hero') %>
-
-    <!-- Marquee Metrics / Stats Counter -->
-    <%- include('partials/stats') %>
-
-    <!-- Core Services with Deliverables & Details Modal -->
     <%- include('partials/services') %>
-
-    <!-- Filterable Featured Portfolio -->
     <%- include('partials/portfolio') %>
-
-    <!-- Our In-House Projects & Innovation Lab -->
-    <%- include('partials/ourProjects') %>
-
-    <!-- Why Choose Us & Client Testimonials -->
-    <%- include('partials/whyUs') %>
-
-    <!-- 5-Stage Engineering Process Roadmap -->
+    <%- include('partials/marketplace') %>
+    <%- include('partials/testimonials') %>
+    <%- include('partials/about') %>
     <%- include('partials/process') %>
-
-    <!-- High-Intent Frequently Asked Questions (GEO / AEO) -->
-    <%- include('partials/faq') %>
-
-    <!-- Comprehensive Contact & Inquiry Section -->
+    <%- include('partials/whyUs') %>
     <%- include('partials/contact') %>
   </main>
 
-  <!-- Global Footer -->
   <%- include('partials/footer') %>
 
-  <!-- Interactive Popups / Modals -->
-  <%- include('partials/serviceModal') %>
-  <%- include('partials/aiAssistant') %>
-
-  <!-- Client-side Interactive Vanilla JS -->
-  <script src="/js/main.js"></script>
+  <script src="/js/main.js" defer></script>
 </body>
 </html>

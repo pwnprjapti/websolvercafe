@@ -8,6 +8,7 @@
     "server": "node server.js",
     "dev:node": "node --watch server.js",
     "dev": "vite",
+    "build:css": "tailwindcss -i ./src/index.css -o ./public/css/tailwind.min.css --content \"./views/**/*.ejs,./public/js/**/*.js\" --minify",
     "build": "tsc -b && vite build",
     "preview": "vite preview"
   },

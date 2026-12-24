@@ -1,98 +1,107 @@
-// WebSolverCafe - Frontend Interactive Scripts
+// Pawan Portfolio - Frontend Interactive Scripts
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Navbar Scroll Effect
-  const header = document.querySelector('header');
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 20) {
-      header?.classList.add('bg-[#060F1A]/95', 'backdrop-blur-xl', 'border-b', 'border-gold-500/15', 'shadow-xl');
-    } else {
-      header?.classList.remove('bg-[#060F1A]/95', 'backdrop-blur-xl', 'border-b', 'border-gold-500/15', 'shadow-xl');
-    }
-  });
-
-  // 2. Mobile Menu Toggle
+  // 1. Mobile Menu Toggle (Top-Down Dropdown + Morphing Hamburger/X)
   const mobileToggle = document.getElementById('mobileMenuToggle');
   const mobileDrawer = document.getElementById('mobileDrawer');
+
   if (mobileToggle && mobileDrawer) {
-    mobileToggle.addEventListener('click', () => {
-      mobileDrawer.classList.toggle('hidden');
+    let isMenuOpen = false;
+
+    const setMenuState = (open) => {
+      isMenuOpen = open;
+      mobileToggle.classList.toggle('is-active', open);
+      mobileDrawer.classList.toggle('is-open', open);
+      mobileToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      mobileToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+
+    mobileToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMenuState(!isMenuOpen);
     });
-  }
 
-  // 3. Services Dropdown Toggle (Desktop)
-  const servicesTrigger = document.getElementById('servicesDropdownTrigger');
-  const servicesMenu = document.getElementById('servicesDropdownMenu');
-  if (servicesTrigger && servicesMenu) {
-    let timeout;
-    const showMenu = () => {
-      clearTimeout(timeout);
-      servicesMenu.classList.remove('hidden');
-    };
-    const hideMenu = () => {
-      timeout = setTimeout(() => {
-        servicesMenu.classList.add('hidden');
-      }, 150);
-    };
-
-    servicesTrigger.addEventListener('mouseenter', showMenu);
-    servicesTrigger.addEventListener('mouseleave', hideMenu);
-    servicesMenu.addEventListener('mouseenter', showMenu);
-    servicesMenu.addEventListener('mouseleave', hideMenu);
-  }
-
-  // 3b. Company Dropdown Toggle (Desktop)
-  const companyTrigger = document.getElementById('companyDropdownTrigger');
-  const companyMenu = document.getElementById('companyDropdownMenu');
-  if (companyTrigger && companyMenu) {
-    let timeout;
-    const showMenu = () => {
-      clearTimeout(timeout);
-      companyMenu.classList.remove('hidden');
-    };
-    const hideMenu = () => {
-      timeout = setTimeout(() => {
-        companyMenu.classList.add('hidden');
-      }, 150);
-    };
-
-    companyTrigger.addEventListener('mouseenter', showMenu);
-    companyTrigger.addEventListener('mouseleave', hideMenu);
-    companyMenu.addEventListener('mouseenter', showMenu);
-    companyMenu.addEventListener('mouseleave', hideMenu);
-
-    // Also support click toggle on button
-    const btn = companyTrigger.querySelector('button');
-    if (btn) {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        companyMenu.classList.toggle('hidden');
-      });
-    }
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => setMenuState(false));
+    });
 
     document.addEventListener('click', (e) => {
-      if (!companyTrigger.contains(e.target)) {
-        companyMenu.classList.add('hidden');
+      if (isMenuOpen && !mobileDrawer.contains(e.target) && !mobileToggle.contains(e.target)) {
+        setMenuState(false);
       }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isMenuOpen) setMenuState(false);
     });
   }
 
-  // 4. Portfolio Filter Tabs
+  // 2. Scroll-Spy for Active Navbar Link
+  const navLinks = document.querySelectorAll('.nav-link[data-nav]');
+  const sectionIds = ['home', 'services', 'projects', 'marketplace', 'about', 'contact'];
+
+  const updateActiveNav = () => {
+    const scrollPos = window.scrollY + 120;
+    let current = 'home';
+
+    for (const id of sectionIds) {
+      const el = document.getElementById(id);
+      if (el && el.offsetTop <= scrollPos) {
+        current = id;
+      }
+    }
+
+    navLinks.forEach((link) => {
+      if (link.getAttribute('data-nav') === current) {
+        link.classList.add('active');
+      } else {
+        link.classList.remove('active');
+      }
+    });
+  };
+
+  updateActiveNav();
+  window.addEventListener('scroll', updateActiveNav, { passive: true });
+
+  // 3. Interactive Technical Stack Tabs
+  const skillBtns = document.querySelectorAll('.skill-tab-btn');
+  const skillGroups = document.querySelectorAll('.skill-group');
+  skillBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-skill-tab');
+
+      skillBtns.forEach((b) => {
+        b.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+        b.classList.add('text-slate-600');
+      });
+      btn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+      btn.classList.remove('text-slate-600');
+
+      skillGroups.forEach((group) => {
+        if (target === 'all' || group.getAttribute('data-skill-group') === target) {
+          group.style.display = 'block';
+        } else {
+          group.style.display = 'none';
+        }
+      });
+    });
+  });
+
+  // 4. Portfolio Category Filter Tabs
   const filterBtns = document.querySelectorAll('.portfolio-filter-btn');
   const projectCards = document.querySelectorAll('.portfolio-card');
-
-  filterBtns.forEach(btn => {
+  filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      filterBtns.forEach(b => {
-        b.classList.remove('btn-gold', 'shadow-md');
-        b.classList.add('bg-[#060F1A]', 'text-slate-300', 'border', 'border-white/5');
-      });
-
-      btn.classList.add('btn-gold', 'shadow-md');
-      btn.classList.remove('bg-[#060F1A]', 'text-slate-300', 'border', 'border-white/5');
-
       const cat = btn.getAttribute('data-filter');
-      projectCards.forEach(card => {
+
+      filterBtns.forEach((b) => {
+        b.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+        b.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+      });
+      btn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+      btn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+
+      projectCards.forEach((card) => {
         if (cat === 'all' || card.getAttribute('data-category') === cat) {
           card.style.display = 'flex';
         } else {
@@ -102,292 +111,739 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 5. Service Modal Popup Handler
-  const serviceModal = document.getElementById('serviceModal');
-  const modalCloseBtns = document.querySelectorAll('.close-service-modal');
-  const viewDetailBtns = document.querySelectorAll('.btn-view-service-detail');
+  // 4b. Marketplace Category Filter & Search
+  const mktBtns = document.querySelectorAll('.mkt-filter-btn');
+  const mktCards = document.querySelectorAll('.mkt-card');
+  const mktSearch = document.getElementById('marketplaceSearchInput');
+  let activeMktCat = 'all';
 
-  if (serviceModal) {
-    viewDetailBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const rawData = btn.getAttribute('data-service');
-        if (!rawData) return;
-        try {
-          const service = JSON.parse(rawData);
-          document.getElementById('modalServiceTitle').textContent = service.title;
-          document.getElementById('modalServiceSubtitle').textContent = service.subtitle;
-          document.getElementById('modalServiceDesc').textContent = service.fullDesc || service.shortDesc;
-          
-          // Deliverables
-          const delContainer = document.getElementById('modalServiceDeliverables');
-          delContainer.innerHTML = '';
-          (service.deliverables || []).forEach(d => {
-            const div = document.createElement('div');
-            div.className = 'flex items-start gap-2 text-xs text-slate-300';
-            div.innerHTML = `<svg class="w-3.5 h-3.5 text-blue-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg> <span>${d}</span>`;
-            delContainer.appendChild(div);
-          });
+  const applyMktFilter = () => {
+    const q = (mktSearch ? mktSearch.value : '').trim().toLowerCase();
+    mktCards.forEach((card) => {
+      const catMatch = activeMktCat === 'all' || card.getAttribute('data-mkt-category') === activeMktCat;
+      const searchAttr = card.getAttribute('data-mkt-search') || '';
+      const searchMatch = !q || searchAttr.includes(q);
+      card.style.display = catMatch && searchMatch ? 'flex' : 'none';
+    });
+  };
 
-          // Features
-          const featContainer = document.getElementById('modalServiceFeatures');
-          featContainer.innerHTML = '';
-          (service.features || []).forEach(f => {
-            const div = document.createElement('div');
-            div.className = 'p-2.5 rounded-xl bg-[#060F1A] border border-white/5 text-xs text-slate-300 flex items-center gap-2';
-            div.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span> <span>${f}</span>`;
-            featContainer.appendChild(div);
-          });
+  mktBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeMktCat = btn.getAttribute('data-mkt-filter') || 'all';
 
-          // WhatsApp CTA inside modal
-          const whatsappBtn = document.getElementById('modalWhatsAppBtn');
-          if (whatsappBtn) {
-            const num = whatsappBtn.getAttribute('data-phone') || '919999999999';
-            const msg = encodeURIComponent(`Hi WebSolverCafe, I want to discuss your service: ${service.title}.`);
-            whatsappBtn.href = `https://wa.me/${num}?text=${msg}`;
-          }
-
-          // Start Project inside modal
-          const startBtn = document.getElementById('modalStartBtn');
-          if (startBtn) {
-            startBtn.onclick = () => {
-              serviceModal.classList.add('hidden');
-              const contactSec = document.getElementById('contact');
-              if (contactSec) {
-                contactSec.scrollIntoView({ behavior: 'smooth' });
-                const serviceSelect = document.getElementById('contactServiceSelect');
-                if (serviceSelect) serviceSelect.value = service.title;
-              }
-            };
-          }
-
-          serviceModal.classList.remove('hidden');
-        } catch (e) {
-          console.error('Error opening service modal:', e);
-        }
+      mktBtns.forEach((b) => {
+        b.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+        b.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
       });
-    });
+      btn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+      btn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
 
-    modalCloseBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        serviceModal.classList.add('hidden');
-      });
+      applyMktFilter();
     });
+  });
 
-    serviceModal.addEventListener('click', (e) => {
-      if (e.target === serviceModal) {
-        serviceModal.classList.add('hidden');
-      }
-    });
+  if (mktSearch) {
+    mktSearch.addEventListener('input', applyMktFilter);
   }
 
-  // 6. Form Submission Handlers (Hero Form & Contact Form)
-  const handleLeadSubmit = (formId, successId) => {
-    const form = document.getElementById(formId);
-    const successBox = document.getElementById(successId);
-    if (!form || !successBox) return;
+  // 5. Contact Inquiry Form Submission
+  const contactForm = document.getElementById('portfolioContactForm');
+  const contactSuccess = document.getElementById('contactSuccess');
+  const contactError = document.getElementById('contactError');
+  const contactSubmitBtn = document.getElementById('contactSubmitBtn');
+  const resetContactBtn = document.getElementById('resetContactForm');
 
-    form.addEventListener('submit', async (e) => {
+  if (contactForm && contactSuccess) {
+    contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const submitBtn = form.querySelector('button[type="submit"]');
-      if (submitBtn) submitBtn.disabled = true;
+      if (contactError) {
+        contactError.classList.add('hidden');
+        contactError.textContent = '';
+      }
 
-      const formData = new FormData(form);
-      const data = Object.fromEntries(formData.entries());
+      const formData = new FormData(contactForm);
+      const budget = String(formData.get('budget') || '').trim();
+      const rawDetails = String(formData.get('businessDetails') || '').trim();
+      const combinedDetails = budget ? `[Budget: ${budget}] ${rawDetails}` : rawDetails;
+
+      const payload = {
+        name: String(formData.get('name') || '').trim(),
+        email: String(formData.get('email') || '').trim(),
+        mobile: String(formData.get('mobile') || '').trim(),
+        websiteType: String(formData.get('websiteType') || 'Custom Web Development').trim(),
+        preferredContact: String(formData.get('preferredContact') || 'WhatsApp').trim(),
+        businessDetails: combinedDetails,
+      };
+
+      const originalBtnHtml = contactSubmitBtn ? contactSubmitBtn.innerHTML : '';
+      if (contactSubmitBtn) {
+        contactSubmitBtn.disabled = true;
+        contactSubmitBtn.textContent = 'Sending Inquiry...';
+      }
 
       try {
         const res = await fetch('/api/leads', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data)
+          body: JSON.stringify(payload),
         });
+        const data = await res.json().catch(() => ({}));
 
-        if (res.ok) {
-          form.classList.add('hidden');
-          successBox.classList.remove('hidden');
-        } else {
-          alert('Submission failed. Please try again or chat on WhatsApp.');
-          if (submitBtn) submitBtn.disabled = false;
+        if (!res.ok) {
+          throw new Error(data.error || 'Could not submit your inquiry. Please check your details and try again.');
         }
+
+        contactForm.classList.add('hidden');
+        contactSuccess.classList.remove('hidden');
+        contactForm.reset();
       } catch (err) {
-        console.error(err);
-        alert('Network error. Please chat with us on WhatsApp.');
-        if (submitBtn) submitBtn.disabled = false;
+        if (contactError) {
+          contactError.textContent = err.message || 'Network error. Please try again or reach out via WhatsApp.';
+          contactError.classList.remove('hidden');
+        }
+      } finally {
+        if (contactSubmitBtn) {
+          contactSubmitBtn.disabled = false;
+          contactSubmitBtn.innerHTML = originalBtnHtml;
+        }
       }
     });
-  };
 
-  handleLeadSubmit('heroLeadForm', 'heroLeadSuccess');
-  handleLeadSubmit('contactLeadForm', 'contactLeadSuccess');
+    if (resetContactBtn) {
+      resetContactBtn.addEventListener('click', () => {
+        contactSuccess.classList.add('hidden');
+        if (contactError) contactError.classList.add('hidden');
+        contactForm.classList.remove('hidden');
+      });
+    }
+  }
 
-  // 7. Floating AI Assistant Widget
-  const aiWidget = document.getElementById('aiAssistantWidget');
-  const aiToggleBtn = document.getElementById('aiAssistantToggle');
-  const aiChatPanel = document.getElementById('aiChatPanel');
-  const aiCloseBtn = document.getElementById('aiAssistantClose');
-  const aiForm = document.getElementById('aiChatForm');
-  const aiInput = document.getElementById('aiChatInput');
-  const aiMessages = document.getElementById('aiChatMessages');
-  const quickPromptBtns = document.querySelectorAll('.ai-quick-prompt');
+  // 6. Hero Rotating Typography
+  const heroRotatingEl = document.getElementById('heroRotatingText');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (heroRotatingEl && !prefersReducedMotion) {
+    const initialPhrase = heroRotatingEl.textContent.trim();
+    const phrases = Array.from(new Set([
+      initialPhrase,
+      'Websites, Apps & AI Systems',
+      'Custom SaaS & Admin Portals',
+      'AI Chatbots & Automations',
+      'Android & iOS Mobile Apps'
+    ].filter(Boolean)));
 
-  if (aiToggleBtn && aiChatPanel) {
-    aiToggleBtn.addEventListener('click', () => {
-      aiChatPanel.classList.remove('hidden');
-      aiToggleBtn.classList.add('hidden');
-      aiMessages.scrollTop = aiMessages.scrollHeight;
-    });
-
-    aiCloseBtn?.addEventListener('click', () => {
-      aiChatPanel.classList.add('hidden');
-      aiToggleBtn.classList.remove('hidden');
-    });
-
-    const sendAiMessage = (query) => {
-      if (!query.trim()) return;
-
-      // Add user message
-      const userDiv = document.createElement('div');
-      userDiv.className = 'flex gap-2.5 justify-end';
-      userDiv.innerHTML = `
-        <div class="p-3 rounded-2xl max-w-[80%] leading-relaxed btn-gold text-[#060F1A] font-medium rounded-tr-xs">
-          <p>${escapeHtml(query)}</p>
-          <span class="block text-[9px] mt-1 text-black/60 text-right">Just now</span>
-        </div>
-      `;
-      aiMessages.appendChild(userDiv);
-      aiMessages.scrollTop = aiMessages.scrollHeight;
-
-      // Typing indicator
-      const typingDiv = document.createElement('div');
-      typingDiv.className = 'flex items-center gap-2 text-slate-400 text-[11px] pl-8';
-      typingDiv.id = 'aiTypingIndicator';
-      typingDiv.innerHTML = `
-        <span class="w-1.5 h-1.5 rounded-full bg-gold-400 animate-bounce"></span>
-        <span class="w-1.5 h-1.5 rounded-full bg-gold-400 animate-bounce"></span>
-        <span class="w-1.5 h-1.5 rounded-full bg-gold-400 animate-bounce"></span>
-        <span>AI typing...</span>
-      `;
-      aiMessages.appendChild(typingDiv);
-      aiMessages.scrollTop = aiMessages.scrollHeight;
-
-      // Intelligent reply lookup
+    let phraseIdx = 0;
+    setInterval(() => {
+      phraseIdx = (phraseIdx + 1) % phrases.length;
+      heroRotatingEl.classList.add('is-exiting');
       setTimeout(() => {
-        typingDiv.remove();
-        let reply = 'Thank you for your question! We specialize in custom software, mobile apps, and AI agents. For an immediate quote or roadmap, please submit our project form above or chat directly with our technical lead on WhatsApp.';
+        heroRotatingEl.textContent = phrases[phraseIdx];
+        heroRotatingEl.classList.remove('is-exiting');
+        heroRotatingEl.classList.add('is-entering');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            heroRotatingEl.classList.remove('is-entering');
+          });
+        });
+      }, 320);
+    }, 3000);
+  }
 
-        const lower = query.toLowerCase();
-        if (lower.includes('service') || lower.includes('what do you do') || lower.includes('offer')) {
-          reply = 'We specialize in 5 core digital engineering services: 1) Custom Web Development (Next.js & full-stack apps), 2) Android App Development (Native Kotlin & Play Store), 3) iOS App Development (Swift & SwiftUI), 4) AI Agents & Automation (Custom GPT-4 & RAG workflows), and 5) WordPress Websites & WooCommerce stores. Which service would you like to explore?';
-        } else if (lower.includes('cost') || lower.includes('price') || lower.includes('pricing') || lower.includes('how much') || lower.includes('budget')) {
-          reply = 'Our pricing is project-based and structured in transparent milestones with zero surprise fees. Typical projects range from $1,500 for focused WordPress builds to $5,000 - $15,000+ for custom mobile apps, SaaS platforms, or enterprise AI agents. You can get an instant estimate by submitting the project form above!';
-        } else if (lower.includes('time') || lower.includes('timeline') || lower.includes('how long') || lower.includes('weeks')) {
-          reply = 'Most projects are delivered in 2 to 8 weeks depending on scope. WordPress sites take 2-4 weeks, native mobile apps take 4-8 weeks, and custom web or AI agent solutions typically take 3-6 weeks. We follow strict bi-weekly agile sprints with live demo links every Friday!';
-        } else if (lower.includes('ai') || lower.includes('agent') || lower.includes('automation') || lower.includes('gpt')) {
-          reply = 'Our AI engineering team builds autonomous agents, custom RAG systems for private company documents, customer support bots, and automated workflows using OpenAI GPT-4, Claude, LangChain, and Python. They operate 24/7 to reduce overhead and boost revenue!';
-        } else if (lower.includes('mobile') || lower.includes('app') || lower.includes('android') || lower.includes('ios')) {
-          reply = 'We build native Android apps (Kotlin, Jetpack Compose) and native iOS apps (Swift, SwiftUI), with full Google Play Store and Apple App Store submission management, in-app payments, and push notifications.';
-        }
+  // 7. Physical Card Deck Auto-Shuffle (Left-to-Right behind stack)
+  const deck = document.getElementById('testimonialDeck');
+  if (deck) {
+    const cards = Array.from(deck.querySelectorAll('.testimonial-deck-card'));
+    const total = cards.length;
+    let activeIdx = 0;
+    let isAnimating = false;
+    let autoTimer = null;
 
-        const botDiv = document.createElement('div');
-        botDiv.className = 'flex gap-2.5 justify-start';
-        botDiv.innerHTML = `
-          <div class="w-6 h-6 rounded-lg bg-[#060F1A] border border-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" stroke-width="2"/><rect x="9" y="9" width="6" height="6" stroke-width="2"/></svg>
-          </div>
-          <div class="p-3 rounded-2xl max-w-[80%] leading-relaxed bg-[#060F1A]/90 border border-white/10 text-slate-200 rounded-tl-xs">
-            <p>${escapeHtml(reply)}</p>
-            <span class="block text-[9px] mt-1 text-slate-500">Just now</span>
-          </div>
-        `;
-        aiMessages.appendChild(botDiv);
-        aiMessages.scrollTop = aiMessages.scrollHeight;
-      }, 500);
+    const syncDeckHeight = () => {
+      let maxHeight = window.innerWidth < 640 ? 260 : 230;
+      cards.forEach((card) => {
+        const prevHeight = card.style.height;
+        const prevBottom = card.style.bottom;
+        card.style.height = 'auto';
+        card.style.bottom = 'auto';
+        maxHeight = Math.max(maxHeight, card.scrollHeight);
+        card.style.height = prevHeight;
+        card.style.bottom = prevBottom;
+      });
+      deck.style.height = `${maxHeight}px`;
     };
 
-    aiForm?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const text = aiInput.value.trim();
-      if (text) {
-        sendAiMessage(text);
-        aiInput.value = '';
+    const getSlotTransform = (offset) => {
+      if (offset === 0) return 'translate3d(0px, 0px, 0px) scale(1)';
+      if (offset === 1) return 'translate3d(12px, 8px, 0px) scale(0.97)';
+      if (offset === 2) return 'translate3d(24px, 16px, 0px) scale(0.94)';
+      return 'translate3d(28px, 20px, 0px) scale(0.91)';
+    };
+
+    const applyDeckPositions = () => {
+      cards.forEach((card, idx) => {
+        const offset = (idx - activeIdx + total) % total;
+        card.style.transform = getSlotTransform(offset);
+        card.style.zIndex = String(Math.max(1, 30 - offset * 10));
+        card.style.opacity = offset <= 2 ? '1' : '0';
+        card.style.pointerEvents = offset === 0 ? 'auto' : 'none';
+      });
+    };
+
+    // Left-to-Right shuffle: front card sweeps right, tucks behind ALL cards, and lands at back
+    const shuffleNext = () => {
+      if (total <= 1 || isAnimating) return;
+      isAnimating = true;
+      const frontCard = cards[activeIdx];
+
+      // Step 1: Front card sweeps out to the right while staying visible
+      frontCard.style.zIndex = '40';
+      frontCard.style.transform = 'translate3d(68%, -6px, 0px) rotate(5deg) scale(0.96)';
+
+      // Step 2: Tuck behind all cards and advance the deck
+      setTimeout(() => {
+        activeIdx = (activeIdx + 1) % total;
+        applyDeckPositions();
+        // Keep the moved card explicitly at the very back during settle
+        frontCard.style.zIndex = '1';
+      }, 240);
+
+      setTimeout(() => {
+        isAnimating = false;
+      }, 520);
+    };
+
+    // Manual Prev (Right-to-Left): back card sweeps out left and comes to front
+    const shufflePrev = () => {
+      if (total <= 1 || isAnimating) return;
+      isAnimating = true;
+      const backIdx = (activeIdx - 1 + total) % total;
+      const backCard = cards[backIdx];
+
+      backCard.style.opacity = '1';
+      backCard.style.zIndex = '5';
+      backCard.style.transform = 'translate3d(-65%, -4px, 0px) rotate(-5deg) scale(0.96)';
+
+      setTimeout(() => {
+        activeIdx = backIdx;
+        applyDeckPositions();
+      }, 240);
+
+      setTimeout(() => {
+        isAnimating = false;
+      }, 520);
+    };
+
+    const startAutoShuffle = () => {
+      if (total <= 1) return;
+      stopAutoShuffle();
+      autoTimer = setInterval(shuffleNext, 2500);
+    };
+
+    const stopAutoShuffle = () => {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+    };
+
+    syncDeckHeight();
+    applyDeckPositions();
+    startAutoShuffle();
+
+    window.addEventListener('resize', syncDeckHeight);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(syncDeckHeight).catch(() => {});
+    }
+
+    deck.addEventListener('mouseenter', stopAutoShuffle);
+    deck.addEventListener('mouseleave', startAutoShuffle);
+
+    let touchStartX = 0;
+    deck.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+      stopAutoShuffle();
+    }, { passive: true });
+
+    deck.addEventListener('touchend', (e) => {
+      const diffX = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(diffX) > 40) {
+        if (diffX > 0) shuffleNext();
+        else shufflePrev();
+      }
+      startAutoShuffle();
+    }, { passive: true });
+  }
+
+  // 8. Scroll-Triggered Reveal Animations
+  const revealEls = document.querySelectorAll('.scroll-reveal');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    revealEls.forEach((el) => observer.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('is-visible'));
+  }
+
+  // 9. Transparent Pricing Count-Up Animation on Scroll
+  const pricingCounters = document.querySelectorAll('.pricing-countup[data-count-target]');
+  if (pricingCounters.length > 0) {
+    const animateCounter = (el) => {
+      if (el.dataset.counted === 'true') return;
+      el.dataset.counted = 'true';
+
+      const target = Number(el.getAttribute('data-count-target')) || 0;
+      const prefix = el.getAttribute('data-count-prefix') || '';
+      const duration = 1100;
+      const startTime = performance.now();
+
+      const step = (now) => {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(target * eased);
+        el.textContent = `${prefix}${current.toLocaleString('en-IN')}`;
+
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = `${prefix}${target.toLocaleString('en-IN')}`;
+        }
+      };
+
+      el.textContent = `${prefix}0`;
+      requestAnimationFrame(step);
+    };
+
+    if ('IntersectionObserver' in window) {
+      const counterObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              animateCounter(entry.target);
+              counterObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.25 }
+      );
+      pricingCounters.forEach((el) => counterObserver.observe(el));
+    } else {
+      pricingCounters.forEach((el) => animateCounter(el));
+    }
+  }
+
+  // 10. Marketplace Script Detail & Plan Selection Modal
+  const scriptModal = document.getElementById('scriptDetailModal');
+  const catalogDataEl = document.getElementById('marketplaceCatalogData');
+  if (scriptModal && catalogDataEl) {
+    let catalogItems = [];
+    try {
+      catalogItems = JSON.parse(catalogDataEl.textContent || '[]');
+    } catch {
+      catalogItems = [];
+    }
+
+    const closeModalBtn = document.getElementById('closeScriptModal');
+    const modalCategory = document.getElementById('scriptModalCategory');
+    const modalMeta = document.getElementById('scriptModalMeta');
+    const modalTitle = document.getElementById('scriptModalTitle');
+    const modalDesc = document.getElementById('scriptModalDesc');
+    const modalFeatures = document.getElementById('scriptModalFeatures');
+    const modalTags = document.getElementById('scriptModalTags');
+    const price1MonthEl = document.getElementById('planPrice1Month');
+    const price3MonthsEl = document.getElementById('planPrice3Months');
+    const pricePermanentEl = document.getElementById('planPricePermanent');
+    const payGetBtn = document.getElementById('scriptPayGetBtn');
+    const payGetText = document.getElementById('scriptPayGetText');
+    const buyerNameInput = document.getElementById('scriptBuyerName');
+    const buyerEmailInput = document.getElementById('scriptBuyerEmail');
+    const buyerPhoneInput = document.getElementById('scriptBuyerPhone');
+    const buyerWhatsappInput = document.getElementById('scriptBuyerWhatsapp');
+    const buyerNameError = document.getElementById('scriptBuyerNameError');
+    const buyerEmailError = document.getElementById('scriptBuyerEmailError');
+    const buyerPhoneError = document.getElementById('scriptBuyerPhoneError');
+    const buyerWhatsappError = document.getElementById('scriptBuyerWhatsappError');
+    const planOptions = Array.from(document.querySelectorAll('.script-plan-option'));
+    const planRadios = Array.from(document.querySelectorAll('input[name="scriptPlan"]'));
+
+    const buyerFields = [
+      { input: buyerNameInput, errorEl: buyerNameError },
+      { input: buyerEmailInput, errorEl: buyerEmailError },
+      { input: buyerPhoneInput, errorEl: buyerPhoneError },
+      { input: buyerWhatsappInput, errorEl: buyerWhatsappError },
+    ];
+
+    const setFieldError = (input, errorEl, message) => {
+      if (!input || !errorEl) return;
+      if (message) {
+        errorEl.textContent = message;
+        errorEl.classList.remove('hidden');
+        input.classList.remove('border-slate-200');
+        input.classList.add('border-red-500');
+      } else {
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+        input.classList.remove('border-red-500');
+        input.classList.add('border-slate-200');
+      }
+    };
+
+    const clearAllFieldErrors = () => {
+      buyerFields.forEach(({ input, errorEl }) => setFieldError(input, errorEl, ''));
+    };
+
+    buyerFields.forEach(({ input, errorEl }) => {
+      if (input) {
+        input.addEventListener('input', () => setFieldError(input, errorEl, ''));
       }
     });
 
-    quickPromptBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        sendAiMessage(btn.textContent.trim());
-      });
-    });
-  }
+    let activeItem = null;
+    let activePlanPrices = { '1 Month': '₹999', '3 Months': '₹2,199', 'Permanent': '₹3,999' };
 
-  // 8. Scroll to Top
-  const scrollTopBtn = document.getElementById('scrollTopBtn');
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 400) {
-      scrollTopBtn?.classList.remove('hidden');
-    } else {
-      scrollTopBtn?.classList.add('hidden');
-    }
-  });
+    const parseNumericPrice = (priceStr) => {
+      const digits = String(priceStr || '').replace(/[^0-9]/g, '');
+      return Number(digits) || 999;
+    };
 
-  scrollTopBtn?.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+    const formatInr = (num) => `₹${Number(num).toLocaleString('en-IN')}`;
 
-  // 9. Distinct Scroll Reveal Observer
-  const revealElements = document.querySelectorAll('.scroll-reveal');
-  if ('IntersectionObserver' in window && revealElements.length > 0) {
-    const observer = new IntersectionObserver((entries, obs) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-revealed');
-          
-          // Trigger counter if present
-          const counterEl = entry.target.querySelector('[data-counter-target]');
-          if (counterEl) {
-            animateCounter(counterEl);
-          } else if (entry.target.hasAttribute('data-counter-target')) {
-            animateCounter(entry.target);
-          }
+    const updatePlanSelectionUI = () => {
+      const checkedRadio = planRadios.find((r) => r.checked) || planRadios[0];
+      const selectedPlan = checkedRadio ? checkedRadio.value : '1 Month';
+      const selectedPrice = activePlanPrices[selectedPlan] || '';
 
-          obs.unobserve(entry.target);
+      planOptions.forEach((label) => {
+        const input = label.querySelector('input[name="scriptPlan"]');
+        if (input && input.checked) {
+          label.classList.remove('border', 'border-slate-200', 'bg-white');
+          label.classList.add('border-2', 'border-blue-600', 'bg-blue-50/50');
+        } else {
+          label.classList.remove('border-2', 'border-blue-600', 'bg-blue-50/50');
+          label.classList.add('border', 'border-slate-200', 'bg-white');
         }
       });
-    }, {
-      threshold: 0.12,
-      rootMargin: '0px 0px -40px 0px'
+
+      if (payGetText) {
+        payGetText.textContent = selectedPrice ? `Pay & Get • ${selectedPrice} (${selectedPlan})` : 'Pay & Get';
+      }
+    };
+
+    let qrPollInterval = null;
+    let qrTimerInterval = null;
+    let currentOrderIdValue = '';
+    const orderFormWrap = document.getElementById('scriptOrderFormWrap');
+    const qrPaymentView = document.getElementById('scriptQrPaymentView');
+    const qrImgEl = document.getElementById('scriptQrImg');
+    const qrImgWrap = document.getElementById('scriptQrImageWrap');
+    const qrExpiredBox = document.getElementById('scriptQrExpiredBox');
+    const qrRefreshBtn = document.getElementById('scriptQrRefreshBtn');
+    const copyOrderIdBtn = document.getElementById('scriptCopyOrderIdBtn');
+    const qrAmtEl = document.getElementById('scriptQrAmount');
+    const qrOrderIdEl = document.getElementById('scriptQrOrderId');
+    const qrStatusBox = document.getElementById('scriptQrStatusBox');
+    const qrTimerEl = document.getElementById('scriptQrTimer');
+    const qrIntentBtn = document.getElementById('scriptQrUpiIntentBtn');
+
+    if (copyOrderIdBtn) {
+      copyOrderIdBtn.addEventListener('click', async () => {
+        if (!currentOrderIdValue) return;
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(currentOrderIdValue);
+            copied = true;
+          }
+        } catch (_) {}
+        if (!copied) {
+          const ta = document.createElement('textarea');
+          ta.value = currentOrderIdValue;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); copied = true; } catch (_) {}
+          document.body.removeChild(ta);
+        }
+        if (copied) {
+          copyOrderIdBtn.textContent = '✓';
+          setTimeout(() => { copyOrderIdBtn.textContent = 'Copy'; }, 1000);
+        }
+      });
+    }
+
+    const showQrExpiredState = () => {
+      if (qrPollInterval) { clearInterval(qrPollInterval); qrPollInterval = null; }
+      if (qrTimerInterval) { clearInterval(qrTimerInterval); qrTimerInterval = null; }
+      if (qrTimerEl) qrTimerEl.textContent = '00:00';
+      if (qrImgWrap) qrImgWrap.classList.add('hidden');
+      if (qrImgEl) qrImgEl.src = '';
+      if (qrIntentBtn) qrIntentBtn.classList.add('hidden');
+      if (qrExpiredBox) qrExpiredBox.classList.remove('hidden');
+      if (qrStatusBox) {
+        qrStatusBox.className = 'rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 text-xs font-semibold text-red-700';
+        qrStatusBox.textContent = 'Session expired. Click "Generate New QR Code" above.';
+      }
+    };
+
+    const resetQrState = () => {
+      if (qrPollInterval) { clearInterval(qrPollInterval); qrPollInterval = null; }
+      if (qrTimerInterval) { clearInterval(qrTimerInterval); qrTimerInterval = null; }
+      currentOrderIdValue = '';
+      if (orderFormWrap) orderFormWrap.classList.remove('hidden');
+      if (qrPaymentView) qrPaymentView.classList.add('hidden');
+      if (qrImgWrap) qrImgWrap.classList.remove('hidden');
+      if (qrExpiredBox) qrExpiredBox.classList.add('hidden');
+      if (qrIntentBtn) qrIntentBtn.classList.remove('hidden');
+      if (payGetBtn) { payGetBtn.disabled = false; }
+      if (payGetText) { payGetText.textContent = 'Pay & Get'; }
+    };
+
+    if (qrRefreshBtn) {
+      qrRefreshBtn.addEventListener('click', () => {
+        if (payGetBtn) {
+          payGetBtn.disabled = false;
+          payGetBtn.click();
+        }
+      });
+    }
+
+    const openScriptModal = (item) => {
+      resetQrState();
+      activeItem = item;
+      const baseNum = parseNumericPrice(item.price);
+      const threeMonthNum = Math.round((baseNum * 2.2) / 100) * 100 - 1;
+      const permanentNum = Math.round((baseNum * 4) / 100) * 100 - 1;
+
+      activePlanPrices = {
+        '1 Month': item.price || formatInr(baseNum),
+        '3 Months': formatInr(Math.max(baseNum + 500, threeMonthNum)),
+        'Permanent': formatInr(Math.max(baseNum + 1500, permanentNum)),
+      };
+
+      if (modalCategory) modalCategory.textContent = item.categoryLabel || 'Script';
+      if (modalMeta) modalMeta.textContent = `${item.version || 'v1.0'} • ${item.license || 'Commercial License'}`;
+      if (modalTitle) modalTitle.textContent = item.title || '';
+      if (modalDesc) modalDesc.textContent = item.shortDesc || '';
+
+      if (modalFeatures) {
+        modalFeatures.innerHTML = '';
+        (item.features || []).forEach((feat) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-start gap-2 text-xs text-slate-700';
+          li.innerHTML = '<svg class="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></svg>';
+          const span = document.createElement('span');
+          span.textContent = feat;
+          li.appendChild(span);
+          modalFeatures.appendChild(li);
+        });
+      }
+
+      if (modalTags) {
+        modalTags.innerHTML = '';
+        (item.techTags || []).forEach((tag) => {
+          const span = document.createElement('span');
+          span.className = 'rounded-md bg-white border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-700';
+          span.textContent = tag;
+          modalTags.appendChild(span);
+        });
+      }
+
+      if (price1MonthEl) price1MonthEl.textContent = activePlanPrices['1 Month'];
+      if (price3MonthsEl) price3MonthsEl.textContent = activePlanPrices['3 Months'];
+      if (pricePermanentEl) pricePermanentEl.textContent = activePlanPrices['Permanent'];
+
+      if (planRadios[0]) planRadios[0].checked = true;
+      clearAllFieldErrors();
+      updatePlanSelectionUI();
+
+      scriptModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    };
+
+    const closeScriptModal = () => {
+      scriptModal.classList.add('hidden');
+      document.body.style.overflow = '';
+    };
+
+    document.querySelectorAll('.mkt-open-modal').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-script-id');
+        const found = catalogItems.find((x) => String(x.id) === String(id));
+        if (found) openScriptModal(found);
+      });
     });
 
-    revealElements.forEach(el => observer.observe(el));
-  } else {
-    revealElements.forEach(el => el.classList.add('is-revealed'));
-  }
+    planRadios.forEach((radio) => {
+      radio.addEventListener('change', updatePlanSelectionUI);
+    });
 
-  function animateCounter(el) {
-    if (el.getAttribute('data-counted') === 'true') return;
-    el.setAttribute('data-counted', 'true');
-    const targetStr = el.getAttribute('data-counter-target') || el.textContent.trim();
-    const numericPart = parseInt(targetStr.replace(/[^0-9]/g, ''), 10);
-    const suffix = targetStr.replace(/[0-9]/g, '');
-    if (isNaN(numericPart)) return;
+    if (closeModalBtn) {
+      closeModalBtn.addEventListener('click', closeScriptModal);
+    }
 
-    let start = 0;
-    const duration = 1200;
-    const stepTime = 20;
-    const steps = duration / stepTime;
-    const increment = numericPart / steps;
+    scriptModal.addEventListener('click', (e) => {
+      if (e.target === scriptModal) closeScriptModal();
+    });
 
-    const timer = setInterval(() => {
-      start += increment;
-      if (start >= numericPart) {
-        el.textContent = numericPart + suffix;
-        clearInterval(timer);
-      } else {
-        el.textContent = Math.floor(start) + suffix;
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !scriptModal.classList.contains('hidden')) {
+        closeScriptModal();
       }
-    }, stepTime);
-  }
+    });
 
-  function escapeHtml(str) {
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    if (payGetBtn) {
+      payGetBtn.addEventListener('click', () => {
+        if (!activeItem) return;
+
+        const name = (buyerNameInput ? buyerNameInput.value : '').trim();
+        const email = (buyerEmailInput ? buyerEmailInput.value : '').trim();
+        const phone = (buyerPhoneInput ? buyerPhoneInput.value : '').trim();
+        const whatsapp = (buyerWhatsappInput ? buyerWhatsappInput.value : '').trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        let firstInvalid = null;
+
+        if (!name) {
+          setFieldError(buyerNameInput, buyerNameError, 'This is a required field.');
+          if (!firstInvalid) firstInvalid = buyerNameInput;
+        } else {
+          setFieldError(buyerNameInput, buyerNameError, '');
+        }
+
+        if (!email) {
+          setFieldError(buyerEmailInput, buyerEmailError, 'This is a required field.');
+          if (!firstInvalid) firstInvalid = buyerEmailInput;
+        } else if (!emailRegex.test(email)) {
+          setFieldError(buyerEmailInput, buyerEmailError, 'Please enter a valid email address.');
+          if (!firstInvalid) firstInvalid = buyerEmailInput;
+        } else {
+          setFieldError(buyerEmailInput, buyerEmailError, '');
+        }
+
+        if (!phone) {
+          setFieldError(buyerPhoneInput, buyerPhoneError, 'This is a required field.');
+          if (!firstInvalid) firstInvalid = buyerPhoneInput;
+        } else {
+          setFieldError(buyerPhoneInput, buyerPhoneError, '');
+        }
+
+        if (!whatsapp) {
+          setFieldError(buyerWhatsappInput, buyerWhatsappError, 'This is a required field.');
+          if (!firstInvalid) firstInvalid = buyerWhatsappInput;
+        } else {
+          setFieldError(buyerWhatsappInput, buyerWhatsappError, '');
+        }
+
+        if (firstInvalid) {
+          firstInvalid.focus();
+          return;
+        }
+
+        const checkedRadio = planRadios.find((r) => r.checked) || planRadios[0];
+        const selectedPlan = checkedRadio ? checkedRadio.value : '1 Month';
+        const selectedPrice = activePlanPrices[selectedPlan] || activeItem.price;
+        const waNum = payGetBtn.getAttribute('data-wa') || '';
+
+        payGetBtn.disabled = true;
+        if (payGetText) payGetText.textContent = 'Generating QR...';
+
+        fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            scriptId: activeItem.id || '',
+            scriptTitle: activeItem.title || '',
+            plan: selectedPlan,
+            price: selectedPrice,
+            name,
+            email,
+            phone,
+            whatsapp,
+          }),
+        })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data && data.payment && data.payment.qrImage) {
+            if (qrPollInterval) { clearInterval(qrPollInterval); qrPollInterval = null; }
+            if (qrTimerInterval) { clearInterval(qrTimerInterval); qrTimerInterval = null; }
+            currentOrderIdValue = data.payment.orderId || '';
+            if (orderFormWrap) orderFormWrap.classList.add('hidden');
+            if (qrPaymentView) qrPaymentView.classList.remove('hidden');
+            if (qrImgWrap) qrImgWrap.classList.remove('hidden');
+            if (qrExpiredBox) qrExpiredBox.classList.add('hidden');
+            if (qrIntentBtn) qrIntentBtn.classList.remove('hidden');
+            if (qrImgEl) qrImgEl.src = data.payment.qrImage;
+            if (qrAmtEl) qrAmtEl.textContent = '₹' + data.payment.amount;
+            if (qrOrderIdEl) qrOrderIdEl.textContent = 'Order ID: ' + data.payment.orderId;
+            if (qrIntentBtn) qrIntentBtn.href = data.payment.upiUrl;
+            if (qrStatusBox) {
+              qrStatusBox.className = 'rounded-xl bg-blue-50 border border-blue-200 px-4 py-2.5 text-xs font-semibold text-blue-700';
+              qrStatusBox.textContent = 'Waiting for payment confirmation...';
+            }
+
+            let secs = data.payment.expiresIn || 30;
+            const updateTimerText = () => {
+              const m = String(Math.floor(secs / 60)).padStart(2, '0');
+              const s = String(secs % 60).padStart(2, '0');
+              if (qrTimerEl) qrTimerEl.textContent = m + ':' + s;
+            };
+            updateTimerText();
+            qrTimerInterval = setInterval(() => {
+              secs--;
+              if (secs <= 0) {
+                showQrExpiredState();
+              } else {
+                updateTimerText();
+              }
+            }, 1000);
+
+            qrPollInterval = setInterval(async () => {
+              try {
+                const stRes = await fetch('/api/orders/' + encodeURIComponent(data.payment.orderId) + '/status');
+                const st = await stRes.json();
+                if (st.status === 'paid' || st.status === 'delivered') {
+                  clearInterval(qrPollInterval);
+                  clearInterval(qrTimerInterval);
+                  if (qrStatusBox) {
+                    qrStatusBox.className = 'rounded-xl bg-emerald-100 border border-emerald-300 px-4 py-3 text-xs font-bold text-emerald-800';
+                    qrStatusBox.textContent = '✅ Payment Verified! Order Confirmed (UTR: ' + (st.utr || 'UPI') + ')';
+                  }
+                } else if (st.status === 'expired') {
+                  showQrExpiredState();
+                }
+              } catch (_) {}
+            }, 3000);
+            return;
+          }
+
+          payGetBtn.disabled = false;
+          if (payGetText) payGetText.textContent = 'Pay & Get';
+          if (activeItem.buyUrl) {
+            window.open(activeItem.buyUrl, '_blank', 'noopener,noreferrer');
+            return;
+          }
+          if (waNum) {
+            const msg = `Hi Pawan, I want to purchase "${activeItem.title}" (${selectedPlan} Plan - ${selectedPrice}).\nName: ${name}\nPhone: ${phone}\nWhatsApp: ${whatsapp}\nEmail: ${email}`;
+            window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+            return;
+          }
+          window.location.href = '/#contact';
+        })
+        .catch(() => {
+          payGetBtn.disabled = false;
+          if (payGetText) payGetText.textContent = 'Pay & Get';
+        });
+      });
+    }
   }
 });

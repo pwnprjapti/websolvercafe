@@ -11,11 +11,13 @@ import { Portfolio } from '../models/Portfolio.js';
 import { OurProject } from '../models/OurProject.js';
 import { Testimonial } from '../models/Testimonial.js';
 import { Lead } from '../models/Lead.js';
+import { Order } from '../models/Order.js';
 import { Setting } from '../models/Setting.js';
 import { Feature } from '../models/Feature.js';
 import { Invoice } from '../models/Invoice.js';
 import { Agreement } from '../models/Agreement.js';
 import { Proposal } from '../models/Proposal.js';
+import { Marketplace } from '../models/Marketplace.js';
 
 dotenv.config();
 
@@ -150,6 +152,12 @@ async function seedMongoIfEmpty() {
       await Proposal.insertMany(local.proposals);
     }
     
+    const rawAdminPass = process.env.ADMIN_PASSWORD || local.adminPassword;
+    let hashedSeedPass = rawAdminPass;
+    if (rawAdminPass && !rawAdminPass.startsWith('$2a$') && !rawAdminPass.startsWith('$2b$')) {
+      hashedSeedPass = await bcrypt.hash(rawAdminPass, 12);
+    }
+
     // Setting
     await Setting.findOneAndUpdate(
       { key: 'global_settings' },
@@ -158,11 +166,11 @@ async function seedMongoIfEmpty() {
         siteSettings: {
           whatsappNumber: process.env.WHATSAPP_NUMBER || local.siteSettings?.whatsappNumber || '919999999999',
           contactEmail: process.env.CONTACT_EMAIL || local.siteSettings?.contactEmail || 'contact@websolvercafe.com',
-          officeAddress: process.env.OFFICE_ADDRESS || local.siteSettings?.officeAddress || 'Behind Makroniya Railway Station, Sagar, MP, India',
-          companyName: process.env.COMPANY_NAME || local.siteSettings?.companyName || 'WebSolverCafe',
-          tagline: process.env.COMPANY_TAGLINE || local.siteSettings?.tagline || 'SOLVE • BUILD • GROW'
+          officeAddress: process.env.OFFICE_ADDRESS || local.siteSettings?.officeAddress || 'India (Remote Worldwide)',
+          companyName: process.env.COMPANY_NAME || local.siteSettings?.companyName || 'Pawan.dev',
+          tagline: process.env.COMPANY_TAGLINE || local.siteSettings?.tagline || 'Build • Trust • Grow'
         },
-        adminPassword: process.env.ADMIN_PASSWORD || local.adminPassword || 'admin123',
+        ...(hashedSeedPass ? { adminPassword: hashedSeedPass } : {}),
         stats: local.stats || []
       },
       { upsert: true, new: true }
@@ -542,21 +550,153 @@ export async function deleteLead(id) {
 }
 
 // ----------------------------------------------------
+// Orders CRUD (Async Hybrid)
+// ----------------------------------------------------
+export async function getOrders() {
+  if (isMongoConnected()) {
+    try {
+      return await Order.find().sort({ createdAt: -1 }).lean();
+    } catch (e) {
+      console.error('[MongoDB] getOrders error:', e.message);
+      return getLocalDb().orders || [];
+    }
+  }
+  return getLocalDb().orders || [];
+}
+
+export async function addOrder(orderData) {
+  const newId = orderData.id || ('ord-' + Date.now());
+  const doc = {
+    id: newId,
+    scriptId: orderData.scriptId || '',
+    scriptTitle: orderData.scriptTitle || '',
+    plan: orderData.plan || '1 Month',
+    price: orderData.price || '',
+    payableAmount: orderData.payableAmount || '',
+    upiUrl: orderData.upiUrl || '',
+    qrImage: orderData.qrImage || '',
+    utr: orderData.utr || '',
+    paidAt: orderData.paidAt || '',
+    createdTimestamp: orderData.createdTimestamp || Date.now(),
+    name: orderData.name || '',
+    email: orderData.email || '',
+    phone: orderData.phone || '',
+    whatsapp: orderData.whatsapp || '',
+    status: orderData.status || 'pending',
+    createdAt: new Date().toLocaleString()
+  };
+
+  if (isMongoConnected()) {
+    try {
+      const created = await Order.create(doc);
+      return created.toObject();
+    } catch (e) {
+      console.error('[MongoDB] addOrder error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.orders) local.orders = [];
+  local.orders.unshift(doc);
+  saveLocalDb(local);
+  return doc;
+}
+
+export async function updateOrderStatus(id, status, extra = {}) {
+  const updateFields = { status, ...extra };
+  if (isMongoConnected()) {
+    try {
+      await Order.findOneAndUpdate({ id }, { $set: updateFields });
+      return;
+    } catch (e) {
+      console.error('[MongoDB] updateOrderStatus error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.orders) local.orders = [];
+  local.orders = local.orders.map(o => o.id === id ? { ...o, ...updateFields } : o);
+  saveLocalDb(local);
+}
+
+export async function getOrderById(id) {
+  if (isMongoConnected()) {
+    try {
+      return await Order.findOne({ id }).lean();
+    } catch (e) {
+      console.error('[MongoDB] getOrderById error:', e.message);
+    }
+  }
+  const local = getLocalDb();
+  return (local.orders || []).find(o => o.id === id) || null;
+}
+
+export async function deleteOrder(id) {
+  if (isMongoConnected()) {
+    try {
+      await Order.findOneAndDelete({ id });
+      return;
+    } catch (e) {
+      console.error('[MongoDB] deleteOrder error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.orders) local.orders = [];
+  local.orders = local.orders.filter(o => o.id !== id);
+  saveLocalDb(local);
+}
+
+// ----------------------------------------------------
 // Settings & Stats
 // ----------------------------------------------------
 export async function getSettings() {
   const envSettings = {
-    whatsappNumber: process.env.WHATSAPP_NUMBER || '919999999999',
-    contactEmail: process.env.CONTACT_EMAIL || 'contact@websolvercafe.com',
-    officeAddress: process.env.OFFICE_ADDRESS || 'Behind Makroniya Railway Station, Sagar, Madhya Pradesh, India - 470004',
-    companyName: process.env.COMPANY_NAME || 'WebSolverCafe',
-    tagline: process.env.COMPANY_TAGLINE || 'SOLVE • BUILD • GROW',
+    whatsappNumber: process.env.WHATSAPP_NUMBER || '910000000000',
+    contactEmail: process.env.CONTACT_EMAIL || 'your-email@example.com',
+    officeAddress: process.env.OFFICE_ADDRESS || 'India (Remote Worldwide)',
+    companyName: process.env.COMPANY_NAME || 'Pawan.dev',
+    upiId: process.env.MERCHANT_UPI_ID || '',
+    upiMerchantName: process.env.MERCHANT_NAME || process.env.COMPANY_NAME || 'WebSolverCafe',
+    upiMcc: process.env.MERCHANT_MCC || '5411',
+    upiWebhookSecret: process.env.APP_WEBHOOK_SECRET || 'WSC_UPI_SECRET_2026',
+    tagline: process.env.COMPANY_TAGLINE || 'Full-Stack Web & App Developer • AI & Automation Engineer',
+    brandName: 'Pawan.dev',
+    brandSubtext: 'Build • Trust • Grow',
+    fullName: 'Pawan',
+    roleLine: 'Full-Stack Web & App Developer • AI & Automation Engineer',
+    heroBadge: 'Available for Freelance & Consulting',
+    heroHeadline: "Hi, I'm Pawan —",
+    heroHighlight: 'I Engineer Digital Products',
+    heroBio: 'I help founders and businesses launch reliable web apps, native mobile apps, and AI automation systems built for speed, trust, and measurable ROI.',
+    heroPrimaryCta: 'Start a Project',
+    heroSecondaryCta: 'Explore Work',
+    metric1Value: '100%',
+    metric1Label: 'Custom Engineered',
+    metric2Value: '24/7',
+    metric2Label: 'AI & Automation',
+    metric3Value: 'End-to-End',
+    metric3Label: 'Web, Mobile & API',
+    aboutTitle: 'Focused on Trust, Speed & Business Value',
+    aboutBio: "I'm Pawan, a full-stack web & app developer and AI & automation engineer. I partner with startups and businesses to build software that is reliable, easy to maintain, and engineered for measurable growth.",
+    servicesTitle: 'How I Can Help Your Business',
+    servicesSubtitle: 'End-to-end engineering tailored for reliability, speed, and commercial growth.',
+    marketplaceTitle: 'Scripts & Software Marketplace',
+    marketplaceSubtitle: 'Ready-to-deploy scripts, bots, and full-stack software built by me to save you weeks of development.',
+    projectsTitle: 'Featured Projects',
+    contactTitle: "Let's Build Something Profitable & Reliable",
+    contactSubtitle: "Share your project idea or requirements and I'll get back to you with a clear plan and timeline.",
+    domain: 'pawan.dev',
+    telegramHandle: '@pawandev',
+    telegramUrl: 'https://t.me/your-telegram',
+    githubUrl: process.env.GITHUB_URL || 'https://github.com/your-github',
+    footerTagline: 'Engineering reliable web apps, mobile apps, and AI automation systems built for growth.',
     socials: {
-      github: process.env.GITHUB_URL || 'https://github.com/pwnprjapti',
-      linkedin: process.env.LINKEDIN_URL || 'https://www.linkedin.com/company/websolvercafe',
-      twitter: process.env.TWITTER_URL || 'https://x.com/websolvercafe',
-      instagram: process.env.INSTAGRAM_URL || 'https://www.instagram.com/websolvercafe',
-      youtube: process.env.YOUTUBE_URL || 'https://www.youtube.com/@websolvercafe'
+      github: process.env.GITHUB_URL || 'https://github.com/your-github',
+      linkedin: process.env.LINKEDIN_URL || '',
+      twitter: process.env.TWITTER_URL || '',
+      instagram: process.env.INSTAGRAM_URL || '',
+      youtube: process.env.YOUTUBE_URL || ''
     }
   };
 
@@ -578,10 +718,12 @@ export async function getSettings() {
 export async function updateSettings(newSettings) {
   if (isMongoConnected()) {
     try {
+      const existingDoc = await Setting.findOne({ key: 'global_settings' }).lean();
+      const merged = { ...(existingDoc?.siteSettings || {}), ...newSettings };
       await Setting.findOneAndUpdate(
         { key: 'global_settings' },
-        { $set: { siteSettings: newSettings } },
-        { upsert: true }
+        { $set: { siteSettings: merged } },
+        { upsert: true, strict: false }
       );
     } catch (e) {
       console.error('[MongoDB] updateSettings error:', e.message);
@@ -1095,5 +1237,154 @@ export async function deleteProposal(id) {
   local.proposals = local.proposals.filter(prop => prop.id !== id);
   saveLocalDb(local);
 }
+
+// ----------------------------------------------------
+// Marketplace (Scripts & Software Store)
+// ----------------------------------------------------
+const DEFAULT_MARKETPLACE_ITEMS = [
+  {
+    id: 'mkt-1',
+    title: 'Telegram Bot Payment & Auto-Delivery Script',
+    category: 'bot',
+    categoryLabel: 'Bot & AI',
+    price: '₹1,499',
+    originalPrice: '₹2,499',
+    version: 'v2.1',
+    license: 'Commercial License',
+    shortDesc: 'Production-ready Python Telegram bot with automated UPI/gateway verification, instant file/license delivery, and admin broadcast panel.',
+    features: [
+      'Instant digital product & license key delivery',
+      'Built-in admin dashboard & user analytics',
+      'Anti-spam rate limiting & webhook support'
+    ],
+    techTags: ['Python', 'Telegram Bot API', 'SQLite / MySQL'],
+    buyUrl: '',
+    demoUrl: '',
+    featured: true
+  },
+  {
+    id: 'mkt-2',
+    title: 'AI RAG Knowledge Chatbot SaaS Starter',
+    category: 'software',
+    categoryLabel: 'Software & SaaS',
+    price: '₹2,999',
+    originalPrice: '₹4,999',
+    version: 'v1.4',
+    license: 'Single & Agency Use',
+    shortDesc: 'Full-stack Next.js + Node.js AI chatbot platform that ingests PDFs, docs, and URLs to answer customer queries 24/7.',
+    features: [
+      'PDF, DOCX & website URL ingestion pipeline',
+      'Embeddable chat widget for any website',
+      'OpenAI & Gemini API switchable backend'
+    ],
+    techTags: ['Next.js', 'TypeScript', 'Node.js', 'OpenAI / Gemini'],
+    buyUrl: '',
+    demoUrl: '',
+    featured: true
+  },
+  {
+    id: 'mkt-3',
+    title: 'WhatsApp Lead & Webhook Automation Script',
+    category: 'script',
+    categoryLabel: 'Automation Script',
+    price: '₹999',
+    originalPrice: '₹1,799',
+    version: 'v1.2',
+    license: 'Commercial License',
+    shortDesc: 'Lightweight Node.js automation script that captures website/form leads, sends instant WhatsApp alerts, and syncs to Google Sheets or CRM.',
+    features: [
+      'Zero-code webhook receiver for any form',
+      'Instant WhatsApp & Telegram lead alerts',
+      'Auto-syncs leads to Google Sheets & MongoDB'
+    ],
+    techTags: ['Node.js', 'Express', 'Webhooks', 'REST API'],
+    buyUrl: '',
+    demoUrl: '',
+    featured: false
+  }
+];
+
+export async function getMarketplace() {
+  if (isMongoConnected()) {
+    try {
+      const items = await Marketplace.find({}).sort({ createdAt: -1 }).lean();
+      if (items && items.length > 0) return items;
+      // Seed defaults into MongoDB on first run
+      const local = getLocalDb();
+      const seed = (local.marketplace && local.marketplace.length > 0) ? local.marketplace : DEFAULT_MARKETPLACE_ITEMS;
+      for (const s of seed) {
+        await Marketplace.findOneAndUpdate({ id: s.id }, s, { upsert: true });
+      }
+      return seed;
+    } catch (e) {
+      console.error('[MongoDB] getMarketplace error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.marketplace || local.marketplace.length === 0) {
+    local.marketplace = DEFAULT_MARKETPLACE_ITEMS;
+    saveLocalDb(local);
+  }
+  return local.marketplace;
+}
+
+export async function addMarketplaceItem(itemData) {
+  const item = {
+    ...itemData,
+    id: 'mkt-' + Date.now()
+  };
+
+  if (isMongoConnected()) {
+    try {
+      await Marketplace.create(item);
+      return item;
+    } catch (e) {
+      console.error('[MongoDB] addMarketplaceItem error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.marketplace) local.marketplace = [];
+  local.marketplace.unshift(item);
+  saveLocalDb(local);
+  return item;
+}
+
+export async function updateMarketplaceItem(id, updated) {
+  if (isMongoConnected()) {
+    try {
+      await Marketplace.findOneAndUpdate({ id }, { ...updated, id }, { new: true, upsert: true });
+      return;
+    } catch (e) {
+      console.error('[MongoDB] updateMarketplaceItem error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.marketplace) local.marketplace = [];
+  const idx = local.marketplace.findIndex(m => m.id === id);
+  if (idx !== -1) {
+    local.marketplace[idx] = { ...local.marketplace[idx], ...updated, id };
+  }
+  saveLocalDb(local);
+}
+
+export async function deleteMarketplaceItem(id) {
+  if (isMongoConnected()) {
+    try {
+      await Marketplace.findOneAndDelete({ id });
+      return;
+    } catch (e) {
+      console.error('[MongoDB] deleteMarketplaceItem error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.marketplace) local.marketplace = [];
+  local.marketplace = local.marketplace.filter(m => m.id !== id);
+  saveLocalDb(local);
+}
+
 
 

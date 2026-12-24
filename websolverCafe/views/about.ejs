@@ -1,141 +1,102 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
-<%- include('partials/head', { title: 'About Us | ' + siteSettings.companyName + ' - Premier Digital Engineering' }) %>
-<body class="bg-[#060B14] text-slate-100 font-sans antialiased selection:bg-blue-600 selection:text-white">
-  
-  <!-- Navigation Header -->
+<head>
+  <%- include('partials/head', { title: 'About | ' + (siteSettings.brandName || 'Pawan.dev') }) %>
+</head>
+<body class="bg-white text-slate-900 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
   <%- include('partials/navbar') %>
 
-  <!-- Main Content Flow -->
-  <main class="pt-28 sm:pt-36 pb-20">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-      
-      <!-- Breadcrumb -->
-      <nav class="flex items-center gap-2 text-xs text-slate-400" aria-label="Breadcrumb">
-        <a href="/" class="hover:text-blue-400 transition-colors text-decoration-none">Home</a>
-        <span class="text-slate-600">/</span>
-        <span class="text-sky-300 font-medium">About Us</span>
+  <main class="py-14 sm:py-20 bg-gradient-to-b from-blue-50/60 via-white to-white">
+    <div class="max-w-5xl mx-auto px-5 space-y-14">
+      <nav class="flex items-center gap-2 text-xs text-slate-500" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-blue-600 transition-colors">Home</a>
+        <span>/</span>
+        <span class="text-blue-600 font-semibold">About</span>
       </nav>
 
-      <!-- Hero Header -->
-      <div class="text-center max-w-3xl mx-auto space-y-5">
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0A1526] border border-blue-500/30 text-xs font-semibold text-sky-300">
-          <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-          <span>OUR STORY &amp; PHILOSOPHY</span>
-        </div>
-        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white font-heading tracking-tight leading-[1.15]">
-          Engineering digital products <br />
-          <span class="text-brand-pure">that drive real commercial ROI.</span>
+      <div class="max-w-3xl space-y-4">
+        <span class="inline-flex items-center gap-2 rounded-full bg-blue-50 border border-blue-200 px-3.5 py-1 text-xs font-semibold text-blue-700">
+          <span>Philosophy &amp; Engineering Standards</span>
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.15]">
+          <%= siteSettings.aboutTitle || 'Focused on Trust, Speed & Business Value' %>
         </h1>
-        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-          WebSolverCafe was founded on a simple principle: businesses don't just need code—they need trusted technical partners who solve complex problems, build resilient systems, and help them scale profitably.
+        <p class="text-base text-slate-600 leading-relaxed">
+          <%= siteSettings.aboutBio || "I'm Pawan, a full-stack web & app developer and AI & automation engineer. I partner with startups and businesses to build software that is reliable, easy to maintain, and engineered for measurable growth." %>
         </p>
       </div>
 
       <!-- 3 Core Pillars -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
-        <div class="p-8 rounded-3xl bg-[#0A1526]/85 border border-white/10 hover:border-blue-500/40 transition-all space-y-4">
-          <div class="w-12 h-12 rounded-2xl bg-[#060B14] border border-blue-500/30 flex items-center justify-center text-blue-400 text-xl font-bold">
-            01
-          </div>
-          <h3 class="text-xl font-bold text-white font-heading">SOLVE</h3>
-          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            We deconstruct complex business bottlenecks, analyze workflow inefficiencies, and architect optimal technology roadmaps tailored to your commercial goals.
+      <div class="grid gap-6 md:grid-cols-3">
+        <div class="surface-card rounded-2xl p-6 space-y-3">
+          <div class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 font-mono font-bold text-sm">01</div>
+          <h2 class="text-lg font-bold text-slate-900">SOLVE</h2>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Deconstruct business bottlenecks, map user flows, and choose the leanest architecture that solves the real problem without over-engineering.
           </p>
         </div>
 
-        <div class="p-8 rounded-3xl bg-[#0A1526]/85 border border-white/10 hover:border-blue-500/40 transition-all space-y-4">
-          <div class="w-12 h-12 rounded-2xl bg-[#060B14] border border-blue-500/30 flex items-center justify-center text-blue-400 text-xl font-bold">
-            02
-          </div>
-          <h3 class="text-xl font-bold text-white font-heading">BUILD</h3>
-          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            We engineer high-performance web applications, mobile platforms, and AI automation tools with modern clean architectures, sub-second latency, and zero technical debt.
+        <div class="surface-card rounded-2xl p-6 space-y-3">
+          <div class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 font-mono font-bold text-sm">02</div>
+          <h2 class="text-lg font-bold text-slate-900">BUILD</h2>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Ship clean, production-grade web apps, mobile apps, and AI workflows with weekly live staging demos and zero hidden surprises.
           </p>
         </div>
 
-        <div class="p-8 rounded-3xl bg-[#0A1526]/85 border border-white/10 hover:border-blue-500/40 transition-all space-y-4">
-          <div class="w-12 h-12 rounded-2xl bg-[#060B14] border border-blue-500/30 flex items-center justify-center text-blue-400 text-xl font-bold">
-            03
-          </div>
-          <h3 class="text-xl font-bold text-white font-heading">GROW</h3>
-          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Our relationship extends beyond initial deployment with continuous performance telemetry, technical SEO optimization, security hardening, and proactive scaling support.
+        <div class="surface-card rounded-2xl p-6 space-y-3">
+          <div class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 font-mono font-bold text-sm">03</div>
+          <h2 class="text-lg font-bold text-slate-900">GROW</h2>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            30-day post-launch support, performance optimization, security hardening, and full source-code ownership so your business scales freely.
           </p>
         </div>
       </div>
 
-      <!-- Why We Are Different -->
-      <div class="p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-[#0A1526] via-[#0D1E38] to-[#0A1526] border border-blue-500/30 space-y-8 shadow-2xl">
-        <div class="max-w-2xl">
-          <span class="text-xs font-bold uppercase tracking-widest text-sky-300 font-mono">OUR STANDARD COMMITMENTS</span>
-          <h2 class="text-2xl sm:text-4xl font-black text-white font-heading tracking-tight mt-2">
-            Why visionary founders &amp; enterprises choose WebSolverCafe
-          </h2>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-          <div class="flex items-start gap-3.5">
-            <svg class="w-5 h-5 text-blue-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-            <div class="space-y-1">
-              <h4 class="text-base font-bold text-white">100% Client IP Ownership</h4>
-              <p class="text-xs text-slate-300 leading-relaxed">You own all source code, repositories, design files, and deployment credentials with no vendor lock-in.</p>
+      <!-- Commitments -->
+      <div class="rounded-3xl bg-slate-50 border border-slate-200 p-8 sm:p-10 space-y-6">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Standard Client Commitments</h2>
+        <div class="grid gap-5 md:grid-cols-2">
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-blue-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></svg>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">100% Client IP Ownership</h3>
+              <p class="text-xs text-slate-600 mt-1">You own all source code, repositories, and deployment credentials with zero vendor lock-in.</p>
             </div>
           </div>
-
-          <div class="flex items-start gap-3.5">
-            <svg class="w-5 h-5 text-blue-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-            <div class="space-y-1">
-              <h4 class="text-base font-bold text-white">Weekly Live Interactive Demos</h4>
-              <p class="text-xs text-slate-300 leading-relaxed">Continuous visibility through weekly staging walkthroughs so there are never surprises at launch.</p>
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-blue-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></svg>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Weekly Live Staging Demos</h3>
+              <p class="text-xs text-slate-600 mt-1">Continuous visibility through weekly walkthroughs so you always know what's shipped.</p>
             </div>
           </div>
-
-          <div class="flex items-start gap-3.5">
-            <svg class="w-5 h-5 text-blue-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-            <div class="space-y-1">
-              <h4 class="text-base font-bold text-white">Security-First Engineering</h4>
-              <p class="text-xs text-slate-300 leading-relaxed">Every application is secured against OWASP Top 10 vulnerabilities, brute-force attacks, and data leaks.</p>
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-blue-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></svg>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Security-First Engineering</h3>
+              <p class="text-xs text-slate-600 mt-1">Built with input validation, rate limiting, secure auth, and OWASP best practices.</p>
             </div>
           </div>
-
-          <div class="flex items-start gap-3.5">
-            <svg class="w-5 h-5 text-blue-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-            <div class="space-y-1">
-              <h4 class="text-base font-bold text-white">Dedicated Post-Launch SLA</h4>
-              <p class="text-xs text-slate-300 leading-relaxed">Guaranteed post-launch warranty, bug triage, server monitoring, and continuous maintenance agreements.</p>
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-blue-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></svg>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Milestone-Based Billing</h3>
+              <p class="text-xs text-slate-600 mt-1">Transparent fixed quotes with milestone payments — pay only as deliverables are approved.</p>
             </div>
           </div>
         </div>
-      </div>
-
-      <!-- Bottom Action CTA -->
-      <div class="text-center space-y-6 pt-6">
-        <h3 class="text-2xl sm:text-3xl font-extrabold text-white font-heading">
-          Ready to discuss your digital project?
-        </h3>
-        <div class="flex flex-wrap items-center justify-center gap-4">
-          <a href="/#contact" class="btn-gold px-8 py-3.5 rounded-2xl text-xs sm:text-sm font-bold shadow-xl shadow-blue-500/20 hover:scale-105 transition-all text-decoration-none">
-            <span>Start Your Project Today →</span>
-          </a>
-          <a href="https://wa.me/<%= siteSettings.whatsappNumber %>?text=Hello%20WebSolverCafe,%20I%20would%20like%20to%20learn%20more%20about%20your%20services." target="_blank" class="px-6 py-3.5 rounded-2xl text-xs sm:text-sm font-bold text-white bg-whatsapp-600 hover:bg-whatsapp-500 shadow-lg shadow-whatsapp-500/20 flex items-center gap-2 transition-all text-decoration-none">
-            <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.592 2.654-.697c.974.531 1.826.818 2.806.819h.005c3.18 0 5.767-2.586 5.767-5.766.001-3.181-2.585-5.767-5.766-5.767zm7.391 5.767c-.002 4.075-3.319 7.39-7.393 7.39-1.229 0-2.433-.306-3.498-.887l-3.89 1.02 1.038-3.79c-.635-1.101-.97-2.355-.97-3.733.002-4.074 3.319-7.39 7.394-7.39 4.074.001 7.39 3.318 7.39 7.39z"/></svg>
-            <span>Chat on WhatsApp</span>
+        <div class="pt-2">
+          <a href="/#contact" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-6 py-3 text-sm font-semibold text-white transition-colors">
+            <span>Start a Conversation</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7 7 7-7 7"/></svg>
           </a>
         </div>
       </div>
-
     </div>
   </main>
 
-  <!-- Global Footer -->
   <%- include('partials/footer') %>
-
-  <!-- Interactive Popups / Modals -->
-  <%- include('partials/serviceModal') %>
-  <%- include('partials/aiAssistant') %>
-
-  <!-- Client-side Interactive Vanilla JS -->
-  <script src="/js/main.js"></script>
+  <script src="/js/main.js" defer></script>
 </body>
 </html>

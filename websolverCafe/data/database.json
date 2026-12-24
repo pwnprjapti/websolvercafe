@@ -1,20 +1,54 @@
 {
   "siteSettings": {
-    "whatsappNumber": "919999999999",
-    "contactEmail": "contact@websolvercafe.com",
-    "officeAddress": "Behind Makroniya Railway Station, Sagar, Madhya Pradesh, India - 470004",
-    "companyName": "WebSolverCafe",
+    "whatsappNumber": "916378394242",
+    "contactEmail": "pwnprjapti@gmail.com",
+    "officeAddress": "ramgarh, alwar, rajasthan - 301026",
+    "companyName": "Pawan.dev",
     "tagline": "SOLVE • BUILD • GROW",
     "socials": {
-      "github": "https://github.com/pwnprjapti",
-      "linkedin": "https://www.linkedin.com/company/websolvercafe",
-      "twitter": "https://x.com/websolvercafe",
-      "instagram": "https://www.instagram.com/websolvercafe",
-      "youtube": "https://www.youtube.com/@websolvercafe"
-    }
+      "github": "https://github.com/your-github",
+      "linkedin": "",
+      "twitter": "",
+      "instagram": "",
+      "youtube": ""
+    },
+    "brandName": "Pawan.dev",
+    "brandSubtext": "Build • Trust • Grow",
+    "fullName": "Pawan",
+    "roleLine": "Full-Stack Web & App Developer • AI & Automation Engineer",
+    "heroBadge": "Available for Projects",
+    "heroHeadline": "Launch Fast,",
+    "heroHighlight": "Websites, Apps & AI Systems",
+    "heroBio": "Hi, I'm Pawan. I help founders and businesses launch reliable web apps, mobile apps, and AI automation systems with transparent milestone pricing, weekly demos, and 100% source code ownership.",
+    "heroPrimaryCta": "Get Free Quote & Plan",
+    "heroSecondaryCta": "Explore Work",
+    "metric1Value": "100%",
+    "metric1Label": "Custom Engineered",
+    "metric2Value": "24/7",
+    "metric2Label": "AI & Automation",
+    "metric3Value": "End-to-End",
+    "metric3Label": "Web, Mobile & API",
+    "aboutTitle": "Focused on Trust, Speed & Business Value",
+    "aboutBio": "I'm Pawan, a full-stack web & app developer and AI & automation engineer. I partner with startups and businesses to build software that is reliable, easy to maintain, and engineered for measurable growth.",
+    "servicesTitle": "How I Can Help Your Business",
+    "servicesSubtitle": "End-to-end engineering tailored for reliability, speed, and commercial growth.",
+    "marketplaceTitle": "Scripts & Software Marketplace",
+    "marketplaceSubtitle": "Ready-to-deploy scripts, bots, and full-stack software built by me to save you weeks of development.",
+    "projectsTitle": "Featured Projects",
+    "contactTitle": "Let's Build Something Profitable & Reliable",
+    "contactSubtitle": "Share your project idea or requirements and I'll get back to you with a clear plan and timeline.",
+    "domain": "pawan.dev",
+    "telegramHandle": "@pawandev",
+    "telegramUrl": "https://t.me/your-telegram",
+    "githubUrl": "https://github.com/your-github",
+    "footerTagline": "Engineering reliable web apps, mobile apps, and AI automation systems built for growth.",
+    "upiId": "6378394242@nyes",
+    "upiMerchantName": "WebSolverCafe",
+    "upiMcc": "5411",
+    "upiWebhookSecret": "UPI_SECRET_2026"
   },
-  "adminPassword": "$2b$12$8ii2oSNURCx42GoHBo41SOl2nqlWk1uEsADkllzd1C9Y/Pz7ecwlW",
-  "passwordVersion": 1790748331131,
+  "adminPassword": "$2b$12$X8k0dQHCb1xSz.PQUwMVUe1CRYqM5slVIZvJ.XK35w4skQReUnC36",
+  "passwordVersion": 1798015687698,
   "stats": [
     {
       "label": "Projects Delivered",
@@ -307,29 +341,29 @@
   "testimonials": [
     {
       "id": "test-1",
-      "name": "Tariq Al-Mansoor",
-      "role": "Managing Director",
-      "company": "Elite Motors Dubai",
-      "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
-      "content": "WebSolverCafe transformed our digital presence completely. The custom showroom website and WhatsApp booking flow brought us high-ticket international clients within the first week of launch.",
+      "name": "Rohit Sharma",
+      "role": "Founder",
+      "company": "QuickCart Logistics",
+      "avatar": "",
+      "content": "Pawan built our order tracking portal and automated WhatsApp status alerts in under three weeks. Communication was direct and clear throughout, and our support calls dropped noticeably right after launch.",
       "rating": 5
     },
     {
       "id": "test-2",
-      "name": "Sarah Jenkins",
-      "role": "Co-Founder & COO",
-      "company": "FinPulse Services",
-      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
-      "content": "Their team built our AI customer agent and modern client portal with incredible speed and technical rigor. They feel like technical co-founders rather than just another agency.",
+      "name": "Ananya Verma",
+      "role": "Product Lead",
+      "company": "FinLedger Tools",
+      "avatar": "",
+      "content": "We hired Pawan to integrate an AI document Q&A assistant into our customer dashboard. He handled both the backend APIs and React UI cleanly, and fixed edge cases quickly without needing hand-holding.",
       "rating": 5
     },
     {
       "id": "test-3",
-      "name": "Vikram Mehta",
-      "role": "Founder",
-      "company": "Handcrafted Heritage",
-      "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80",
-      "content": "Our custom WooCommerce marketplace handles hundreds of vendors and thousands of orders effortlessly. WebSolverCafe’s post-launch support and dedication are truly world-class.",
+      "name": "Karan Malhotra",
+      "role": "Operations Manager",
+      "company": "DigiDrop Store",
+      "avatar": "",
+      "content": "The Telegram payment verification and auto-delivery script we got from Pawan has been running smoothly on our VPS for months. Clean code, easy setup docs, and fast help whenever we needed a tweak.",
       "rating": 5
     }
   ],
@@ -534,5 +568,109 @@
   ],
   "invoices": [],
   "agreements": [],
-  "proposals": []
+  "proposals": [],
+  "marketplace": [
+    {
+      "id": "mkt-1",
+      "title": "Telegram Bot Payment & Auto-Delivery Script",
+      "category": "bot",
+      "categoryLabel": "Bot & AI",
+      "price": "₹1,499",
+      "originalPrice": "₹2,499",
+      "version": "v2.1",
+      "license": "Commercial License",
+      "shortDesc": "Production-ready Python Telegram bot with automated UPI/gateway verification, instant file/license delivery, and admin broadcast panel.",
+      "features": [
+        "Instant digital product & license key delivery",
+        "Built-in admin dashboard & user analytics",
+        "Anti-spam rate limiting & webhook support"
+      ],
+      "techTags": [
+        "Python",
+        "Telegram Bot API",
+        "SQLite / MySQL"
+      ],
+      "buyUrl": "",
+      "demoUrl": "",
+      "featured": true
+    },
+    {
+      "id": "mkt-2",
+      "title": "AI RAG Knowledge Chatbot SaaS Starter",
+      "category": "software",
+      "categoryLabel": "Software & SaaS",
+      "price": "₹2,999",
+      "originalPrice": "₹4,999",
+      "version": "v1.4",
+      "license": "Single & Agency Use",
+      "shortDesc": "Full-stack Next.js + Node.js AI chatbot platform that ingests PDFs, docs, and URLs to answer customer queries 24/7.",
+      "features": [
+        "PDF, DOCX & website URL ingestion pipeline",
+        "Embeddable chat widget for any website",
+        "OpenAI & Gemini API switchable backend"
+      ],
+      "techTags": [
+        "Next.js",
+        "TypeScript",
+        "Node.js",
+        "OpenAI / Gemini"
+      ],
+      "buyUrl": "",
+      "demoUrl": "",
+      "featured": true
+    },
+    {
+      "id": "mkt-3",
+      "title": "WhatsApp Lead & Webhook Automation Script",
+      "category": "script",
+      "categoryLabel": "Automation Script",
+      "price": "₹999",
+      "originalPrice": "₹1,799",
+      "version": "v1.2",
+      "license": "Commercial License",
+      "shortDesc": "Lightweight Node.js automation script that captures website/form leads, sends instant WhatsApp alerts, and syncs to Google Sheets or CRM.",
+      "features": [
+        "Zero-code webhook receiver for any form",
+        "Instant WhatsApp & Telegram lead alerts",
+        "Auto-syncs leads to Google Sheets & MongoDB"
+      ],
+      "techTags": [
+        "Node.js",
+        "Express",
+        "Webhooks",
+        "REST API"
+      ],
+      "buyUrl": "",
+      "demoUrl": "",
+      "featured": false
+    }
+  ],
+  "orders": [
+    {
+      "id": "ord-1798024427497",
+      "scriptId": "mkt-1",
+      "scriptTitle": "Telegram Bot Payment & Auto-Delivery Script",
+      "plan": "1 Month",
+      "price": "₹1,499",
+      "name": "pawan prjapti",
+      "email": "devil@gmail.com",
+      "phone": "8272934792342",
+      "whatsapp": "23987294298347",
+      "status": "pending",
+      "createdAt": "23/12/2026, 4:43:47 pm"
+    },
+    {
+      "id": "ord-1798012083035",
+      "scriptId": "mkt-1",
+      "scriptTitle": "Telegram Bot Payment & Auto-Delivery Script",
+      "plan": "1 Month",
+      "price": "₹1,499",
+      "name": "pawan prjapti",
+      "email": "devil@gmail.com",
+      "phone": "8272934792342",
+      "whatsapp": "23987294298347",
+      "status": "pending",
+      "createdAt": "23/12/2026, 1:18:03 pm"
+    }
+  ]
 }

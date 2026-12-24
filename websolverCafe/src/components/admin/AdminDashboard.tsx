@@ -3,12 +3,14 @@ import { useData } from '../../context/DataContext';
 import { LeadsTab } from './LeadsTab';
 import { ServicesTab } from './ServicesTab';
 import { PortfolioTab } from './PortfolioTab';
+import { MarketplaceTab } from './MarketplaceTab';
 import { TestimonialsTab } from './TestimonialsTab';
 import { SettingsTab } from './SettingsTab';
 import { 
   Users, 
   Layers, 
   FolderGit2, 
+  ShoppingBag,
   Star, 
   Settings, 
   ExternalLink, 
@@ -22,22 +24,23 @@ interface AdminDashboardProps {
 }
 
 interface NavItem {
-  id: 'leads' | 'services' | 'portfolio' | 'testimonials' | 'settings';
+  id: 'leads' | 'services' | 'portfolio' | 'marketplace' | 'testimonials' | 'settings';
   label: string;
   count?: number;
   icon: LucideIcon;
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) => {
-  const { leads, services, portfolio, testimonials, logout } = useData();
-  const [activeTab, setActiveTab] = useState<'leads' | 'services' | 'portfolio' | 'testimonials' | 'settings'>('leads');
+  const { leads, services, portfolio, marketplace, testimonials, logout } = useData();
+  const [activeTab, setActiveTab] = useState<'leads' | 'services' | 'portfolio' | 'marketplace' | 'testimonials' | 'settings'>('leads');
 
   const navItems: NavItem[] = [
     { id: 'leads', label: 'Client Inquiries', count: leads.length, icon: Users },
+    { id: 'marketplace', label: 'Marketplace Store', count: marketplace.length, icon: ShoppingBag },
     { id: 'services', label: 'Services Manager', count: services.length, icon: Layers },
     { id: 'portfolio', label: 'Portfolio Projects', count: portfolio.length, icon: FolderGit2 },
     { id: 'testimonials', label: 'Testimonials', count: testimonials.length, icon: Star },
-    { id: 'settings', label: 'Site Settings', icon: Settings },
+    { id: 'settings', label: 'Site Customization', icon: Settings },
   ];
 
   return (
@@ -116,6 +119,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToSite }) 
         {/* Tab Content */}
         <div className="pt-2">
           {activeTab === 'leads' && <LeadsTab />}
+          {activeTab === 'marketplace' && <MarketplaceTab />}
           {activeTab === 'services' && <ServicesTab />}
           {activeTab === 'portfolio' && <PortfolioTab />}
           {activeTab === 'testimonials' && <TestimonialsTab />}

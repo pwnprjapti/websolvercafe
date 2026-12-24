@@ -51,7 +51,6 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onBackToSite }) => {
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-slate-300 flex items-center justify-between">
               <span>Admin Password</span>
-              <span className="text-[10px] text-gold-400 font-mono">Default: admin123</span>
             </label>
             <div className="relative">
               <input

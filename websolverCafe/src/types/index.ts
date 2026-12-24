@@ -26,6 +26,23 @@ export interface PortfolioItem {
   results: string;
 }
 
+export interface MarketplaceItem {
+  id: string;
+  title: string;
+  category: 'script' | 'software' | 'bot' | 'template';
+  categoryLabel: string;
+  price: string;
+  originalPrice?: string;
+  version: string;
+  license: string;
+  shortDesc: string;
+  features: string[];
+  techTags: string[];
+  buyUrl?: string;
+  demoUrl?: string;
+  featured?: boolean;
+}
+
 export interface LeadSubmission {
   name: string;
   email: string;
@@ -70,4 +87,35 @@ export interface SiteSettings {
   officeAddress: string;
   companyName: string;
   tagline: string;
+  // Personal Portfolio & Full Customization Fields
+  brandName?: string;
+  brandSubtext?: string;
+  fullName?: string;
+  roleLine?: string;
+  heroBadge?: string;
+  heroHeadline?: string;
+  heroHighlight?: string;
+  heroBio?: string;
+  heroPrimaryCta?: string;
+  heroSecondaryCta?: string;
+  metric1Value?: string;
+  metric1Label?: string;
+  metric2Value?: string;
+  metric2Label?: string;
+  metric3Value?: string;
+  metric3Label?: string;
+  aboutTitle?: string;
+  aboutBio?: string;
+  servicesTitle?: string;
+  servicesSubtitle?: string;
+  marketplaceTitle?: string;
+  marketplaceSubtitle?: string;
+  projectsTitle?: string;
+  contactTitle?: string;
+  contactSubtitle?: string;
+  domain?: string;
+  telegramHandle?: string;
+  telegramUrl?: string;
+  githubUrl?: string;
+  footerTagline?: string;
 }

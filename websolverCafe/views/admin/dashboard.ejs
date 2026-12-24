@@ -90,15 +90,40 @@
     <div class="flex items-center gap-2 overflow-x-auto pb-2 border-b border-white/5 no-scrollbar">
       <button
         type="button"
+        onclick="switchTab('control-panel')"
+        data-tab="control-panel"
+        id="tabBtn-control-panel"
+        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-blue-600 text-white shadow-md shadow-blue-600/25"
+      >
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+        <span>Control Panel</span>
+      </button>
+
+      <button
+        type="button"
         onclick="switchTab('leads')"
         data-tab="leads"
         id="tabBtn-leads"
-        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer btn-gold shadow-md"
+        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
       >
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
         <span>Client Inquiries</span>
-        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-black/20 text-black">
+        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
           <%= leads.length %>
+        </span>
+      </button>
+
+      <button
+        type="button"
+        onclick="switchTab('marketplace')"
+        data-tab="marketplace"
+        id="tabBtn-marketplace"
+        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
+      >
+        <svg class="w-4 h-4 shrink-0 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+        <span>Marketplace</span>
+        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
+          <%= (typeof marketplace !== 'undefined' && marketplace ? marketplace.length : 0) %>
         </span>
       </button>
 
@@ -226,8 +251,129 @@
       </button>
     </div>
 
+    <!-- ================= TAB 0: CONTROL PANEL ================= -->
+    <div id="tabContent-control-panel" class="admin-tab-content active space-y-6">
+      <% const cpOrders = (typeof orders !== 'undefined' && orders) ? orders : []; %>
+      <% const cpMkt = (typeof marketplace !== 'undefined' && marketplace) ? marketplace : []; %>
+
+      <!-- Hero Banner -->
+      <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#0A1526] via-[#0D1E36] to-[#0A1526] border border-blue-500/20 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-500/20 text-sky-300 border border-blue-500/30">
+            Command Center
+          </span>
+          <h3 class="text-2xl sm:text-3xl font-black text-white font-heading">
+            Welcome to <%= siteSettings.brandName || 'WebSolverCafe' %> Control Panel
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-400 max-w-2xl">
+            Manage your entire website, Marketplace store, customer orders, inquiries, services, portfolio, and billing from one clean workspace.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button type="button" onclick="switchTab('marketplace')" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-md shadow-blue-600/25 cursor-pointer transition-colors">
+            Open Marketplace Control
+          </button>
+          <a href="/marketplace" target="_blank" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 text-decoration-none transition-colors">
+            View Live Store ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- KPI Overview Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <button type="button" onclick="switchTab('marketplace'); switchMktSubTab('products')" class="text-left p-4 rounded-2xl bg-[#0A1526]/90 border border-white/10 hover:border-blue-500/40 transition-all cursor-pointer">
+          <div class="text-[11px] font-semibold text-slate-400">Store Products</div>
+          <div class="text-2xl font-black text-white mt-1"><%= cpMkt.length %></div>
+          <div class="text-[10px] text-blue-400 font-semibold mt-1">Manage Store →</div>
+        </button>
+
+        <button type="button" onclick="switchTab('marketplace'); switchMktSubTab('orders')" class="text-left p-4 rounded-2xl bg-[#0A1526]/90 border border-white/10 hover:border-emerald-500/40 transition-all cursor-pointer">
+          <div class="text-[11px] font-semibold text-slate-400">Store Orders</div>
+          <div class="text-2xl font-black text-emerald-400 mt-1"><%= cpOrders.length %></div>
+          <div class="text-[10px] text-emerald-300 font-semibold mt-1">View Orders →</div>
+        </button>
+
+        <button type="button" onclick="switchTab('leads')" class="text-left p-4 rounded-2xl bg-[#0A1526]/90 border border-white/10 hover:border-amber-500/40 transition-all cursor-pointer">
+          <div class="text-[11px] font-semibold text-slate-400">Client Inquiries</div>
+          <div class="text-2xl font-black text-amber-400 mt-1"><%= leads.length %></div>
+          <div class="text-[10px] text-amber-300 font-semibold mt-1">View Leads →</div>
+        </button>
+
+        <button type="button" onclick="switchTab('services')" class="text-left p-4 rounded-2xl bg-[#0A1526]/90 border border-white/10 hover:border-sky-500/40 transition-all cursor-pointer">
+          <div class="text-[11px] font-semibold text-slate-400">Services</div>
+          <div class="text-2xl font-black text-white mt-1"><%= services.length %></div>
+          <div class="text-[10px] text-sky-400 font-semibold mt-1">Edit Services →</div>
+        </button>
+
+        <button type="button" onclick="switchTab('portfolio')" class="text-left p-4 rounded-2xl bg-[#0A1526]/90 border border-white/10 hover:border-purple-500/40 transition-all cursor-pointer">
+          <div class="text-[11px] font-semibold text-slate-400">Portfolio</div>
+          <div class="text-2xl font-black text-white mt-1"><%= portfolio.length %></div>
+          <div class="text-[10px] text-purple-400 font-semibold mt-1">Edit Work →</div>
+        </button>
+
+        <button type="button" onclick="switchTab('testimonials')" class="text-left p-4 rounded-2xl bg-[#0A1526]/90 border border-white/10 hover:border-pink-500/40 transition-all cursor-pointer">
+          <div class="text-[11px] font-semibold text-slate-400">Testimonials</div>
+          <div class="text-2xl font-black text-white mt-1"><%= (testimonials || []).length %></div>
+          <div class="text-[10px] text-pink-400 font-semibold mt-1">Edit Reviews →</div>
+        </button>
+      </div>
+
+      <!-- Recent Orders & Quick Links -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="p-6 rounded-3xl bg-[#0A1526]/90 border border-white/10 space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-white">Recent Marketplace Orders</h4>
+            <button type="button" onclick="switchTab('marketplace'); switchMktSubTab('orders')" class="text-xs font-semibold text-blue-400 hover:text-blue-300 cursor-pointer">View All →</button>
+          </div>
+          <% if (cpOrders.length === 0) { %>
+            <p class="text-xs text-slate-400 py-4">No orders yet. Orders from /marketplace will show here.</p>
+          <% } else { %>
+            <div class="space-y-2.5">
+              <% cpOrders.slice(0, 4).forEach(function(o) { %>
+                <div class="p-3.5 rounded-2xl bg-[#060B14] border border-white/5 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-white truncate"><%= o.name %> • <span class="text-sky-400"><%= o.plan %></span></div>
+                    <div class="text-[11px] text-slate-400 truncate"><%= o.scriptTitle %></div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-xs font-extrabold text-emerald-400"><%= o.price %></div>
+                    <div class="text-[10px] uppercase text-slate-400"><%= o.status || 'pending' %></div>
+                  </div>
+                </div>
+              <% }); %>
+            </div>
+          <% } %>
+        </div>
+
+        <div class="p-6 rounded-3xl bg-[#0A1526]/90 border border-white/10 space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-white">Quick Control Shortcuts</h4>
+            <span class="text-[11px] text-slate-400">One-click access</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="switchTab('marketplace'); switchMktSubTab('products'); document.getElementById('addMarketplaceBox').classList.remove('hidden')" class="p-3.5 rounded-2xl bg-[#060B14] hover:bg-blue-950/40 border border-white/10 hover:border-blue-500/30 text-left transition-all cursor-pointer">
+              <div class="text-xs font-bold text-white">+ Add Store Product</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Publish script or SaaS</div>
+            </button>
+            <button type="button" onclick="switchTab('settings')" class="p-3.5 rounded-2xl bg-[#060B14] hover:bg-blue-950/40 border border-white/10 hover:border-blue-500/30 text-left transition-all cursor-pointer">
+              <div class="text-xs font-bold text-white">Site &amp; Hero Settings</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Edit badges, bio &amp; links</div>
+            </button>
+            <button type="button" onclick="switchTab('invoice')" class="p-3.5 rounded-2xl bg-[#060B14] hover:bg-blue-950/40 border border-white/10 hover:border-blue-500/30 text-left transition-all cursor-pointer">
+              <div class="text-xs font-bold text-white">Create Invoice</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Printable client billing</div>
+            </button>
+            <a href="/marketplace" target="_blank" class="p-3.5 rounded-2xl bg-[#060B14] hover:bg-emerald-950/40 border border-white/10 hover:border-emerald-500/30 text-left transition-all text-decoration-none">
+              <div class="text-xs font-bold text-emerald-400">Open Live Storefront ↗</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Preview /marketplace</div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ================= TAB 1: LEADS ================= -->
-    <div id="tabContent-leads" class="admin-tab-content active space-y-6">
+    <div id="tabContent-leads" class="admin-tab-content space-y-6">
       <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h3 class="text-xl font-bold text-white font-heading">
@@ -877,6 +1023,8 @@
       </div>
     </div>
 
+    <%- include('partials/marketplaceTab') %>
+
     <!-- ================= TAB 5: SETTINGS ================= -->
     <div id="tabContent-settings" class="admin-tab-content space-y-8 max-w-4xl">
       <div>
@@ -956,50 +1104,97 @@
 
         <!-- Key Metrics Counters -->
         <div class="pt-4 border-t border-white/5 space-y-4">
-          <h4 class="text-sm font-bold text-gold-400 uppercase tracking-wider">
-            Agency Key Metric Counters (Displayed in Stats Bar)
+          <h4 class="text-sm font-bold text-blue-400 uppercase tracking-wider">
+            Full Portfolio Customization (Hero, About, Marketplace &amp; Contact)
           </h4>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="space-y-1">
-              <label class="text-[11px] text-slate-400">Projects Delivered</label>
-              <input
-                type="text"
-                name="stat0"
-                value="<%= stats[0] ? stats[0].value : '150+' %>"
-                class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs font-bold text-center"
-              />
+              <label class="text-[11px] text-slate-300">Brand Name</label>
+              <input type="text" name="brandName" value="<%= siteSettings.brandName || 'Pawan.dev' %>" class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
             </div>
+            <div class="space-y-1">
+              <label class="text-[11px] text-slate-300">Logo Subtext</label>
+              <input type="text" name="brandSubtext" value="<%= siteSettings.brandSubtext || 'Build • Trust • Grow' %>" class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-[11px] text-slate-300">Full Name</label>
+              <input type="text" name="fullName" value="<%= siteSettings.fullName || 'Pawan' %>" class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-[11px] text-slate-300">Domain Display</label>
+              <input type="text" name="domain" value="<%= siteSettings.domain || 'pawan.dev' %>" class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
+            </div>
+          </div>
 
-            <div class="space-y-1">
-              <label class="text-[11px] text-slate-400">Happy Clients %</label>
-              <input
-                type="text"
-                name="stat1"
-                value="<%= stats[1] ? stats[1].value : '98%' %>"
-                class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs font-bold text-center"
-              />
-            </div>
+          <div class="space-y-1">
+            <label class="text-[11px] text-slate-300">Role / Subtitle Line</label>
+            <input type="text" name="roleLine" value="<%= siteSettings.roleLine || '' %>" class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
+          </div>
 
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="space-y-1">
-              <label class="text-[11px] text-slate-400">Years Experience</label>
-              <input
-                type="text"
-                name="stat2"
-                value="<%= stats[2] ? stats[2].value : '8+' %>"
-                class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs font-bold text-center"
-              />
+              <label class="text-[11px] text-slate-300">Hero Status Badge</label>
+              <input type="text" name="heroBadge" value="<%= siteSettings.heroBadge || '' %>" class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
             </div>
+            <div class="space-y-1">
+              <label class="text-[11px] text-slate-300">Hero Headline Prefix</label>
+              <input type="text" name="heroHeadline" value="<%= siteSettings.heroHeadline || '' %>" class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-[11px] text-slate-300">Hero Blue Highlight</label>
+              <input type="text" name="heroHighlight" value="<%= siteSettings.heroHighlight || '' %>" class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
+            </div>
+          </div>
 
+          <div class="space-y-1">
+            <label class="text-[11px] text-slate-300">Hero Bio</label>
+            <textarea name="heroBio" rows="2" class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs"><%= siteSettings.heroBio || '' %></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <input type="text" name="metric1Value" value="<%= siteSettings.metric1Value || '100%' %>" placeholder="Metric 1 Value" class="px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
+            <input type="text" name="metric2Value" value="<%= siteSettings.metric2Value || '24/7' %>" placeholder="Metric 2 Value" class="px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
+            <input type="text" name="metric3Value" value="<%= siteSettings.metric3Value || 'End-to-End' %>" placeholder="Metric 3 Value" class="px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
+            <input type="text" name="metric1Label" value="<%= siteSettings.metric1Label || 'Custom Engineered' %>" placeholder="Metric 1 Label" class="px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
+            <input type="text" name="metric2Label" value="<%= siteSettings.metric2Label || 'AI & Automation' %>" placeholder="Metric 2 Label" class="px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
+            <input type="text" name="metric3Label" value="<%= siteSettings.metric3Label || 'Web, Mobile & API' %>" placeholder="Metric 3 Label" class="px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="space-y-1">
-              <label class="text-[11px] text-slate-400">Team Members</label>
-              <input
-                type="text"
-                name="stat3"
-                value="<%= stats[3] ? stats[3].value : '25+' %>"
-                class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs font-bold text-center"
-              />
+              <label class="text-[11px] text-slate-300">About Section Title</label>
+              <input type="text" name="aboutTitle" value="<%= siteSettings.aboutTitle || '' %>" class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
             </div>
+            <div class="space-y-1">
+              <label class="text-[11px] text-slate-300">Marketplace Title</label>
+              <input type="text" name="marketplaceTitle" value="<%= siteSettings.marketplaceTitle || '' %>" class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-[11px] text-slate-300">Marketplace Subtitle</label>
+            <input type="text" name="marketplaceSubtitle" value="<%= siteSettings.marketplaceSubtitle || '' %>" class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="space-y-1">
+              <label class="text-[11px] text-slate-300">Telegram Handle</label>
+              <input type="text" name="telegramHandle" value="<%= siteSettings.telegramHandle || '@pawandev' %>" class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-[11px] text-slate-300">Telegram URL</label>
+              <input type="text" name="telegramUrl" value="<%= siteSettings.telegramUrl || '' %>" class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-[11px] text-slate-300">GitHub URL</label>
+              <input type="text" name="githubUrl" value="<%= siteSettings.githubUrl || '' %>" class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-[11px] text-slate-300">Footer Tagline</label>
+            <input type="text" name="footerTagline" value="<%= siteSettings.footerTagline || '' %>" class="w-full px-3 py-2 rounded-xl bg-[#060F1A] border border-white/10 text-white text-xs" />
           </div>
         </div>
 
@@ -1373,11 +1568,11 @@
       if (!tabId) return;
       document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('btn-gold', 'shadow-md');
+        btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-600/25', 'btn-gold');
         btn.classList.add('bg-[#0A1526]/80', 'border', 'border-white/5', 'text-slate-300');
         const badge = btn.querySelector('.tab-count-badge');
         if (badge) {
-          badge.classList.remove('bg-black/20', 'text-black');
+          badge.classList.remove('bg-white/20', 'text-white', 'bg-black/20', 'text-black');
           badge.classList.add('bg-[#060B14]', 'text-blue-400');
         }
       });
@@ -1387,11 +1582,11 @@
 
       if (targetContent) targetContent.classList.add('active');
       if (targetBtn) {
-        targetBtn.classList.add('btn-gold', 'shadow-md');
+        targetBtn.classList.add('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-600/25');
         targetBtn.classList.remove('bg-[#0A1526]/80', 'border', 'border-white/5', 'text-slate-300');
         const badge = targetBtn.querySelector('.tab-count-badge');
         if (badge) {
-          badge.classList.add('bg-black/20', 'text-black');
+          badge.classList.add('bg-white/20', 'text-white');
           badge.classList.remove('bg-[#060B14]', 'text-blue-400');
         }
       }
