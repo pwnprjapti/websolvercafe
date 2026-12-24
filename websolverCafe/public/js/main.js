@@ -540,12 +540,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let qrPollInterval = null;
     let qrTimerInterval = null;
+    let successCloseTimer = null;
+    let successCountdownInterval = null;
     let currentOrderIdValue = '';
     const orderFormWrap = document.getElementById('scriptOrderFormWrap');
     const qrPaymentView = document.getElementById('scriptQrPaymentView');
     const qrImgEl = document.getElementById('scriptQrImg');
     const qrImgWrap = document.getElementById('scriptQrImageWrap');
     const qrExpiredBox = document.getElementById('scriptQrExpiredBox');
+    const qrSuccessBox = document.getElementById('scriptQrSuccessBox');
+    const qrSuccessMeta = document.getElementById('scriptQrSuccessMeta');
+    const qrSuccessCountdown = document.getElementById('scriptQrSuccessCountdown');
     const qrRefreshBtn = document.getElementById('scriptQrRefreshBtn');
     const copyOrderIdBtn = document.getElementById('scriptCopyOrderIdBtn');
     const qrAmtEl = document.getElementById('scriptQrAmount');
@@ -595,14 +600,22 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
+    const clearSuccessTimers = () => {
+      if (successCloseTimer) { clearTimeout(successCloseTimer); successCloseTimer = null; }
+      if (successCountdownInterval) { clearInterval(successCountdownInterval); successCountdownInterval = null; }
+    };
+
     const resetQrState = () => {
       if (qrPollInterval) { clearInterval(qrPollInterval); qrPollInterval = null; }
       if (qrTimerInterval) { clearInterval(qrTimerInterval); qrTimerInterval = null; }
+      clearSuccessTimers();
       currentOrderIdValue = '';
       if (orderFormWrap) orderFormWrap.classList.remove('hidden');
       if (qrPaymentView) qrPaymentView.classList.add('hidden');
       if (qrImgWrap) qrImgWrap.classList.remove('hidden');
       if (qrExpiredBox) qrExpiredBox.classList.add('hidden');
+      if (qrSuccessBox) qrSuccessBox.classList.add('hidden');
+      if (qrStatusBox) qrStatusBox.classList.remove('hidden');
       if (qrIntentBtn) qrIntentBtn.classList.remove('hidden');
       if (payGetBtn) { payGetBtn.disabled = false; }
       if (payGetText) { payGetText.textContent = 'Pay & Get'; }
@@ -671,6 +684,9 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const closeScriptModal = () => {
+      clearSuccessTimers();
+      if (qrPollInterval) { clearInterval(qrPollInterval); qrPollInterval = null; }
+      if (qrTimerInterval) { clearInterval(qrTimerInterval); qrTimerInterval = null; }
       scriptModal.classList.add('hidden');
       document.body.style.overflow = '';
     };
@@ -781,6 +797,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (qrPaymentView) qrPaymentView.classList.remove('hidden');
             if (qrImgWrap) qrImgWrap.classList.remove('hidden');
             if (qrExpiredBox) qrExpiredBox.classList.add('hidden');
+            if (qrSuccessBox) qrSuccessBox.classList.add('hidden');
+            if (qrStatusBox) qrStatusBox.classList.remove('hidden');
             if (qrIntentBtn) qrIntentBtn.classList.remove('hidden');
             if (qrImgEl) qrImgEl.src = data.payment.qrImage;
             if (qrAmtEl) qrAmtEl.textContent = '₹' + data.payment.amount;
@@ -813,11 +831,36 @@ document.addEventListener('DOMContentLoaded', () => {
                 const st = await stRes.json();
                 if (st.status === 'paid' || st.status === 'delivered') {
                   clearInterval(qrPollInterval);
+                  qrPollInterval = null;
                   clearInterval(qrTimerInterval);
-                  if (qrStatusBox) {
-                    qrStatusBox.className = 'rounded-xl bg-emerald-100 border border-emerald-300 px-4 py-3 text-xs font-bold text-emerald-800';
-                    qrStatusBox.textContent = '✅ Payment Verified! Order Confirmed (UTR: ' + (st.utr || 'UPI') + ')';
+                  qrTimerInterval = null;
+                  clearSuccessTimers();
+
+                  if (qrTimerEl) qrTimerEl.textContent = 'Verified';
+                  if (qrImgWrap) qrImgWrap.classList.add('hidden');
+                  if (qrImgEl) qrImgEl.src = '';
+                  if (qrExpiredBox) qrExpiredBox.classList.add('hidden');
+                  if (qrIntentBtn) qrIntentBtn.classList.add('hidden');
+                  if (qrStatusBox) qrStatusBox.classList.add('hidden');
+                  if (qrSuccessMeta) {
+                    qrSuccessMeta.textContent = 'UTR: ' + (st.utr || 'UPI') + ' • Amount: ₹' + data.payment.amount;
                   }
+                  if (qrSuccessBox) qrSuccessBox.classList.remove('hidden');
+
+                  let closeSecs = 43;
+                  if (qrSuccessCountdown) {
+                    qrSuccessCountdown.textContent = `This popup will close automatically in ${closeSecs}s`;
+                  }
+                  successCountdownInterval = setInterval(() => {
+                    closeSecs--;
+                    if (closeSecs > 0 && qrSuccessCountdown) {
+                      qrSuccessCountdown.textContent = `This popup will close automatically in ${closeSecs}s`;
+                    }
+                  }, 1000);
+                  successCloseTimer = setTimeout(() => {
+                    closeScriptModal();
+                    resetQrState();
+                  }, 43000);
                 } else if (st.status === 'expired') {
                   showQrExpiredState();
                 }
