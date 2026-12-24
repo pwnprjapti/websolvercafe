@@ -547,6 +547,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const qrPaymentView = document.getElementById('scriptQrPaymentView');
     const qrImgEl = document.getElementById('scriptQrImg');
     const qrImgWrap = document.getElementById('scriptQrImageWrap');
+    const qrExpireNote = document.getElementById('scriptQrExpireNote');
     const qrExpiredBox = document.getElementById('scriptQrExpiredBox');
     const qrSuccessBox = document.getElementById('scriptQrSuccessBox');
     const qrSuccessMeta = document.getElementById('scriptQrSuccessMeta');
@@ -591,6 +592,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (qrTimerInterval) { clearInterval(qrTimerInterval); qrTimerInterval = null; }
       if (qrTimerEl) qrTimerEl.textContent = '00:00';
       if (qrImgWrap) qrImgWrap.classList.add('hidden');
+      if (qrExpireNote) qrExpireNote.classList.add('hidden');
       if (qrImgEl) qrImgEl.src = '';
       if (qrIntentBtn) qrIntentBtn.classList.add('hidden');
       if (qrExpiredBox) qrExpiredBox.classList.remove('hidden');
@@ -613,6 +615,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (orderFormWrap) orderFormWrap.classList.remove('hidden');
       if (qrPaymentView) qrPaymentView.classList.add('hidden');
       if (qrImgWrap) qrImgWrap.classList.remove('hidden');
+      if (qrExpireNote) qrExpireNote.classList.remove('hidden');
       if (qrExpiredBox) qrExpiredBox.classList.add('hidden');
       if (qrSuccessBox) qrSuccessBox.classList.add('hidden');
       if (qrStatusBox) qrStatusBox.classList.remove('hidden');
@@ -796,6 +799,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (orderFormWrap) orderFormWrap.classList.add('hidden');
             if (qrPaymentView) qrPaymentView.classList.remove('hidden');
             if (qrImgWrap) qrImgWrap.classList.remove('hidden');
+            if (qrExpireNote) qrExpireNote.classList.remove('hidden');
             if (qrExpiredBox) qrExpiredBox.classList.add('hidden');
             if (qrSuccessBox) qrSuccessBox.classList.add('hidden');
             if (qrStatusBox) qrStatusBox.classList.remove('hidden');
@@ -838,6 +842,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                   if (qrTimerEl) qrTimerEl.textContent = 'Verified';
                   if (qrImgWrap) qrImgWrap.classList.add('hidden');
+                  if (qrExpireNote) qrExpireNote.classList.add('hidden');
                   if (qrImgEl) qrImgEl.src = '';
                   if (qrExpiredBox) qrExpiredBox.classList.add('hidden');
                   if (qrIntentBtn) qrIntentBtn.classList.add('hidden');
@@ -847,7 +852,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   }
                   if (qrSuccessBox) qrSuccessBox.classList.remove('hidden');
 
-                  let closeSecs = 43;
+                  let closeSecs = 3;
                   if (qrSuccessCountdown) {
                     qrSuccessCountdown.textContent = `This popup will close automatically in ${closeSecs}s`;
                   }
@@ -860,7 +865,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   successCloseTimer = setTimeout(() => {
                     closeScriptModal();
                     resetQrState();
-                  }, 43000);
+                  }, 3000);
                 } else if (st.status === 'expired') {
                   showQrExpiredState();
                 }
