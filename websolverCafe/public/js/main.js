@@ -813,7 +813,7 @@ document.addEventListener('DOMContentLoaded', () => {
               qrStatusBox.textContent = 'Waiting for payment confirmation...';
             }
 
-            let secs = data.payment.expiresIn || 30;
+            let secs = data.payment.expiresIn || 180;
             const updateTimerText = () => {
               const m = String(Math.floor(secs / 60)).padStart(2, '0');
               const s = String(secs % 60).padStart(2, '0');
@@ -892,6 +892,124 @@ document.addEventListener('DOMContentLoaded', () => {
           if (payGetText) payGetText.textContent = 'Pay & Get';
         });
       });
+    }
+  }
+
+  // 11. Mobile Services Book-Page Flip Deck (Top-Left Corner Bend)
+  const servicesDeck = document.getElementById('servicesDeck');
+  if (servicesDeck) {
+    const serviceCards = Array.from(servicesDeck.querySelectorAll('.service-book-card'));
+    const pageCounterEl = document.getElementById('servicePageCounter');
+    const totalServices = serviceCards.length;
+    let activeServiceIdx = 0;
+    let isFlippingService = false;
+
+    const isMobileDeck = () => window.innerWidth < 640 && totalServices > 1;
+
+    const syncServicesDeckLayout = () => {
+      if (!isMobileDeck()) {
+        servicesDeck.style.height = '';
+        serviceCards.forEach((card) => {
+          card.style.transform = '';
+          card.style.zIndex = '';
+          card.style.opacity = '';
+          card.style.pointerEvents = '';
+          card.classList.remove('is-flipping-left', 'is-flipping-right');
+        });
+        return;
+      }
+
+      let maxHeight = 290;
+      serviceCards.forEach((card) => {
+        const prevH = card.style.height;
+        const prevB = card.style.bottom;
+        card.style.height = 'auto';
+        card.style.bottom = 'auto';
+        maxHeight = Math.max(maxHeight, card.scrollHeight);
+        card.style.height = prevH;
+        card.style.bottom = prevB;
+      });
+      servicesDeck.style.height = `${maxHeight}px`;
+
+      serviceCards.forEach((card, idx) => {
+        const offset = (idx - activeServiceIdx + totalServices) % totalServices;
+        if (offset === 0) {
+          card.style.transform = 'translate3d(0px, 0px, 0px) rotate(4.5deg) scale(1)';
+          card.style.zIndex = '30';
+          card.style.opacity = '1';
+          card.style.pointerEvents = 'auto';
+        } else if (offset === 1) {
+          card.style.transform = 'translate3d(0px, 0px, 0px) rotate(0deg) scale(1)';
+          card.style.zIndex = '20';
+          card.style.opacity = '1';
+          card.style.pointerEvents = 'none';
+        } else {
+          card.style.transform = 'translate3d(0px, 0px, 0px) rotate(0deg) scale(1)';
+          card.style.zIndex = '1';
+          card.style.opacity = '0';
+          card.style.pointerEvents = 'none';
+        }
+      });
+
+      if (pageCounterEl) {
+        pageCounterEl.textContent = `Page ${activeServiceIdx + 1} / ${totalServices}`;
+      }
+    };
+
+    const flipToNextServicePage = (direction) => {
+      if (!isMobileDeck() || isFlippingService) return;
+      isFlippingService = true;
+
+      if (direction === 'right') {
+        // Left-to-Right swipe: bring the back/previous page forward onto the top
+        const prevIdx = (activeServiceIdx - 1 + totalServices) % totalServices;
+        const backCard = serviceCards[prevIdx];
+        backCard.style.opacity = '1';
+        backCard.style.zIndex = '45';
+        backCard.classList.add('is-flipping-right');
+
+        setTimeout(() => {
+          backCard.classList.remove('is-flipping-right');
+          activeServiceIdx = prevIdx;
+          syncServicesDeckLayout();
+          isFlippingService = false;
+        }, 480);
+      } else {
+        // Right-to-Left swipe: flip the top page away and send it to the back
+        const topCard = serviceCards[activeServiceIdx];
+        topCard.classList.add('is-flipping-left');
+
+        setTimeout(() => {
+          topCard.classList.remove('is-flipping-left');
+          activeServiceIdx = (activeServiceIdx + 1) % totalServices;
+          syncServicesDeckLayout();
+          isFlippingService = false;
+        }, 480);
+      }
+    };
+
+    let svcTouchStartX = 0;
+    let svcTouchStartY = 0;
+
+    servicesDeck.addEventListener('touchstart', (e) => {
+      if (!isMobileDeck()) return;
+      svcTouchStartX = e.changedTouches[0].clientX;
+      svcTouchStartY = e.changedTouches[0].clientY;
+    }, { passive: true });
+
+    servicesDeck.addEventListener('touchend', (e) => {
+      if (!isMobileDeck()) return;
+      const diffX = e.changedTouches[0].clientX - svcTouchStartX;
+      const diffY = e.changedTouches[0].clientY - svcTouchStartY;
+      if (Math.abs(diffX) > 35 && Math.abs(diffX) > Math.abs(diffY)) {
+        flipToNextServicePage(diffX > 0 ? 'right' : 'left');
+      }
+    }, { passive: true });
+
+    syncServicesDeckLayout();
+    window.addEventListener('resize', syncServicesDeckLayout);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(syncServicesDeckLayout).catch(() => {});
     }
   }
 });

@@ -1,5 +1,4 @@
 /* Pawan Portfolio - Clean White & Blue Theme */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 
 :root {
   color-scheme: light;
@@ -289,6 +288,144 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Mobile Book-Page Flip Deck for Services Section */
+@media (max-width: 639px) {
+  .services-book-deck {
+    display: block !important;
+    position: relative;
+    perspective: 1400px;
+    touch-action: pan-y;
+    margin-left: 24px;
+    margin-right: 12px;
+    margin-bottom: 28px;
+  }
+
+  .service-book-card {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    transform-origin: 0% 0%;
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  .service-book-card.is-flipping-left {
+    animation: serviceBookFlipLeft 0.48s cubic-bezier(0.28, 0.84, 0.42, 1) forwards;
+    transform-origin: 0% 0%;
+    z-index: 45 !important;
+  }
+
+  .service-book-card.is-flipping-right {
+    animation: serviceBookFlipBackIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    transform-origin: 0% 0%;
+    z-index: 45 !important;
+  }
+
+  @keyframes serviceBookFlipLeft {
+    0% {
+      transform: perspective(1200px) rotateY(0deg) rotateX(0deg) rotateZ(4.5deg) translate3d(0, 0, 0);
+      opacity: 1;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    45% {
+      transform: perspective(1200px) rotateY(-46deg) rotateX(12deg) rotateZ(-9deg) translate3d(-12px, -14px, 32px) scale(0.97);
+      opacity: 0.96;
+      box-shadow: 18px 24px 36px rgba(15, 23, 42, 0.22);
+    }
+    100% {
+      transform: perspective(1200px) rotateY(-108deg) rotateX(16deg) rotateZ(-15deg) translate3d(-28px, -22px, 0) scale(0.92);
+      opacity: 0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+  }
+
+  @keyframes serviceBookFlipBackIn {
+    0% {
+      transform: perspective(1200px) rotateY(-108deg) rotateX(16deg) rotateZ(-15deg) translate3d(-28px, -22px, 0) scale(0.92);
+      opacity: 0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+    55% {
+      transform: perspective(1200px) rotateY(-38deg) rotateX(10deg) rotateZ(-6deg) translate3d(-10px, -10px, 32px) scale(0.98);
+      opacity: 1;
+      box-shadow: 18px 24px 36px rgba(15, 23, 42, 0.22);
+    }
+    100% {
+      transform: perspective(1200px) rotateY(0deg) rotateX(0deg) rotateZ(4.5deg) translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+  }
+}
+
+/* Skip off-screen layout/paint work until scrolled into view */
+main > section:not(#home),
+footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
+
+/* Keep mobile scrolling & transitions 60fps by avoiding heavy continuous GPU blurs */
+@media (max-width: 767px) {
+  .hero-orb,
+  .hero-orb-delayed {
+    animation: none !important;
+    filter: blur(36px) !important;
+  }
+  .hero-cta-shimmer::after,
+  .hero-gradient-text {
+    animation: none !important;
+  }
+}
+
+/* About Technical Stack 3-Line Infinite Marquee */
+.stack-marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+}
+
+.stack-marquee-track {
+  will-change: transform;
+}
+
+.stack-marquee-track.is-ltr {
+  animation: stackMarqueeLtr 26s linear infinite;
+}
+
+.stack-marquee-track.is-rtl {
+  animation: stackMarqueeRtl 26s linear infinite;
+}
+
+.stack-marquee-row:hover .stack-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes stackMarqueeLtr {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0%, 0, 0); }
+}
+
+@keyframes stackMarqueeRtl {
+  0% { transform: translate3d(0%, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+/* Staggered reveal for About Pillar Cards */
+.scroll-reveal .about-pillar-card {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.scroll-reveal.is-visible .about-pillar-card {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.scroll-reveal.is-visible .about-pillar-card:nth-child(1) { transition-delay: 60ms; }
+.scroll-reveal.is-visible .about-pillar-card:nth-child(2) { transition-delay: 140ms; }
+.scroll-reveal.is-visible .about-pillar-card:nth-child(3) { transition-delay: 220ms; }
 
 @media (prefers-reduced-motion: reduce) {
   html {

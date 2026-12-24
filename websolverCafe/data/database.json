@@ -73,37 +73,6 @@
   ],
   "services": [
     {
-      "id": "srv-1",
-      "slug": "wordpress-websites",
-      "title": "WordPress Websites",
-      "subtitle": "Stunning, scalable websites that convert visitors into customers",
-      "shortDesc": "Custom WordPress solutions with bespoke themes, powerful plugins, and top-tier speed optimization.",
-      "fullDesc": "We build high-converting, lightning-fast WordPress websites tailored specifically for your brand. From custom theme coding to advanced WooCommerce stores and API integrations, our builds are clean, secure, and easy for your team to manage.",
-      "iconName": "Globe",
-      "deliverables": [
-        "Custom Theme & Plugin Development",
-        "High-Performance WooCommerce Storefronts",
-        "Advanced On-Page SEO & Speed Optimization",
-        "Enterprise Security Hardening & Automated Backups",
-        "Easy-to-Manage Block Editor / Custom Fields"
-      ],
-      "features": [
-        "Sub-second page load speeds",
-        "Mobile-first responsive design",
-        "Payment gateways (Stripe, Razorpay, PayPal)",
-        "Multi-language & currency support"
-      ],
-      "techTags": [
-        "WordPress",
-        "PHP",
-        "WooCommerce",
-        "MySQL",
-        "Tailwind",
-        "JavaScript"
-      ],
-      "timeline": "2 - 4 Weeks"
-    },
-    {
       "id": "srv-2",
       "slug": "android-app-development",
       "title": "Android App Development",
@@ -131,37 +100,6 @@
         "Firebase",
         "Retrofit",
         "Coroutines"
-      ],
-      "timeline": "4 - 8 Weeks"
-    },
-    {
-      "id": "srv-3",
-      "slug": "ios-app-development",
-      "title": "iOS App Development",
-      "subtitle": "Premium iOS experiences crafted with Apple design precision",
-      "shortDesc": "Native iOS applications built with Swift and SwiftUI that delight users across iPhone and iPad.",
-      "fullDesc": "We build premium iOS applications that meet Apple’s highest quality and security standards. Leveraging Swift and SwiftUI, our apps deliver unmatched fluidity, seamless Apple ecosystem integration, and high conversion for Apple’s premium audience.",
-      "iconName": "Apple",
-      "deliverables": [
-        "Native iOS Architecture with Swift & SwiftUI",
-        "Apple Human Interface Guidelines (HIG) Design",
-        "App Store Review Support & Guaranteed Approval",
-        "Apple Pay, StoreKit 2 & In-App Purchases",
-        "CoreData & CloudKit Synchronization"
-      ],
-      "features": [
-        "Flawless iOS animations & haptics",
-        "Widgets & Live Activities integration",
-        "Strict Apple privacy compliance",
-        "Apple Watch & iPad companion adaptation"
-      ],
-      "techTags": [
-        "Swift",
-        "SwiftUI",
-        "Combine",
-        "Xcode",
-        "TestFlight",
-        "StoreKit"
       ],
       "timeline": "4 - 8 Weeks"
     },

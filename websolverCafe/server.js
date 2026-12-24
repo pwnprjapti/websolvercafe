@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import compression from 'compression';
 
 import {
   getServices,
@@ -81,6 +82,9 @@ const PORT = process.env.PORT || 3000;
 
 // Hide server technology stack from attackers
 app.disable('x-powered-by');
+
+// Compress all HTTP responses (HTML, CSS, JS, JSON)
+app.use(compression({ threshold: 1024 }));
 
 // Trust reverse proxy (Hostinger, Nginx, Cloudflare) for secure cookies & accurate client IPs
 app.set('trust proxy', 1);
@@ -369,13 +373,15 @@ app.get('/llms-full.txt', (req, res) => {
 // Home Page (SSR)
 app.get('/', async (req, res) => {
   try {
-    const siteSettings = await getSettings();
-    const stats = await getStats();
-    const services = await getServices();
-    const portfolio = await getPortfolio();
-    const ourProjects = await getOurProjects();
-    const marketplace = await getMarketplace();
-    const testimonials = await getTestimonials();
+    const [siteSettings, stats, services, portfolio, ourProjects, marketplace, testimonials] = await Promise.all([
+      getSettings(),
+      getStats(),
+      getServices(),
+      getPortfolio(),
+      getOurProjects(),
+      getMarketplace(),
+      getTestimonials()
+    ]);
 
     res.render('index', {
       siteSettings,
@@ -395,9 +401,11 @@ app.get('/', async (req, res) => {
 // Marketplace Page (SSR - Scripts & Software Store)
 app.get('/marketplace', async (req, res) => {
   try {
-    const siteSettings = await getSettings();
-    const services = await getServices();
-    const marketplace = await getMarketplace();
+    const [siteSettings, services, marketplace] = await Promise.all([
+      getSettings(),
+      getServices(),
+      getMarketplace()
+    ]);
 
     res.render('marketplace', {
       siteSettings,
@@ -413,9 +421,11 @@ app.get('/marketplace', async (req, res) => {
 // Client Portfolio Page (SSR - View All)
 app.get('/portfolio', async (req, res) => {
   try {
-    const siteSettings = await getSettings();
-    const services = await getServices();
-    const portfolio = await getPortfolio();
+    const [siteSettings, services, portfolio] = await Promise.all([
+      getSettings(),
+      getServices(),
+      getPortfolio()
+    ]);
 
     res.render('portfolio', {
       siteSettings,
@@ -431,9 +441,11 @@ app.get('/portfolio', async (req, res) => {
 // In-House Projects & Innovation Lab Page (SSR - View All)
 app.get(['/our-projects', '/projects'], async (req, res) => {
   try {
-    const siteSettings = await getSettings();
-    const services = await getServices();
-    const ourProjects = await getOurProjects();
+    const [siteSettings, services, ourProjects] = await Promise.all([
+      getSettings(),
+      getServices(),
+      getOurProjects()
+    ]);
 
     res.render('our-projects', {
       siteSettings,
@@ -449,8 +461,7 @@ app.get(['/our-projects', '/projects'], async (req, res) => {
 // Privacy Policy Page
 app.get(['/privacy-policy', '/privacy'], async (req, res) => {
   try {
-    const siteSettings = await getSettings();
-    const services = await getServices();
+    const [siteSettings, services] = await Promise.all([getSettings(), getServices()]);
     res.render('privacy-policy', { siteSettings, services });
   } catch (err) {
     console.error('[Error] Rendering privacy policy page:', err.message);
@@ -461,8 +472,7 @@ app.get(['/privacy-policy', '/privacy'], async (req, res) => {
 // Terms of Service Page
 app.get(['/terms-of-service', '/terms', '/terms-and-conditions'], async (req, res) => {
   try {
-    const siteSettings = await getSettings();
-    const services = await getServices();
+    const [siteSettings, services] = await Promise.all([getSettings(), getServices()]);
     res.render('terms-of-service', { siteSettings, services });
   } catch (err) {
     console.error('[Error] Rendering terms of service page:', err.message);
@@ -473,8 +483,7 @@ app.get(['/terms-of-service', '/terms', '/terms-and-conditions'], async (req, re
 // Refund & Cancellation Policy Page
 app.get(['/refund-policy', '/refund'], async (req, res) => {
   try {
-    const siteSettings = await getSettings();
-    const services = await getServices();
+    const [siteSettings, services] = await Promise.all([getSettings(), getServices()]);
     res.render('refund-policy', { siteSettings, services });
   } catch (err) {
     console.error('[Error] Rendering refund policy page:', err.message);
@@ -485,8 +494,7 @@ app.get(['/refund-policy', '/refund'], async (req, res) => {
 // About Us Page
 app.get(['/about', '/about-us'], async (req, res) => {
   try {
-    const siteSettings = await getSettings();
-    const services = await getServices();
+    const [siteSettings, services] = await Promise.all([getSettings(), getServices()]);
     res.render('about', { siteSettings, services });
   } catch (err) {
     console.error('[Error] Rendering about page:', err.message);
@@ -612,7 +620,7 @@ app.post('/api/orders', leadRateLimiter, async (req, res) => {
         merchantName,
         upiUrl,
         qrImage,
-        expiresIn: 30
+        expiresIn: 180
       };
     }
 
@@ -648,7 +656,7 @@ app.get('/api/orders/:id/status', async (req, res) => {
     }
     const createdMs = order.createdTimestamp ? Number(order.createdTimestamp) : Date.parse(order.createdAt || '') || 0;
     let currentStatus = order.status || 'pending';
-    if (currentStatus === 'pending' && createdMs > 0 && (Date.now() - createdMs) >= 30000) {
+    if (currentStatus === 'pending' && createdMs > 0 && (Date.now() - createdMs) >= 180000) {
       currentStatus = 'expired';
     }
     return res.json({
@@ -819,19 +827,35 @@ app.get('/admin/logout', (req, res) => {
 
 app.get('/admin', requireAdmin, async (req, res) => {
   try {
-    const siteSettings = await getSettings();
-    const stats = await getStats();
-    const services = await getServices();
-    const portfolio = await getPortfolio();
-    const ourProjects = await getOurProjects();
-    const marketplace = await getMarketplace();
-    const testimonials = await getTestimonials();
-    const leads = await getLeads();
-    const orders = await getOrders();
-    const features = await getFeatures();
-    const invoices = await getInvoices();
-    const agreements = await getAgreements();
-    const proposals = await getProposals();
+    const [
+      siteSettings,
+      stats,
+      services,
+      portfolio,
+      ourProjects,
+      marketplace,
+      testimonials,
+      leads,
+      orders,
+      features,
+      invoices,
+      agreements,
+      proposals
+    ] = await Promise.all([
+      getSettings(),
+      getStats(),
+      getServices(),
+      getPortfolio(),
+      getOurProjects(),
+      getMarketplace(),
+      getTestimonials(),
+      getLeads(),
+      getOrders(),
+      getFeatures(),
+      getInvoices(),
+      getAgreements(),
+      getProposals()
+    ]);
     const msg = req.query.msg || null;
     const mongoStatus = getMongoStatus();
     const mongoConnected = isMongoConnected();

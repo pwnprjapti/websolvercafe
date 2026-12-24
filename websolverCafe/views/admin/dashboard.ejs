@@ -8,248 +8,462 @@
   <link rel="icon" type="image/png" href="/images/logo-emblem.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/css/tailwind.min.css" />
   <link rel="stylesheet" href="/css/style.css" />
   <style>
+    :root {
+      --bg-dark: #070709;
+      --sidebar-bg: #0f1016;
+      --card-bg: #14161f;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --accent: #2563eb;
+      --accent-light: #3b82f6;
+      --sidebar-width: 245px;
+      --header-height: 64px;
+    }
+
+    body {
+      background-color: var(--bg-dark) !important;
+      color: #f7f7f7;
+    }
+
     .admin-tab-content { display: none; }
     .admin-tab-content.active { display: block; }
+
+    .admin-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Fixed Left Sidebar (ubr_esports style) */
+    .admin-sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--sidebar-bg);
+      border-right: 1px solid var(--border-color);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      height: var(--header-height);
+      padding: 0 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+      shrink: 0;
+    }
+
+    .sidebar-close-btn {
+      display: none;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      cursor: pointer;
+      padding: 0.25rem;
+    }
+
+    .sidebar-nav {
+      padding: 1rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.65rem 0.85rem;
+      color: #9e9ea7;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      text-align: left;
+    }
+
+    .sidebar-link:hover,
+    .sidebar-link.active {
+      background: rgba(37, 99, 235, 0.16);
+      border-color: rgba(59, 130, 246, 0.25);
+      color: #ffffff;
+    }
+
+    .sidebar-link.active svg,
+    .sidebar-link:hover svg {
+      color: #60a5fa;
+    }
+
+    .nav-divider {
+      height: 1px;
+      background: var(--border-color);
+      margin: 0.6rem 0.35rem;
+    }
+
+    .sidebar-footer {
+      padding: 0.85rem 0.75rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .sidebar-logout {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.65rem 0.85rem;
+      color: #ef4444;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 10px;
+      transition: background 0.2s;
+    }
+
+    .sidebar-logout:hover {
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    /* Main Content Area */
+    .admin-main {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-width: 0;
+    }
+
+    /* Top Glass Header */
+    .admin-header {
+      height: var(--header-height);
+      background: rgba(15, 16, 22, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    .sidebar-toggle-btn {
+      display: none;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+      color: #ffffff;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+      color: #9e9ea7;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-icon:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .admin-body {
+      padding: 1.5rem;
+      flex: 1;
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .admin-footer {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.78rem;
+      color: #9e9ea7;
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(2px);
+      z-index: 99;
+    }
+
+    @media (max-width: 900px) {
+      .admin-sidebar {
+        transform: translateX(-100%);
+      }
+      .admin-sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-close-btn {
+        display: inline-flex;
+      }
+      .sidebar-toggle-btn {
+        display: inline-flex;
+      }
+      .admin-main {
+        margin-left: 0;
+      }
+      .sidebar-overlay.active {
+        display: block;
+      }
+      .admin-body {
+        padding: 1rem;
+      }
+      .admin-header {
+        padding: 0 1rem;
+      }
+    }
   </style>
 </head>
-<body class="bg-[#060B14] text-slate-100 font-sans antialiased min-h-screen flex flex-col">
+<body class="bg-[#070709] text-slate-100 font-sans antialiased min-h-screen">
 
-  <!-- Top Admin Bar -->
-  <header class="bg-[#0A1526] border-b border-blue-500/20 px-4 sm:px-8 py-3.5 flex items-center justify-between sticky top-0 z-40">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-white p-1 shadow-md flex items-center justify-center border border-blue-400/30">
-        <img src="/images/logo-emblem.png" alt="WebSolverCafe" class="w-full h-full object-contain" />
-      </div>
-      <div>
-        <h2 class="text-sm font-black text-white font-heading flex items-center gap-1.5">
-          <span>WEBSOLVER<span class="text-blue-500">CAFE</span> Control Panel</span>
-          <span class="text-[9px] uppercase px-1.5 py-0.5 rounded bg-blue-500/20 text-sky-300 font-mono font-bold">
-            Admin
+  <div class="admin-layout">
+    <!-- Mobile Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeAdminSidebar()"></div>
+
+    <!-- Fixed Left Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="sidebar-header">
+        <a href="/admin" class="inline-flex items-center gap-2.5 text-decoration-none">
+          <div class="w-8 h-8 rounded-lg bg-white p-1 flex items-center justify-center shadow-sm">
+            <img src="/images/logo-emblem.png" alt="WebSolverCafe" class="w-full h-full object-contain" />
+          </div>
+          <span class="text-sm font-black tracking-wide text-white font-heading">
+            WEBSOLVER<span class="text-blue-500">CAFE</span>
           </span>
-        </h2>
-      </div>
-    </div>
-
-    <div class="flex items-center gap-3">
-      <!-- Database Status Badge -->
-      <% if (typeof mongoConnected !== 'undefined' && mongoConnected) { %>
-        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-[11px] font-mono text-emerald-300">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
-          <span>MongoDB Active</span>
-        </span>
-      <% } else { %>
-        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-sky-950/60 border border-blue-500/40 text-[11px] font-mono text-sky-300" title="Running on local JSON fallback while waiting for MongoDB connection">
-          <span class="w-2 h-2 rounded-full bg-blue-400"></span>
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
-          <span>Local JSON Storage</span>
-        </span>
-      <% } %>
-
-      <a
-        href="/"
-        target="_blank"
-        class="px-3.5 py-1.5 rounded-xl bg-[#060B14] border border-white/10 text-xs font-semibold text-slate-200 hover:text-blue-400 hover:border-blue-500/30 transition-colors flex items-center gap-1.5 text-decoration-none group"
-      >
-        <span>View Live Site</span>
-        <svg class="w-3 h-3 text-slate-400 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-      </a>
-
-      <a
-        href="/admin/logout"
-        class="px-3.5 py-1.5 rounded-xl bg-red-950/40 border border-red-500/30 text-xs font-semibold text-red-400 hover:bg-red-900/60 transition-colors text-decoration-none"
-      >
-        Log Out
-      </a>
-    </div>
-  </header>
-
-  <!-- Notification Banner -->
-  <% if (typeof msg !== 'undefined' && msg) { %>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 w-full">
-      <div class="p-3 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 text-xs text-emerald-300 flex items-center justify-between">
-        <span class="flex items-center gap-2">
-          <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-          <%= msg %>
-        </span>
-        <button onclick="this.parentElement.remove()" class="p-1 rounded-lg hover:bg-emerald-900/40 text-emerald-400 transition-colors cursor-pointer">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </a>
+        <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" onclick="closeAdminSidebar()" aria-label="Close sidebar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
-    </div>
-  <% } %>
 
-  <!-- Main Container -->
-  <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-    
-    <!-- Navigation Tabs Bar -->
-    <div class="flex items-center gap-2 overflow-x-auto pb-2 border-b border-white/5 no-scrollbar">
-      <button
-        type="button"
-        onclick="switchTab('control-panel')"
-        data-tab="control-panel"
-        id="tabBtn-control-panel"
-        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-blue-600 text-white shadow-md shadow-blue-600/25"
-      >
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-        <span>Control Panel</span>
-      </button>
+      <nav class="sidebar-nav no-scrollbar">
+        <button type="button" onclick="switchTab('control-panel')" data-tab="control-panel" id="tabBtn-control-panel" class="sidebar-link active">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            <span>Control Panel</span>
+          </span>
+        </button>
 
-      <button
-        type="button"
-        onclick="switchTab('leads')"
-        data-tab="leads"
-        id="tabBtn-leads"
-        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
-      >
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-        <span>Client Inquiries</span>
-        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
-          <%= leads.length %>
-        </span>
-      </button>
+        <button type="button" onclick="switchTab('marketplace')" data-tab="marketplace" id="tabBtn-marketplace" class="sidebar-link">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            <span>Marketplace</span>
+          </span>
+          <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#070709] text-blue-400">
+            <%= (typeof marketplace !== 'undefined' && marketplace ? marketplace.length : 0) %>
+          </span>
+        </button>
 
-      <button
-        type="button"
-        onclick="switchTab('marketplace')"
-        data-tab="marketplace"
-        id="tabBtn-marketplace"
-        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
-      >
-        <svg class="w-4 h-4 shrink-0 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-        <span>Marketplace</span>
-        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
-          <%= (typeof marketplace !== 'undefined' && marketplace ? marketplace.length : 0) %>
-        </span>
-      </button>
+        <button type="button" onclick="switchTab('leads')" data-tab="leads" id="tabBtn-leads" class="sidebar-link">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span>Client Inquiries</span>
+          </span>
+          <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#070709] text-blue-400">
+            <%= leads.length %>
+          </span>
+        </button>
 
-      <button
-        type="button"
-        onclick="switchTab('services')"
-        data-tab="services"
-        id="tabBtn-services"
-        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
-      >
-        <svg class="w-4 h-4 shrink-0 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-        <span>Services Manager</span>
-        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
-          <%= services.length %>
-        </span>
-      </button>
+        <button type="button" onclick="switchTab('services')" data-tab="services" id="tabBtn-services" class="sidebar-link">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            <span>Services</span>
+          </span>
+          <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#070709] text-blue-400">
+            <%= services.length %>
+          </span>
+        </button>
 
-      <button
-        type="button"
-        onclick="switchTab('portfolio')"
-        data-tab="portfolio"
-        id="tabBtn-portfolio"
-        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
-      >
-        <svg class="w-4 h-4 shrink-0 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
-        <span>Portfolio Projects</span>
-        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
-          <%= portfolio.length %>
-        </span>
-      </button>
+        <button type="button" onclick="switchTab('portfolio')" data-tab="portfolio" id="tabBtn-portfolio" class="sidebar-link">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+            <span>Portfolio</span>
+          </span>
+          <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#070709] text-blue-400">
+            <%= portfolio.length %>
+          </span>
+        </button>
 
-      <button
-        type="button"
-        onclick="switchTab('our-projects')"
-        data-tab="our-projects"
-        id="tabBtn-our-projects"
-        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
-      >
-        <svg class="w-4 h-4 shrink-0 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-        <span>Our In-House Projects</span>
-        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
-          <%= (ourProjects || []).length %>
-        </span>
-      </button>
+        <button type="button" onclick="switchTab('our-projects')" data-tab="our-projects" id="tabBtn-our-projects" class="sidebar-link">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <span>In-House Projects</span>
+          </span>
+          <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#070709] text-blue-400">
+            <%= (ourProjects || []).length %>
+          </span>
+        </button>
 
-      <button
-        type="button"
-        onclick="switchTab('testimonials')"
-        data-tab="testimonials"
-        id="tabBtn-testimonials"
-        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
-      >
-        <svg class="w-4 h-4 shrink-0 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-        <span>Testimonials</span>
-        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
-          <%= testimonials.length %>
-        </span>
-      </button>
+        <button type="button" onclick="switchTab('testimonials')" data-tab="testimonials" id="tabBtn-testimonials" class="sidebar-link">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <span>Testimonials</span>
+          </span>
+          <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#070709] text-blue-400">
+            <%= testimonials.length %>
+          </span>
+        </button>
 
-      <button
-        type="button"
-        onclick="switchTab('invoice')"
-        data-tab="invoice"
-        id="tabBtn-invoice"
-        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
-      >
-        <svg class="w-4 h-4 shrink-0 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-        <span>Generate Invoice</span>
-        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
-          <%= (invoices || []).length %>
-        </span>
-      </button>
+        <div class="nav-divider"></div>
 
-      <button
-        type="button"
-        onclick="switchTab('agreement')"
-        data-tab="agreement"
-        id="tabBtn-agreement"
-        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
-      >
-        <svg class="w-4 h-4 shrink-0 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-        <span>Generate Agreement</span>
-        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
-          <%= (agreements || []).length %>
-        </span>
-      </button>
+        <button type="button" onclick="switchTab('invoice')" data-tab="invoice" id="tabBtn-invoice" class="sidebar-link">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>Invoices</span>
+          </span>
+          <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#070709] text-blue-400">
+            <%= (invoices || []).length %>
+          </span>
+        </button>
 
-      <button
-        type="button"
-        onclick="switchTab('proposal')"
-        data-tab="proposal"
-        id="tabBtn-proposal"
-        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
-      >
-        <svg class="w-4 h-4 shrink-0 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-        <span>Generate Proposal</span>
-        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
-          <%= (proposals || []).length %>
-        </span>
-      </button>
+        <button type="button" onclick="switchTab('agreement')" data-tab="agreement" id="tabBtn-agreement" class="sidebar-link">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            <span>Agreements</span>
+          </span>
+          <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#070709] text-blue-400">
+            <%= (agreements || []).length %>
+          </span>
+        </button>
 
-      <button
-        type="button"
-        onclick="switchTab('features')"
-        data-tab="features"
-        id="tabBtn-features"
-        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
-      >
-        <svg class="w-4 h-4 shrink-0 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-        <span>Features Library</span>
-        <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#060B14] text-blue-400">
-          <%= (features || []).length %>
-        </span>
-      </button>
+        <button type="button" onclick="switchTab('proposal')" data-tab="proposal" id="tabBtn-proposal" class="sidebar-link">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            <span>Proposals</span>
+          </span>
+          <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#070709] text-blue-400">
+            <%= (proposals || []).length %>
+          </span>
+        </button>
 
-      <button
-        type="button"
-        onclick="switchTab('settings')"
-        data-tab="settings"
-        id="tabBtn-settings"
-        class="tab-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer bg-[#0A1526]/80 border border-white/5 text-slate-300 hover:text-white"
-      >
-        <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-        <span>Site Settings</span>
-      </button>
-    </div>
+        <button type="button" onclick="switchTab('features')" data-tab="features" id="tabBtn-features" class="sidebar-link">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6z"/></svg>
+            <span>Features Library</span>
+          </span>
+          <span class="tab-count-badge px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#070709] text-blue-400">
+            <%= (features || []).length %>
+          </span>
+        </button>
+
+        <button type="button" onclick="switchTab('settings')" data-tab="settings" id="tabBtn-settings" class="sidebar-link">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span>Site Settings</span>
+          </span>
+        </button>
+
+        <div class="nav-divider"></div>
+
+        <a href="/" target="_blank" class="sidebar-link">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            <span>View Website</span>
+          </span>
+        </a>
+        <a href="/marketplace" target="_blank" class="sidebar-link">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            <span>View Storefront</span>
+          </span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/admin/logout" class="sidebar-logout">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          <span>Log Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Right Column -->
+    <div class="admin-main">
+      <!-- Top Glass Header -->
+      <header class="admin-header">
+        <div class="flex items-center gap-3">
+          <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn" onclick="openAdminSidebar()" aria-label="Toggle navigation">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <span class="font-bold text-base text-white" id="adminHeaderPageTitle">Control Panel</span>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <% if (typeof mongoConnected !== 'undefined' && mongoConnected) { %>
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-[11px] font-mono text-emerald-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>MongoDB Active</span>
+            </span>
+          <% } else { %>
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-sky-950/60 border border-blue-500/40 text-[11px] font-mono text-sky-300">
+              <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+              <span>Local JSON</span>
+            </span>
+          <% } %>
+
+          <a href="/" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 text-decoration-none transition-colors">
+            <span>Live Site</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </a>
+
+          <a href="/admin/logout" class="btn-icon" title="Log Out">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          </a>
+        </div>
+      </header>
+
+      <!-- Notification Banner -->
+      <% if (typeof msg !== 'undefined' && msg) { %>
+        <div class="px-4 sm:px-6 pt-4 w-full max-w-[1400px] mx-auto">
+          <div class="p-3 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 text-xs text-emerald-300 flex items-center justify-between">
+            <span class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+              <%= msg %>
+            </span>
+            <button onclick="this.parentElement.remove()" class="p-1 rounded-lg hover:bg-emerald-900/40 text-emerald-400 transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- Page Body -->
+      <main class="admin-body space-y-6">
 
     <!-- ================= TAB 0: CONTROL PANEL ================= -->
     <div id="tabContent-control-panel" class="admin-tab-content active space-y-6">
@@ -1278,6 +1492,14 @@
     <!-- ================= TAB: FEATURES & PRICING LIBRARY ================= -->
     <%- include('partials/featuresTab') %>
 
+      </main>
+
+      <!-- Admin Footer -->
+      <footer class="admin-footer flex items-center justify-between">
+        <span>&copy; <%= new Date().getFullYear() %> <%= siteSettings.companyName || 'WebSolverCafe' %> Admin Panel</span>
+        <span class="font-mono text-[11px]">Control Center</span>
+      </footer>
+    </div>
   </div>
 
   <!-- ================= EDIT SERVICE MODAL ================= -->
@@ -1564,32 +1786,65 @@
   <script src="/js/admin-tools.js"></script>
 
   <script>
+    function openAdminSidebar() {
+      const sb = document.getElementById('adminSidebar');
+      const ov = document.getElementById('sidebarOverlay');
+      if (sb) sb.classList.add('open');
+      if (ov) ov.classList.add('active');
+    }
+
+    function closeAdminSidebar() {
+      const sb = document.getElementById('adminSidebar');
+      const ov = document.getElementById('sidebarOverlay');
+      if (sb) sb.classList.remove('open');
+      if (ov) ov.classList.remove('active');
+    }
+
+    const TAB_TITLES = {
+      'control-panel': 'Control Panel',
+      'marketplace': 'Marketplace & Orders',
+      'leads': 'Client Inquiries',
+      'services': 'Services Manager',
+      'portfolio': 'Portfolio Projects',
+      'our-projects': 'In-House Projects',
+      'testimonials': 'Testimonials',
+      'invoice': 'Invoices',
+      'agreement': 'Agreements',
+      'proposal': 'Proposals',
+      'features': 'Features Library',
+      'settings': 'Site Settings'
+    };
+
     function switchTab(tabId) {
       if (!tabId) return;
       document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-600/25', 'btn-gold');
-        btn.classList.add('bg-[#0A1526]/80', 'border', 'border-white/5', 'text-slate-300');
+      document.querySelectorAll('.sidebar-link[data-tab]').forEach(btn => {
+        btn.classList.remove('active');
         const badge = btn.querySelector('.tab-count-badge');
         if (badge) {
-          badge.classList.remove('bg-white/20', 'text-white', 'bg-black/20', 'text-black');
-          badge.classList.add('bg-[#060B14]', 'text-blue-400');
+          badge.classList.remove('bg-blue-600/30', 'text-white');
+          badge.classList.add('bg-[#070709]', 'text-blue-400');
         }
       });
 
       const targetContent = document.getElementById('tabContent-' + tabId);
       const targetBtn = document.getElementById('tabBtn-' + tabId);
+      const headerTitle = document.getElementById('adminHeaderPageTitle');
 
       if (targetContent) targetContent.classList.add('active');
       if (targetBtn) {
-        targetBtn.classList.add('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-600/25');
-        targetBtn.classList.remove('bg-[#0A1526]/80', 'border', 'border-white/5', 'text-slate-300');
+        targetBtn.classList.add('active');
         const badge = targetBtn.querySelector('.tab-count-badge');
         if (badge) {
-          badge.classList.add('bg-white/20', 'text-white');
-          badge.classList.remove('bg-[#060B14]', 'text-blue-400');
+          badge.classList.add('bg-blue-600/30', 'text-white');
+          badge.classList.remove('bg-[#070709]', 'text-blue-400');
         }
       }
+      if (headerTitle && TAB_TITLES[tabId]) {
+        headerTitle.textContent = TAB_TITLES[tabId];
+      }
+
+      closeAdminSidebar();
 
       if (window.history && window.history.replaceState) {
         window.history.replaceState(null, null, '#' + tabId);
