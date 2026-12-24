@@ -213,6 +213,11 @@ function verifySameOrigin(req, res, next) {
     return next();
   }
 
+  // External webhook endpoints authenticated via shared secret
+  if (req.path === '/api/upi-webhook' || req.path === '/api/sms-webhook.php' || req.path === '/api/upi-webhook/api/sms-webhook.php') {
+    return next();
+  }
+
   // Modern browser defense: Sec-Fetch-Site cannot be spoofed by JavaScript
   const secFetchSite = req.headers['sec-fetch-site'];
   if (secFetchSite === 'cross-site') {
@@ -659,7 +664,7 @@ app.get('/api/orders/:id/status', async (req, res) => {
 });
 
 // 7d. Payment Capture Android App Webhook (SMS & Notification Auto-Verification)
-app.all('/api/upi-webhook', async (req, res) => {
+app.all(['/api/upi-webhook', '/api/upi-webhook/api/sms-webhook.php', '/api/sms-webhook.php'], async (req, res) => {
   try {
     const siteSettings = await getSettings();
     const expectedSecret = String(siteSettings.upiWebhookSecret || process.env.APP_WEBHOOK_SECRET || '').trim();
@@ -675,8 +680,8 @@ app.all('/api/upi-webhook', async (req, res) => {
       return res.status(403).json({ status: 'error', message: 'Invalid webhook secret' });
     }
 
-    const action = String(req.query.action || '');
-    if (action === 'connect' || action === 'ping') {
+    const action = String(req.query.action || req.body?.action || '').toLowerCase();
+    if (action === 'connect' || action === 'ping' || action === 'handshake') {
       return res.json({
         status: 'success',
         message: 'Connected to WebSolverCafe Marketplace UPI',
