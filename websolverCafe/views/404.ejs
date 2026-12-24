@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <%- include('partials/head', { title: 'Page Not Found | ' + (siteSettings.brandName || 'Pawan.dev') }) %>
+</head>
+<body class="bg-white text-slate-900 font-sans antialiased">
+  <%- include('partials/navbar') %>
+  <main class="min-h-[70vh] flex items-center justify-center px-5 py-20 bg-gradient-to-b from-blue-50/60 via-white to-white">
+    <div class="max-w-md w-full text-center space-y-5">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-50 border border-blue-200 text-blue-600 font-mono font-extrabold text-xl">
+        404
+      </div>
+      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Page Not Found</h1>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        The page you're looking for doesn't exist or may have been moved.
+      </p>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <a href="/" class="rounded-xl bg-blue-600 hover:bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors">
+          Back to Home
+        </a>
+        <a href="/marketplace" class="rounded-xl bg-white hover:bg-slate-50 border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-800 transition-colors">
+          Browse Marketplace
+        </a>
+      </div>
+    </div>
+  </main>
+  <%- include('partials/footer') %>
+</body>
+</html>

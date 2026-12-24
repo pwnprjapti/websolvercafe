@@ -1,0 +1,48 @@
+<section id="skills" class="scroll-mt-16 py-16 sm:py-24">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="mb-10 scroll-reveal">
+      <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">Skills</h2>
+      <p class="text-sm sm:text-base text-neutral-400 mt-2">
+        Technologies I use to build and ship projects.
+      </p>
+    </div>
+
+    <div class="grid gap-5 md:grid-cols-2">
+      <div class="glass rounded-2xl p-6 hover:border-[#22c55e]/40 transition-colors scroll-reveal">
+        <h3 class="text-base font-semibold text-[#22c55e] mb-4">Languages</h3>
+        <div class="flex flex-wrap gap-2">
+          <% ['TypeScript', 'JavaScript', 'Python', 'Kotlin', 'Swift', 'PHP', 'HTML', 'CSS'].forEach(function(skill) { %>
+            <span class="rounded-lg bg-white/[0.04] border border-white/10 px-3 py-1.5 text-xs font-medium text-neutral-200"><%= skill %></span>
+          <% }); %>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6 hover:border-[#22c55e]/40 transition-colors scroll-reveal">
+        <h3 class="text-base font-semibold text-[#22c55e] mb-4">Frameworks &amp; Technologies</h3>
+        <div class="flex flex-wrap gap-2">
+          <% ['React', 'Next.js', 'Vite', 'Node.js', 'Express', 'Tailwind CSS', 'Jetpack Compose', 'SwiftUI'].forEach(function(skill) { %>
+            <span class="rounded-lg bg-white/[0.04] border border-white/10 px-3 py-1.5 text-xs font-medium text-neutral-200"><%= skill %></span>
+          <% }); %>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6 hover:border-[#22c55e]/40 transition-colors scroll-reveal">
+        <h3 class="text-base font-semibold text-[#22c55e] mb-4">Databases &amp; AI</h3>
+        <div class="flex flex-wrap gap-2">
+          <% ['MongoDB', 'PostgreSQL', 'MySQL', 'OpenAI API', 'Gemini API', 'RAG Pipelines'].forEach(function(skill) { %>
+            <span class="rounded-lg bg-white/[0.04] border border-white/10 px-3 py-1.5 text-xs font-medium text-neutral-200"><%= skill %></span>
+          <% }); %>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6 hover:border-[#22c55e]/40 transition-colors scroll-reveal">
+        <h3 class="text-base font-semibold text-[#22c55e] mb-4">Tools &amp; Platforms</h3>
+        <div class="flex flex-wrap gap-2">
+          <% ['Git', 'GitHub', 'Docker', 'Linux', 'VPS', 'Firebase', 'REST APIs'].forEach(function(skill) { %>
+            <span class="rounded-lg bg-white/[0.04] border border-white/10 px-3 py-1.5 text-xs font-medium text-neutral-200"><%= skill %></span>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

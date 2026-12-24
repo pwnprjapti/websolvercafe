@@ -1,0 +1,115 @@
+<section id="about" class="scroll-mt-16 py-16 sm:py-24 bg-slate-50 border-y border-slate-200/70">
+  <div class="max-w-6xl mx-auto px-5">
+    <div class="grid gap-12 lg:grid-cols-12 items-start">
+      <!-- Left 5 Columns -->
+      <div class="lg:col-span-5 space-y-6 scroll-reveal">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">About Me</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 mt-1">
+            Focused on Trust, Speed &amp; Business Value
+          </h2>
+        </div>
+
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+          I'm Pawan, a full-stack web &amp; app developer and AI &amp; automation engineer. I partner with startups and businesses to build software that is reliable, easy to maintain, and engineered for measurable growth.
+        </p>
+
+        <div class="space-y-3 pt-1">
+          <div class="rounded-xl bg-white border border-slate-200 p-4">
+            <h3 class="text-sm font-bold text-slate-900">Business-First Architecture</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">Every screen and API is designed to convert users, save hours, and scale reliably.</p>
+          </div>
+          <div class="rounded-xl bg-white border border-slate-200 p-4">
+            <h3 class="text-sm font-bold text-slate-900">Clean, Maintainable Code</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">Typed TypeScript, modular Node.js &amp; Python backends, and battle-tested databases.</p>
+          </div>
+          <div class="rounded-xl bg-white border border-slate-200 p-4">
+            <h3 class="text-sm font-bold text-slate-900">Practical AI &amp; Automation</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">Autonomous agents and workflow pipelines that remove manual bottlenecks.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 7 Columns: Interactive Tabbed Tech Stack -->
+      <div class="lg:col-span-7 surface-card rounded-2xl p-6 sm:p-8 scroll-reveal">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div class="flex items-center gap-2.5">
+            <div class="p-2 rounded-lg bg-blue-50 text-blue-600">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m12 2 9 4.9v9.8L12 22l-9-5.3V6.9L12 2z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Technical Stack</h3>
+              <p class="text-xs text-slate-500">Tools I use to ship production systems</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl">
+            <button type="button" data-skill-tab="all" class="skill-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm cursor-pointer">All</button>
+            <button type="button" data-skill-tab="frontend" class="skill-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">Web &amp; Mobile</button>
+            <button type="button" data-skill-tab="backend" class="skill-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">Backend</button>
+            <button type="button" data-skill-tab="ai" class="skill-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">AI &amp; Cloud</button>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="skill-group" data-skill-group="frontend">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-3">Frontend &amp; Mobile</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <% [
+                { name: 'React & Next.js', level: 'Web Apps' },
+                { name: 'TypeScript', level: 'Core' },
+                { name: 'Tailwind CSS', level: 'UI Systems' },
+                { name: 'Kotlin & Compose', level: 'Android' },
+                { name: 'Swift & SwiftUI', level: 'iOS' },
+                { name: 'WordPress / PHP', level: 'CMS' }
+              ].forEach(function(s) { %>
+                <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 hover:border-blue-300 hover:bg-blue-50/40 transition-colors">
+                  <div class="text-sm font-semibold text-slate-900"><%= s.name %></div>
+                  <div class="text-[11px] font-medium text-slate-500"><%= s.level %></div>
+                </div>
+              <% }); %>
+            </div>
+          </div>
+
+          <div class="skill-group" data-skill-group="backend">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-3">Backend &amp; Databases</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <% [
+                { name: 'Node.js & Express', level: 'APIs' },
+                { name: 'Python', level: 'Automation' },
+                { name: 'REST & Webhooks', level: 'Integrations' },
+                { name: 'MongoDB', level: 'NoSQL' },
+                { name: 'PostgreSQL', level: 'SQL' },
+                { name: 'MySQL', level: 'SQL' }
+              ].forEach(function(s) { %>
+                <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 hover:border-blue-300 hover:bg-blue-50/40 transition-colors">
+                  <div class="text-sm font-semibold text-slate-900"><%= s.name %></div>
+                  <div class="text-[11px] font-medium text-slate-500"><%= s.level %></div>
+                </div>
+              <% }); %>
+            </div>
+          </div>
+
+          <div class="skill-group" data-skill-group="ai">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-3">AI, Cloud &amp; DevOps</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <% [
+                { name: 'OpenAI & Gemini APIs', level: 'LLMs' },
+                { name: 'RAG Pipelines', level: 'Knowledge AI' },
+                { name: 'Telegram & Bot APIs', level: 'Bots' },
+                { name: 'Docker & Linux', level: 'Containers' },
+                { name: 'VPS & Cloud Deploy', level: 'Hosting' },
+                { name: 'Git & CI/CD', level: 'Workflow' }
+              ].forEach(function(s) { %>
+                <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 hover:border-blue-300 hover:bg-blue-50/40 transition-colors">
+                  <div class="text-sm font-semibold text-slate-900"><%= s.name %></div>
+                  <div class="text-[11px] font-medium text-slate-500"><%= s.level %></div>
+                </div>
+              <% }); %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
