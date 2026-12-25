@@ -550,9 +550,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const qrExpireNote = document.getElementById('scriptQrExpireNote');
     const qrExpiredBox = document.getElementById('scriptQrExpiredBox');
     const qrSuccessBox = document.getElementById('scriptQrSuccessBox');
-    const qrSuccessMeta = document.getElementById('scriptQrSuccessMeta');
     const qrSuccessProduct = document.getElementById('scriptSuccessProduct');
     const qrSuccessPlan = document.getElementById('scriptSuccessPlan');
+    const qrSuccessAmount = document.getElementById('scriptSuccessAmount');
+    const qrSuccessOrderId = document.getElementById('scriptSuccessOrderId');
+    const qrSuccessUtr = document.getElementById('scriptSuccessUtr');
     const qrSuccessDelivery = document.getElementById('scriptQrSuccessDelivery');
     const qrDownloadBtn = document.getElementById('scriptQrDownloadBtn');
     const qrWhatsappBtn = document.getElementById('scriptQrWhatsappBtn');
@@ -880,9 +882,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
                   if (qrSuccessProduct) qrSuccessProduct.textContent = activeItem.title || 'Script';
                   if (qrSuccessPlan) qrSuccessPlan.textContent = selectedPlan;
-                  if (qrSuccessMeta) {
-                    qrSuccessMeta.textContent = 'Order: ' + (st.orderId || data.payment.orderId) + ' • UTR: ' + (st.utr || 'UPI') + ' • ₹' + data.payment.amount;
-                  }
+                  if (qrSuccessAmount) qrSuccessAmount.textContent = '₹' + data.payment.amount;
+                  if (qrSuccessOrderId) qrSuccessOrderId.textContent = st.orderId || data.payment.orderId;
+                  if (qrSuccessUtr) qrSuccessUtr.textContent = st.utr || 'UPI';
 
                   const isPermanentPlan = String(selectedPlan || '').toLowerCase() === 'permanent';
                   if (qrSuccessDelivery) {
