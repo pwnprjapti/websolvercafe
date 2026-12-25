@@ -551,14 +551,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const qrExpiredBox = document.getElementById('scriptQrExpiredBox');
     const qrSuccessBox = document.getElementById('scriptQrSuccessBox');
     const qrSuccessMeta = document.getElementById('scriptQrSuccessMeta');
-    const qrSuccessCountdown = document.getElementById('scriptQrSuccessCountdown');
+    const qrSuccessProduct = document.getElementById('scriptSuccessProduct');
+    const qrSuccessPlan = document.getElementById('scriptSuccessPlan');
+    const qrSuccessDelivery = document.getElementById('scriptQrSuccessDelivery');
+    const qrDownloadBtn = document.getElementById('scriptQrDownloadBtn');
+    const qrWhatsappBtn = document.getElementById('scriptQrWhatsappBtn');
+    const qrDoneBtn = document.getElementById('scriptQrDoneBtn');
     const qrRefreshBtn = document.getElementById('scriptQrRefreshBtn');
     const copyOrderIdBtn = document.getElementById('scriptCopyOrderIdBtn');
     const qrAmtEl = document.getElementById('scriptQrAmount');
     const qrOrderIdEl = document.getElementById('scriptQrOrderId');
     const qrStatusBox = document.getElementById('scriptQrStatusBox');
     const qrTimerEl = document.getElementById('scriptQrTimer');
-    const qrIntentBtn = document.getElementById('scriptQrUpiIntentBtn');
 
     if (copyOrderIdBtn) {
       copyOrderIdBtn.addEventListener('click', async () => {
@@ -594,7 +598,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (qrImgWrap) qrImgWrap.classList.add('hidden');
       if (qrExpireNote) qrExpireNote.classList.add('hidden');
       if (qrImgEl) qrImgEl.src = '';
-      if (qrIntentBtn) qrIntentBtn.classList.add('hidden');
       if (qrExpiredBox) qrExpiredBox.classList.remove('hidden');
       if (qrStatusBox) {
         qrStatusBox.className = 'rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 text-xs font-semibold text-red-700';
@@ -619,7 +622,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (qrExpiredBox) qrExpiredBox.classList.add('hidden');
       if (qrSuccessBox) qrSuccessBox.classList.add('hidden');
       if (qrStatusBox) qrStatusBox.classList.remove('hidden');
-      if (qrIntentBtn) qrIntentBtn.classList.remove('hidden');
       if (payGetBtn) { payGetBtn.disabled = false; }
       if (payGetText) { payGetText.textContent = 'Pay & Get'; }
     };
@@ -730,6 +732,13 @@ document.addEventListener('DOMContentLoaded', () => {
       radio.addEventListener('change', updatePlanSelectionUI);
     });
 
+    if (qrDoneBtn) {
+      qrDoneBtn.addEventListener('click', () => {
+        closeScriptModal();
+        resetQrState();
+      });
+    }
+
     if (closeModalBtn) {
       closeModalBtn.addEventListener('click', closeScriptModal);
     }
@@ -827,11 +836,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (qrExpiredBox) qrExpiredBox.classList.add('hidden');
             if (qrSuccessBox) qrSuccessBox.classList.add('hidden');
             if (qrStatusBox) qrStatusBox.classList.remove('hidden');
-            if (qrIntentBtn) qrIntentBtn.classList.remove('hidden');
             if (qrImgEl) qrImgEl.src = data.payment.qrImage;
             if (qrAmtEl) qrAmtEl.textContent = '₹' + data.payment.amount;
             if (qrOrderIdEl) qrOrderIdEl.textContent = 'Order ID: ' + data.payment.orderId;
-            if (qrIntentBtn) qrIntentBtn.href = data.payment.upiUrl;
             if (qrStatusBox) {
               qrStatusBox.className = 'rounded-xl bg-blue-50 border border-blue-200 px-4 py-2.5 text-xs font-semibold text-blue-700';
               qrStatusBox.textContent = 'Waiting for payment confirmation...';
@@ -869,27 +876,44 @@ document.addEventListener('DOMContentLoaded', () => {
                   if (qrExpireNote) qrExpireNote.classList.add('hidden');
                   if (qrImgEl) qrImgEl.src = '';
                   if (qrExpiredBox) qrExpiredBox.classList.add('hidden');
-                  if (qrIntentBtn) qrIntentBtn.classList.add('hidden');
                   if (qrStatusBox) qrStatusBox.classList.add('hidden');
-                  if (qrSuccessMeta) {
-                    qrSuccessMeta.textContent = 'UTR: ' + (st.utr || 'UPI') + ' • Amount: ₹' + data.payment.amount;
-                  }
-                  if (qrSuccessBox) qrSuccessBox.classList.remove('hidden');
 
-                  let closeSecs = 3;
-                  if (qrSuccessCountdown) {
-                    qrSuccessCountdown.textContent = `This popup will close automatically in ${closeSecs}s`;
+                  if (qrSuccessProduct) qrSuccessProduct.textContent = activeItem.title || 'Script';
+                  if (qrSuccessPlan) qrSuccessPlan.textContent = selectedPlan;
+                  if (qrSuccessMeta) {
+                    qrSuccessMeta.textContent = 'Order: ' + (st.orderId || data.payment.orderId) + ' • UTR: ' + (st.utr || 'UPI') + ' • ₹' + data.payment.amount;
                   }
-                  successCountdownInterval = setInterval(() => {
-                    closeSecs--;
-                    if (closeSecs > 0 && qrSuccessCountdown) {
-                      qrSuccessCountdown.textContent = `This popup will close automatically in ${closeSecs}s`;
+
+                  const isPermanentPlan = String(selectedPlan || '').toLowerCase() === 'permanent';
+                  if (qrSuccessDelivery) {
+                    if (isPermanentPlan) {
+                      qrSuccessDelivery.textContent = `Your Permanent license package (.zip) is being sent to ${email} (check your inbox or spam folder). You can also download it directly below.`;
+                    } else {
+                      qrSuccessDelivery.textContent = `Your ${selectedPlan} license is confirmed! Our team will send your access & setup instructions on WhatsApp (${whatsapp}) and Email (${email}) shortly.`;
                     }
-                  }, 1000);
-                  successCloseTimer = setTimeout(() => {
-                    closeScriptModal();
-                    resetQrState();
-                  }, 3000);
+                  }
+
+                  if (qrDownloadBtn) {
+                    if (isPermanentPlan && st.downloadUrl) {
+                      qrDownloadBtn.href = st.downloadUrl;
+                      qrDownloadBtn.classList.remove('hidden');
+                    } else {
+                      qrDownloadBtn.href = '#';
+                      qrDownloadBtn.classList.add('hidden');
+                    }
+                  }
+
+                  if (qrWhatsappBtn) {
+                    if (waNum) {
+                      const waText = `Hi Pawan, my payment is verified!\nOrder ID: ${st.orderId || data.payment.orderId}\nProduct: ${activeItem.title}\nPlan: ${selectedPlan}\nUTR: ${st.utr || 'UPI'}\nEmail: ${email}`;
+                      qrWhatsappBtn.href = `https://wa.me/${waNum}?text=${encodeURIComponent(waText)}`;
+                      qrWhatsappBtn.classList.remove('hidden');
+                    } else {
+                      qrWhatsappBtn.classList.add('hidden');
+                    }
+                  }
+
+                  if (qrSuccessBox) qrSuccessBox.classList.remove('hidden');
                 } else if (st.status === 'expired') {
                   showQrExpiredState();
                 }

@@ -2,6 +2,7 @@ import express from 'express';
 import session from 'express-session';
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import helmet from 'helmet';
@@ -103,7 +104,7 @@ const uploadZip = multer({
 });
 
 async function deliverPermanentOrderZip(order) {
-  if (!order || order.zipEmailed) return;
+  if (!order) return;
   if (String(order.plan || '').trim().toLowerCase() !== 'permanent') return;
 
   try {
@@ -111,14 +112,24 @@ async function deliverPermanentOrderZip(order) {
     const product = (marketplace || []).find(
       (m) => (order.scriptId && String(m.id) === String(order.scriptId)) || m.title === order.scriptTitle
     );
-    if (!product || !product.zipFilePath) return;
+    if (!product || !product.zipFilePath || !fs.existsSync(product.zipFilePath)) return;
 
-    const result = await sendPermanentZipEmail({ order, product, siteSettings });
-    if (result && result.sent) {
-      await updateOrderStatus(order.id, order.status || 'paid', {
-        zipEmailed: true,
-        zipEmailedAt: new Date().toLocaleString()
-      });
+    const updates = {};
+    if (!order.downloadToken) {
+      updates.downloadToken = crypto.randomBytes(24).toString('hex');
+      updates.downloadExpiresAt = Date.now() + 24 * 60 * 60 * 1000;
+    }
+
+    if (!order.zipEmailed) {
+      const result = await sendPermanentZipEmail({ order, product, siteSettings });
+      if (result && result.sent) {
+        updates.zipEmailed = true;
+        updates.zipEmailedAt = new Date().toLocaleString();
+      }
+    }
+
+    if (Object.keys(updates).length > 0) {
+      await updateOrderStatus(order.id, order.status || 'paid', updates);
     }
   } catch (err) {
     console.error('[Mailer Delivery Error]:', err.message);
@@ -708,15 +719,89 @@ app.get('/api/orders/:id/status', async (req, res) => {
     if (currentStatus === 'pending' && createdMs > 0 && (Date.now() - createdMs) >= 180000) {
       currentStatus = 'expired';
     }
+
+    let downloadUrl = null;
+    const isPaid = currentStatus === 'paid' || currentStatus === 'delivered';
+    const isPermanent = String(order.plan || '').trim().toLowerCase() === 'permanent';
+    if (isPaid && isPermanent) {
+      const marketplace = await getMarketplace();
+      const product = (marketplace || []).find(
+        (m) => (order.scriptId && String(m.id) === String(order.scriptId)) || m.title === order.scriptTitle
+      );
+      if (product && product.zipFilePath && fs.existsSync(product.zipFilePath)) {
+        let token = order.downloadToken;
+        let expiresAt = Number(order.downloadExpiresAt || 0);
+        if (!token || !expiresAt || Date.now() >= expiresAt) {
+          token = crypto.randomBytes(24).toString('hex');
+          expiresAt = Date.now() + 24 * 60 * 60 * 1000;
+          await updateOrderStatus(order.id, currentStatus, { downloadToken: token, downloadExpiresAt: expiresAt });
+        }
+        downloadUrl = `/api/orders/${encodeURIComponent(order.id)}/download?token=${encodeURIComponent(token)}`;
+      }
+    }
+
     return res.json({
       status: currentStatus,
       orderId: order.id,
       amount: order.payableAmount || order.price,
       utr: order.utr || null,
-      paidAt: order.paidAt || null
+      paidAt: order.paidAt || null,
+      zipEmailed: Boolean(order.zipEmailed),
+      downloadUrl
     });
   } catch (err) {
     return res.status(500).json({ status: 'error', message: 'Status check failed' });
+  }
+});
+
+// 7c-bis. Secure Tokenized ZIP Download for Paid Permanent Orders
+app.get('/api/orders/:id/download', async (req, res) => {
+  try {
+    const token = typeof req.query.token === 'string' ? req.query.token.trim() : '';
+    if (!token || token.length < 32 || token.length > 128) {
+      return res.status(403).send('Forbidden: Invalid download token.');
+    }
+
+    const order = await getOrderById(req.params.id);
+    if (!order) {
+      return res.status(404).send('Order not found.');
+    }
+
+    const isPaid = order.status === 'paid' || order.status === 'delivered';
+    const isPermanent = String(order.plan || '').trim().toLowerCase() === 'permanent';
+    if (!isPaid || !isPermanent || !order.downloadToken) {
+      return res.status(403).send('Forbidden: Download not authorized for this order.');
+    }
+
+    if (order.downloadExpiresAt && Date.now() > Number(order.downloadExpiresAt)) {
+      return res.status(410).send('Download link has expired. Please contact support or check your email.');
+    }
+
+    const expectedBuf = Buffer.from(String(order.downloadToken), 'utf8');
+    const providedBuf = Buffer.from(token, 'utf8');
+    if (expectedBuf.length !== providedBuf.length || !crypto.timingSafeEqual(expectedBuf, providedBuf)) {
+      return res.status(403).send('Forbidden: Token mismatch.');
+    }
+
+    const marketplace = await getMarketplace();
+    const product = (marketplace || []).find(
+      (m) => (order.scriptId && String(m.id) === String(order.scriptId)) || m.title === order.scriptTitle
+    );
+    if (!product || !product.zipFilePath) {
+      return res.status(404).send('Product package not found.');
+    }
+
+    const resolvedZip = path.resolve(product.zipFilePath);
+    const resolvedBase = path.resolve(ZIP_UPLOAD_DIR);
+    if (!resolvedZip.startsWith(resolvedBase + path.sep) || !fs.existsSync(resolvedZip)) {
+      return res.status(404).send('Package file unavailable.');
+    }
+
+    const safeFilename = path.basename(product.zipFileName || 'package.zip').replace(/[^a-zA-Z0-9._-]+/g, '_');
+    return res.download(resolvedZip, safeFilename);
+  } catch (err) {
+    console.error('[Secure Download Error]:', err.message);
+    return res.status(500).send('Download failed.');
   }
 });
 
