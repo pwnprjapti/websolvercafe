@@ -640,11 +640,34 @@ document.addEventListener('DOMContentLoaded', () => {
       const threeMonthNum = Math.round((baseNum * 2.2) / 100) * 100 - 1;
       const permanentNum = Math.round((baseNum * 4) / 100) * 100 - 1;
 
+      const has1M = Boolean(item.price && String(item.price).trim());
+      const has3M = Boolean(item.price3Months && String(item.price3Months).trim());
+      const hasPerm = Boolean(item.pricePermanent && String(item.pricePermanent).trim());
+      const useAutoFallback = !item.customPlansConfigured && has1M && !has3M && !hasPerm;
+
       activePlanPrices = {
-        '1 Month': item.price || formatInr(baseNum),
-        '3 Months': formatInr(Math.max(baseNum + 500, threeMonthNum)),
-        'Permanent': formatInr(Math.max(baseNum + 1500, permanentNum)),
+        '1 Month': has1M ? String(item.price).trim() : '',
+        '3 Months': has3M ? String(item.price3Months).trim() : (useAutoFallback ? formatInr(Math.max(baseNum + 500, threeMonthNum)) : ''),
+        'Permanent': hasPerm ? String(item.pricePermanent).trim() : (useAutoFallback ? formatInr(Math.max(baseNum + 1500, permanentNum)) : ''),
       };
+
+      const planVisibility = {
+        '1 Month': Boolean(activePlanPrices['1 Month']),
+        '3 Months': Boolean(activePlanPrices['3 Months']),
+        'Permanent': Boolean(activePlanPrices['Permanent']),
+      };
+
+      let firstVisibleRadio = null;
+      planOptions.forEach((label) => {
+        const input = label.querySelector('input[name="scriptPlan"]');
+        const planName = input ? input.value : '';
+        const isVisible = Boolean(planVisibility[planName]);
+        label.classList.toggle('hidden', !isVisible);
+        if (input) {
+          input.disabled = !isVisible;
+          if (isVisible && !firstVisibleRadio) firstVisibleRadio = input;
+        }
+      });
 
       if (modalCategory) modalCategory.textContent = item.categoryLabel || 'Script';
       if (modalMeta) modalMeta.textContent = `${item.version || 'v1.0'} • ${item.license || 'Commercial License'}`;
@@ -678,7 +701,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (price3MonthsEl) price3MonthsEl.textContent = activePlanPrices['3 Months'];
       if (pricePermanentEl) pricePermanentEl.textContent = activePlanPrices['Permanent'];
 
-      if (planRadios[0]) planRadios[0].checked = true;
+      if (firstVisibleRadio) firstVisibleRadio.checked = true;
+      else if (planRadios[0]) planRadios[0].checked = true;
       clearAllFieldErrors();
       updatePlanSelectionUI();
 

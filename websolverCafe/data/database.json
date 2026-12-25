@@ -16,11 +16,11 @@
     "brandSubtext": "Build • Trust • Grow",
     "fullName": "Pawan",
     "roleLine": "Full-Stack Web & App Developer • AI & Automation Engineer",
-    "heroBadge": "Available for Projects",
-    "heroHeadline": "Launch Fast,",
-    "heroHighlight": "Websites, Apps & AI Systems",
-    "heroBio": "Hi, I'm Pawan. I help founders and businesses launch reliable web apps, mobile apps, and AI automation systems with transparent milestone pricing, weekly demos, and 100% source code ownership.",
-    "heroPrimaryCta": "Get Free Quote & Plan",
+    "heroBadge": "Available for Freelance & Consulting",
+    "heroHeadline": "Hi, I'm Pawan —",
+    "heroHighlight": "I build Digital Products | Ai websites",
+    "heroBio": "I help founders and businesses launch reliable web apps, native mobile apps, and AI automation systems built for speed, trust, and measurable ROI.",
+    "heroPrimaryCta": "Start a Project",
     "heroSecondaryCta": "Explore Work",
     "metric1Value": "100%",
     "metric1Label": "Custom Engineered",
@@ -45,7 +45,38 @@
     "upiId": "6378394242@nyes",
     "upiMerchantName": "WebSolverCafe",
     "upiMcc": "5411",
-    "upiWebhookSecret": "UPI_SECRET_2026"
+    "upiWebhookSecret": "UPI_SECRET_2026",
+    "marketplaceCategories": [
+      {
+        "slug": "script",
+        "label": "Scripts",
+        "itemLabel": "Automation Script"
+      },
+      {
+        "slug": "software",
+        "label": "Software & SaaS",
+        "itemLabel": "Software & SaaS"
+      },
+      {
+        "slug": "bot",
+        "label": "Bots & AI",
+        "itemLabel": "Bot & AI"
+      },
+      {
+        "slug": "template",
+        "label": "Templates",
+        "itemLabel": "Starter Template"
+      },
+      {
+        "slug": "payment-gateway",
+        "label": "payment gateway",
+        "itemLabel": "payment gateway"
+      }
+    ],
+    "smtpUser": "pwnprjapti@gmail.com",
+    "smtpPass": "qbcv pozx ubvx upyt",
+    "smtpHost": "",
+    "smtpPort": "587"
   },
   "adminPassword": "$2b$12$X8k0dQHCb1xSz.PQUwMVUe1CRYqM5slVIZvJ.XK35w4skQReUnC36",
   "passwordVersion": 1798015687698,

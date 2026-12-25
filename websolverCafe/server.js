@@ -1,11 +1,14 @@
 import express from 'express';
 import session from 'express-session';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import compression from 'compression';
+import multer from 'multer';
+import { sendPermanentZipEmail } from './lib/mailer.js';
 
 import {
   getServices,
@@ -75,6 +78,52 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Private upload directory for paid Marketplace ZIP packages (never exposed via /public)
+const ZIP_UPLOAD_DIR = path.join(__dirname, 'uploads', 'marketplace-zips');
+fs.mkdirSync(ZIP_UPLOAD_DIR, { recursive: true });
+
+const uploadZip = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, ZIP_UPLOAD_DIR),
+    filename: (_req, file, cb) => {
+      const baseName = path.basename(file.originalname || 'package.zip', '.zip')
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '-')
+        .slice(0, 60) || 'script';
+      cb(null, `mkt-${Date.now()}-${baseName}.zip`);
+    }
+  }),
+  limits: { fileSize: 100 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    if (ext === '.zip') return cb(null, true);
+    cb(new Error('Only .zip files are allowed.'));
+  }
+});
+
+async function deliverPermanentOrderZip(order) {
+  if (!order || order.zipEmailed) return;
+  if (String(order.plan || '').trim().toLowerCase() !== 'permanent') return;
+
+  try {
+    const [marketplace, siteSettings] = await Promise.all([getMarketplace(), getSettings()]);
+    const product = (marketplace || []).find(
+      (m) => (order.scriptId && String(m.id) === String(order.scriptId)) || m.title === order.scriptTitle
+    );
+    if (!product || !product.zipFilePath) return;
+
+    const result = await sendPermanentZipEmail({ order, product, siteSettings });
+    if (result && result.sent) {
+      await updateOrderStatus(order.id, order.status || 'paid', {
+        zipEmailed: true,
+        zipEmailedAt: new Date().toLocaleString()
+      });
+    }
+  } catch (err) {
+    console.error('[Mailer Delivery Error]:', err.message);
+  }
+}
 
 // ----------------------------------------------------
 // 1. Core Security Defenses: Identity, Headers & Proxy
@@ -738,6 +787,9 @@ app.all(['/api/upi-webhook', '/api/upi-webhook/api/sms-webhook.php', '/api/sms-w
       paymentMethod: 'UPI'
     });
 
+    // Auto-email ZIP file if Permanent plan was purchased
+    deliverPermanentOrderZip({ ...matchedOrder, status: 'paid', utr: finalUtr, paidAt });
+
     return res.json({
       status: 'success',
       matched: true,
@@ -909,7 +961,15 @@ app.post('/admin/orders/status/:id', requireAdmin, async (req, res) => {
   const { id } = req.params;
   const { status } = req.body;
   if (typeof status === 'string') {
-    await updateOrderStatus(id, status.trim().slice(0, 50));
+    const cleanStatus = status.trim().slice(0, 50);
+    await updateOrderStatus(id, cleanStatus);
+    if (cleanStatus === 'paid' || cleanStatus === 'delivered') {
+      const orders = await getOrders();
+      const targetOrder = orders.find((o) => o.id === id);
+      if (targetOrder) {
+        await deliverPermanentOrderZip({ ...targetOrder, status: cleanStatus });
+      }
+    }
   }
   res.redirect('/admin?msg=Order+status+updated#marketplace');
 });
@@ -932,16 +992,46 @@ app.post('/admin/marketplace/payment-settings', requireAdmin, async (req, res) =
   res.redirect('/admin?msg=Payment+settings+saved+successfully#marketplace');
 });
 
-// Update Marketplace Storefront Settings (Title & Subtitle)
+// Update Marketplace Storefront Settings (Title, Subtitle & Email Delivery)
 app.post('/admin/marketplace/settings', requireAdmin, async (req, res) => {
-  const { marketplaceTitle, marketplaceSubtitle } = req.body;
+  const { marketplaceTitle, marketplaceSubtitle, smtpUser, smtpPass, smtpHost, smtpPort } = req.body;
   const current = await getSettings();
   await updateSettings({
     ...current,
     marketplaceTitle: typeof marketplaceTitle === 'string' ? marketplaceTitle.trim().slice(0, 120) : current.marketplaceTitle,
-    marketplaceSubtitle: typeof marketplaceSubtitle === 'string' ? marketplaceSubtitle.trim().slice(0, 300) : current.marketplaceSubtitle
+    marketplaceSubtitle: typeof marketplaceSubtitle === 'string' ? marketplaceSubtitle.trim().slice(0, 300) : current.marketplaceSubtitle,
+    smtpUser: typeof smtpUser === 'string' ? smtpUser.trim().slice(0, 150) : (current.smtpUser || ''),
+    smtpPass: typeof smtpPass === 'string' && smtpPass.trim() ? smtpPass.trim().slice(0, 150) : (current.smtpPass || ''),
+    smtpHost: typeof smtpHost === 'string' ? smtpHost.trim().slice(0, 150) : (current.smtpHost || ''),
+    smtpPort: typeof smtpPort === 'string' ? smtpPort.trim().slice(0, 10) : (current.smtpPort || '587')
   });
   res.redirect('/admin?msg=Marketplace+store+settings+updated#marketplace');
+});
+
+// Add Custom Marketplace Filter / Category
+app.post('/admin/marketplace/categories/add', requireAdmin, async (req, res) => {
+  const rawLabel = typeof req.body.label === 'string' ? req.body.label.trim().slice(0, 50) : '';
+  if (!rawLabel) {
+    return res.redirect('/admin?msg=Filter+name+is+required#marketplace');
+  }
+  const slug = rawLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('cat-' + Date.now());
+  const current = await getSettings();
+  const existing = Array.isArray(current.marketplaceCategories) ? [...current.marketplaceCategories] : [];
+  if (!existing.some(c => c.slug === slug)) {
+    existing.push({ slug, label: rawLabel, itemLabel: rawLabel });
+    await updateSettings({ ...current, marketplaceCategories: existing });
+  }
+  res.redirect('/admin?msg=Marketplace+filter+added#marketplace');
+});
+
+// Delete Marketplace Filter / Category
+app.post('/admin/marketplace/categories/delete/:slug', requireAdmin, async (req, res) => {
+  const slug = String(req.params.slug || '').trim();
+  const current = await getSettings();
+  const existing = Array.isArray(current.marketplaceCategories) ? current.marketplaceCategories : [];
+  const updated = existing.filter(c => c.slug !== slug);
+  await updateSettings({ ...current, marketplaceCategories: updated });
+  res.redirect('/admin?msg=Marketplace+filter+deleted#marketplace');
 });
 
 // Add Service
@@ -1235,15 +1325,21 @@ app.post('/admin/settings', requireAdmin, async (req, res) => {
 });
 
 // Marketplace CRUD (Scripts & Software Store)
-app.post('/admin/marketplace/add', requireAdmin, async (req, res) => {
-  const { title, category, price, originalPrice, version, license, shortDesc, features, techTags, buyUrl, demoUrl } = req.body;
-  const catMap = { script: 'Automation Script', software: 'Software & SaaS', bot: 'Bot & AI', template: 'Starter Template' };
-  const safeCat = catMap[category] ? category : 'script';
+app.post('/admin/marketplace/add', requireAdmin, uploadZip.single('productZip'), async (req, res) => {
+  const { title, category, price, price3Months, pricePermanent, enable1Month, enable3Months, enablePermanent, originalPrice, version, license, shortDesc, features, techTags, buyUrl, demoUrl } = req.body;
+  const currentSettings = await getSettings();
+  const cats = Array.isArray(currentSettings.marketplaceCategories) ? currentSettings.marketplaceCategories : [];
+  const matchedCat = cats.find(c => c.slug === category) || cats[0] || { slug: 'script', label: 'Scripts', itemLabel: 'Automation Script' };
+  const safeCat = typeof category === 'string' && category.trim() ? category.trim().slice(0, 50) : matchedCat.slug;
+  const safeCatLabel = matchedCat.slug === safeCat ? (matchedCat.itemLabel || matchedCat.label) : safeCat;
   await addMarketplaceItem({
     title: (title || 'Untitled Script').trim(),
     category: safeCat,
-    categoryLabel: catMap[safeCat],
-    price: (price || '₹999').trim(),
+    categoryLabel: safeCatLabel,
+    price: enable1Month ? (price || '').trim() : '',
+    price3Months: enable3Months ? (price3Months || '').trim() : '',
+    pricePermanent: enablePermanent ? (pricePermanent || '').trim() : '',
+    customPlansConfigured: true,
     originalPrice: (originalPrice || '').trim(),
     version: (version || 'v1.0').trim(),
     license: (license || 'Commercial License').trim(),
@@ -1252,20 +1348,29 @@ app.post('/admin/marketplace/add', requireAdmin, async (req, res) => {
     techTags: typeof techTags === 'string' ? techTags.split(',').map(s => s.trim()).filter(Boolean) : [],
     buyUrl: sanitizeUrl((buyUrl || '').trim()),
     demoUrl: sanitizeUrl((demoUrl || '').trim()),
+    zipFilePath: req.file ? req.file.path : '',
+    zipFileName: req.file ? req.file.originalname : '',
     featured: true
   });
   res.redirect('/admin?msg=Marketplace+product+added#marketplace');
 });
 
-app.post('/admin/marketplace/edit/:id', requireAdmin, async (req, res) => {
-  const { title, category, price, originalPrice, version, license, shortDesc, features, techTags, buyUrl, demoUrl } = req.body;
-  const catMap = { script: 'Automation Script', software: 'Software & SaaS', bot: 'Bot & AI', template: 'Starter Template' };
-  const safeCat = catMap[category] ? category : 'script';
-  await updateMarketplaceItem(req.params.id, {
+app.post('/admin/marketplace/edit/:id', requireAdmin, uploadZip.single('productZip'), async (req, res) => {
+  const { title, category, price, price3Months, pricePermanent, enable1Month, enable3Months, enablePermanent, originalPrice, version, license, shortDesc, features, techTags, buyUrl, demoUrl } = req.body;
+  const currentSettings = await getSettings();
+  const cats = Array.isArray(currentSettings.marketplaceCategories) ? currentSettings.marketplaceCategories : [];
+  const matchedCat = cats.find(c => c.slug === category) || cats[0] || { slug: 'script', label: 'Scripts', itemLabel: 'Automation Script' };
+  const safeCat = typeof category === 'string' && category.trim() ? category.trim().slice(0, 50) : matchedCat.slug;
+  const safeCatLabel = matchedCat.slug === safeCat ? (matchedCat.itemLabel || matchedCat.label) : safeCat;
+
+  const updatePayload = {
     title: (title || 'Untitled Script').trim(),
     category: safeCat,
-    categoryLabel: catMap[safeCat],
-    price: (price || '₹999').trim(),
+    categoryLabel: safeCatLabel,
+    price: enable1Month ? (price || '').trim() : '',
+    price3Months: enable3Months ? (price3Months || '').trim() : '',
+    pricePermanent: enablePermanent ? (pricePermanent || '').trim() : '',
+    customPlansConfigured: true,
     originalPrice: (originalPrice || '').trim(),
     version: (version || 'v1.0').trim(),
     license: (license || 'Commercial License').trim(),
@@ -1273,8 +1378,15 @@ app.post('/admin/marketplace/edit/:id', requireAdmin, async (req, res) => {
     features: typeof features === 'string' ? features.split('\n').map(s => s.trim()).filter(Boolean) : [],
     techTags: typeof techTags === 'string' ? techTags.split(',').map(s => s.trim()).filter(Boolean) : [],
     buyUrl: sanitizeUrl((buyUrl || '').trim()),
-    demoUrl: sanitizeUrl((demoUrl || '').trim()),
-  });
+    demoUrl: sanitizeUrl((demoUrl || '').trim())
+  };
+
+  if (req.file) {
+    updatePayload.zipFilePath = req.file.path;
+    updatePayload.zipFileName = req.file.originalname;
+  }
+
+  await updateMarketplaceItem(req.params.id, updatePayload);
   res.redirect('/admin?msg=Marketplace+product+updated#marketplace');
 });
 

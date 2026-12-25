@@ -669,6 +669,12 @@ export async function getSettings() {
     heroHeadline: "Hi, I'm Pawan —",
     heroHighlight: 'I Engineer Digital Products',
     heroBio: 'I help founders and businesses launch reliable web apps, native mobile apps, and AI automation systems built for speed, trust, and measurable ROI.',
+    marketplaceCategories: [
+      { slug: 'script', label: 'Scripts', itemLabel: 'Automation Script' },
+      { slug: 'software', label: 'Software & SaaS', itemLabel: 'Software & SaaS' },
+      { slug: 'bot', label: 'Bots & AI', itemLabel: 'Bot & AI' },
+      { slug: 'template', label: 'Templates', itemLabel: 'Starter Template' }
+    ],
     heroPrimaryCta: 'Start a Project',
     heroSecondaryCta: 'Explore Work',
     metric1Value: '100%',
