@@ -545,6 +545,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentOrderIdValue = '';
     const orderFormWrap = document.getElementById('scriptOrderFormWrap');
     const qrPaymentView = document.getElementById('scriptQrPaymentView');
+    const qrPendingHeader = document.getElementById('scriptQrPendingHeader');
     const qrImgEl = document.getElementById('scriptQrImg');
     const qrImgWrap = document.getElementById('scriptQrImageWrap');
     const qrExpireNote = document.getElementById('scriptQrExpireNote');
@@ -619,6 +620,7 @@ document.addEventListener('DOMContentLoaded', () => {
       currentOrderIdValue = '';
       if (orderFormWrap) orderFormWrap.classList.remove('hidden');
       if (qrPaymentView) qrPaymentView.classList.add('hidden');
+      if (qrPendingHeader) qrPendingHeader.classList.remove('hidden');
       if (qrImgWrap) qrImgWrap.classList.remove('hidden');
       if (qrExpireNote) qrExpireNote.classList.remove('hidden');
       if (qrExpiredBox) qrExpiredBox.classList.add('hidden');
@@ -833,6 +835,7 @@ document.addEventListener('DOMContentLoaded', () => {
             currentOrderIdValue = data.payment.orderId || '';
             if (orderFormWrap) orderFormWrap.classList.add('hidden');
             if (qrPaymentView) qrPaymentView.classList.remove('hidden');
+            if (qrPendingHeader) qrPendingHeader.classList.remove('hidden');
             if (qrImgWrap) qrImgWrap.classList.remove('hidden');
             if (qrExpireNote) qrExpireNote.classList.remove('hidden');
             if (qrExpiredBox) qrExpiredBox.classList.add('hidden');
@@ -874,6 +877,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   clearSuccessTimers();
 
                   if (qrTimerEl) qrTimerEl.textContent = 'Verified';
+                  if (qrPendingHeader) qrPendingHeader.classList.add('hidden');
                   if (qrImgWrap) qrImgWrap.classList.add('hidden');
                   if (qrExpireNote) qrExpireNote.classList.add('hidden');
                   if (qrImgEl) qrImgEl.src = '';
