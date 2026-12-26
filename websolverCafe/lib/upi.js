@@ -25,16 +25,20 @@ export function generateUniquePayableAmount(baseAmount, existingOrders = []) {
   }
 }
 
-export function buildUpiPayload({ upiId, merchantName, amount, orderId, mcc = '5411' }) {
+export function buildUpiPayload({ upiId, merchantName, amount, orderId, mcc = '' }) {
   const formattedAmt = Number(amount).toFixed(2);
-  const upiUrl =
+  const cleanMcc = String(mcc || '').trim();
+  let upiUrl =
     'upi://pay?pa=' + encodeURIComponent(String(upiId).trim()) +
     '&pn=' + encodeURIComponent(String(merchantName || 'WebSolverCafe').trim()) +
     '&am=' + formattedAmt +
-    '&tr=' + encodeURIComponent(String(orderId)) +
     '&tn=' + encodeURIComponent(String(orderId)) +
-    '&mc=' + encodeURIComponent(String(mcc || '5411')) +
     '&cu=INR';
+
+  // Only include merchant-only mc/tr params when an explicit custom MCC is configured (avoids GPay rejections on personal VPAs)
+  if (cleanMcc && cleanMcc !== '5411') {
+    upiUrl += '&mc=' + encodeURIComponent(cleanMcc) + '&tr=' + encodeURIComponent(String(orderId));
+  }
 
   const qrImage =
     'https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=12&ecc=M&data=' +

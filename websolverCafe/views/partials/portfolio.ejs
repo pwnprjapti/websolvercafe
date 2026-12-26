@@ -6,20 +6,20 @@
         <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 mt-1">Featured Projects</h2>
       </div>
 
-      <div class="flex flex-wrap gap-2">
-        <button type="button" data-filter="all" class="portfolio-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white shadow-sm cursor-pointer">All Projects</button>
-        <button type="button" data-filter="web" class="portfolio-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-blue-300 hover:text-slate-900 cursor-pointer">Web Apps</button>
-        <button type="button" data-filter="mobile" class="portfolio-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-blue-300 hover:text-slate-900 cursor-pointer">Mobile Apps</button>
-        <button type="button" data-filter="ai" class="portfolio-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-blue-300 hover:text-slate-900 cursor-pointer">AI &amp; Automation</button>
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:flex-wrap md:overflow-visible md:pb-0">
+        <button type="button" data-filter="all" class="portfolio-filter-btn shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white shadow-sm cursor-pointer">All Projects</button>
+        <button type="button" data-filter="web" class="portfolio-filter-btn shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-blue-300 hover:text-slate-900 cursor-pointer">Web Apps</button>
+        <button type="button" data-filter="mobile" class="portfolio-filter-btn shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-blue-300 hover:text-slate-900 cursor-pointer">Mobile Apps</button>
+        <button type="button" data-filter="ai" class="portfolio-filter-btn shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-blue-300 hover:text-slate-900 cursor-pointer">AI &amp; Automation</button>
       </div>
     </div>
 
-    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div class="flex items-stretch gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 md:grid md:gap-6 md:grid-cols-2 lg:grid-cols-3 md:overflow-visible md:pb-0">
       <% portfolio.forEach(function(project) { %>
         <% const imgUrl = typeof safeUrl === 'function' ? safeUrl(project.image) : (project.image || ''); %>
-        <article class="portfolio-card surface-card group flex h-full flex-col rounded-2xl overflow-hidden scroll-reveal" data-category="<%= project.category === 'enterprise' ? 'web' : project.category %>">
+        <article class="portfolio-card surface-card group flex shrink-0 w-[84%] sm:w-[70%] snap-start self-stretch md:w-auto md:shrink md:h-full flex-col rounded-2xl overflow-hidden scroll-reveal" data-category="<%= project.category === 'enterprise' ? 'web' : project.category %>">
           <% if (imgUrl) { %>
-            <div class="relative h-48 w-full overflow-hidden bg-slate-100 border-b border-slate-200">
+            <div class="relative h-40 sm:h-48 w-full shrink-0 overflow-hidden bg-slate-100 border-b border-slate-200">
               <img
                 src="<%= imgUrl %>"
                 alt="<%= project.title %>"
@@ -31,37 +31,24 @@
               </span>
             </div>
           <% } else { %>
-            <div class="bg-gradient-to-r from-blue-50 to-sky-50 border-b border-blue-100 px-6 py-4 flex items-center justify-between">
+            <div class="shrink-0 bg-gradient-to-r from-blue-50 to-sky-50 border-b border-blue-100 px-4 sm:px-6 py-4 flex items-center justify-between">
               <span class="inline-flex items-center rounded-full bg-white border border-blue-200 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
                 <%= project.categoryLabel %>
               </span>
-              <span class="font-mono text-[11px] font-medium text-slate-500">
+              <span class="font-mono text-[11px] font-medium text-slate-500 truncate ml-2">
                 <%= project.client %>
               </span>
             </div>
           <% } %>
 
-          <div class="p-6 flex flex-col flex-1">
-            <% if (imgUrl) { %>
-              <div class="font-mono text-[11px] font-medium text-slate-500 mb-1"><%= project.client %></div>
+          <div class="p-4 sm:p-6 flex flex-col flex-1">
+            <% if (project.client) { %>
+              <div class="font-mono text-[11px] font-medium text-slate-500 mb-1 truncate"><%= project.client %></div>
             <% } %>
-            <h3 class="text-lg font-bold text-slate-900 mb-2"><%= project.title %></h3>
-            <p class="text-sm text-slate-600 leading-relaxed mb-4 flex-1"><%= project.description %></p>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-1.5 sm:mb-2 line-clamp-2"><%= project.title %></h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4 sm:mb-5 flex-1 line-clamp-3"><%= project.description %></p>
 
-            <% if (project.results) { %>
-              <div class="mb-4 rounded-xl bg-blue-50/70 border border-blue-100 px-3.5 py-2.5 flex items-start gap-2">
-                <svg class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m22 7-8.5 8.5-5-5L2 17"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 7h6v6"/></svg>
-                <span class="text-xs font-medium text-slate-700"><%= project.results %></span>
-              </div>
-            <% } %>
-
-            <div class="flex flex-wrap gap-1.5 mb-5">
-              <% (project.technologies || []).slice(0, 4).forEach(function(tech) { %>
-                <span class="rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700"><%= tech %></span>
-              <% }); %>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100">
+            <div class="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
               <%
                 const rawLink = project.liveUrl || project.playStoreUrl || '';
                 const safeProjectLink = typeof safeUrl === 'function' ? safeUrl(rawLink) : rawLink;
@@ -75,9 +62,14 @@
               <% } else { %>
                 <a href="/#contact" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-blue-600 transition-colors">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                  <span>Private Client System • Request Demo</span>
+                  <span>Private Client System</span>
                 </a>
               <% } %>
+
+              <a href="/portfolio/<%= encodeURIComponent(project.id) %>" class="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-600 transition-colors shrink-0">
+                <span>View Detail</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg>
+              </a>
             </div>
           </div>
         </article>

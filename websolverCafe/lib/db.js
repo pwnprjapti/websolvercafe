@@ -631,6 +631,54 @@ export async function getOrderById(id) {
   return (local.orders || []).find(o => o.id === id) || null;
 }
 
+export async function isUtrAlreadyUsed(utr) {
+  if (!utr) return false;
+  const cleanUtr = String(utr).trim();
+  if (!cleanUtr) return false;
+
+  if (isMongoConnected()) {
+    try {
+      const existing = await Order.findOne({
+        utr: cleanUtr,
+        status: { $in: ['paid', 'delivered'] }
+      }).lean();
+      return Boolean(existing);
+    } catch (e) {
+      console.error('[MongoDB] isUtrAlreadyUsed error:', e.message);
+    }
+  }
+
+  const local = getLocalDb();
+  return (local.orders || []).some(
+    (o) => String(o.utr || '').trim() === cleanUtr && (o.status === 'paid' || o.status === 'delivered')
+  );
+}
+
+export async function claimPendingOrderAsPaid(id, extra = {}) {
+  const updateFields = { status: 'paid', ...extra };
+  if (isMongoConnected()) {
+    try {
+      const updated = await Order.findOneAndUpdate(
+        { id, status: 'pending' },
+        { $set: updateFields },
+        { new: true }
+      ).lean();
+      return updated || null;
+    } catch (e) {
+      console.error('[MongoDB] claimPendingOrderAsPaid error:', e.message);
+      return null;
+    }
+  }
+
+  const local = getLocalDb();
+  if (!local.orders) local.orders = [];
+  const idx = local.orders.findIndex((o) => o.id === id && (o.status || 'pending') === 'pending');
+  if (idx === -1) return null;
+  local.orders[idx] = { ...local.orders[idx], ...updateFields };
+  saveLocalDb(local);
+  return local.orders[idx];
+}
+
 export async function deleteOrder(id) {
   if (isMongoConnected()) {
     try {

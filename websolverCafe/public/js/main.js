@@ -114,6 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 4b. Marketplace Category Filter & Search
   const mktBtns = document.querySelectorAll('.mkt-filter-btn');
   const mktCards = document.querySelectorAll('.mkt-card');
+  const mktSections = document.querySelectorAll('.mkt-cat-section');
   const mktSearch = document.getElementById('marketplaceSearchInput');
   let activeMktCat = 'all';
 
@@ -124,6 +125,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const searchAttr = card.getAttribute('data-mkt-search') || '';
       const searchMatch = !q || searchAttr.includes(q);
       card.style.display = catMatch && searchMatch ? 'flex' : 'none';
+    });
+
+    mktSections.forEach((sec) => {
+      const secCat = sec.getAttribute('data-mkt-section');
+      const secCatMatch = activeMktCat === 'all' || secCat === activeMktCat;
+      const hasVisibleCards = Array.from(sec.querySelectorAll('.mkt-card')).some(
+        (c) => c.style.display !== 'none'
+      );
+      sec.style.display = secCatMatch && hasVisibleCards ? '' : 'none';
     });
   };
 
@@ -441,15 +451,27 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 10. Marketplace Script Detail & Plan Selection Modal
+  // 10. Marketplace Script Detail & Plan Selection (Dedicated Checkout Page or Modal)
   const scriptModal = document.getElementById('scriptDetailModal');
+  const scriptCheckoutPage = document.getElementById('scriptCheckoutPage');
   const catalogDataEl = document.getElementById('marketplaceCatalogData');
-  if (scriptModal && catalogDataEl) {
+  const productDataEl = document.getElementById('marketplaceProductData');
+  if ((scriptModal && catalogDataEl) || (scriptCheckoutPage && productDataEl)) {
     let catalogItems = [];
-    try {
-      catalogItems = JSON.parse(catalogDataEl.textContent || '[]');
-    } catch {
-      catalogItems = [];
+    if (catalogDataEl) {
+      try {
+        catalogItems = JSON.parse(catalogDataEl.textContent || '[]');
+      } catch {
+        catalogItems = [];
+      }
+    }
+    let singlePageItem = null;
+    if (productDataEl) {
+      try {
+        singlePageItem = JSON.parse(productDataEl.textContent || 'null');
+      } catch {
+        singlePageItem = null;
+      }
     }
 
     const closeModalBtn = document.getElementById('closeScriptModal');
@@ -642,19 +664,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const openScriptModal = (item) => {
       resetQrState();
       activeItem = item;
-      const baseNum = parseNumericPrice(item.price);
-      const threeMonthNum = Math.round((baseNum * 2.2) / 100) * 100 - 1;
-      const permanentNum = Math.round((baseNum * 4) / 100) * 100 - 1;
 
       const has1M = Boolean(item.price && String(item.price).trim());
       const has3M = Boolean(item.price3Months && String(item.price3Months).trim());
       const hasPerm = Boolean(item.pricePermanent && String(item.pricePermanent).trim());
-      const useAutoFallback = !item.customPlansConfigured && has1M && !has3M && !hasPerm;
 
       activePlanPrices = {
         '1 Month': has1M ? String(item.price).trim() : '',
-        '3 Months': has3M ? String(item.price3Months).trim() : (useAutoFallback ? formatInr(Math.max(baseNum + 500, threeMonthNum)) : ''),
-        'Permanent': hasPerm ? String(item.pricePermanent).trim() : (useAutoFallback ? formatInr(Math.max(baseNum + 1500, permanentNum)) : ''),
+        '3 Months': has3M ? String(item.price3Months).trim() : '',
+        'Permanent': hasPerm ? String(item.pricePermanent).trim() : '',
       };
 
       const planVisibility = {
@@ -712,17 +730,25 @@ document.addEventListener('DOMContentLoaded', () => {
       clearAllFieldErrors();
       updatePlanSelectionUI();
 
-      scriptModal.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
+      if (scriptModal) {
+        scriptModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
     };
 
     const closeScriptModal = () => {
       clearSuccessTimers();
       if (qrPollInterval) { clearInterval(qrPollInterval); qrPollInterval = null; }
       if (qrTimerInterval) { clearInterval(qrTimerInterval); qrTimerInterval = null; }
-      scriptModal.classList.add('hidden');
+      if (scriptModal) {
+        scriptModal.classList.add('hidden');
+      }
       document.body.style.overflow = '';
     };
+
+    if (singlePageItem) {
+      openScriptModal(singlePageItem);
+    }
 
     document.querySelectorAll('.mkt-open-modal').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -747,12 +773,14 @@ document.addEventListener('DOMContentLoaded', () => {
       closeModalBtn.addEventListener('click', closeScriptModal);
     }
 
-    scriptModal.addEventListener('click', (e) => {
-      if (e.target === scriptModal) closeScriptModal();
-    });
+    if (scriptModal) {
+      scriptModal.addEventListener('click', (e) => {
+        if (e.target === scriptModal) closeScriptModal();
+      });
+    }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !scriptModal.classList.contains('hidden')) {
+      if (e.key === 'Escape' && scriptModal && !scriptModal.classList.contains('hidden')) {
         closeScriptModal();
       }
     });

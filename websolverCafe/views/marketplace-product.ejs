@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <%- include('partials/head') %>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
+  <%- include('partials/navbar') %>
+
+  <% const mktWaNum = (siteSettings.whatsappNumber || '').replace(/[^0-9]/g, ''); %>
+  <script id="marketplaceProductData" type="application/json"><%- JSON.stringify(item).replace(/</g, '\\u003c') %></script>
+
+  <main id="scriptCheckoutPage" class="min-h-screen py-5 sm:py-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-5">
+      <!-- Breadcrumb -->
+      <div class="mb-4 sm:mb-6">
+        <a href="/marketplace" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-blue-600 hover:text-blue-700 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"/></svg>
+          <span>Back to Marketplace</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <!-- Left 7 Columns: Complete Script / Product Details -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 shadow-sm overflow-hidden">
+            <!-- Top Product Banner -->
+            <div class="bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-700 p-5 sm:p-7 text-white">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center rounded-full bg-white/15 border border-white/25 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider">
+                  <%= item.categoryLabel || 'Script' %>
+                </span>
+                <span class="font-mono text-[11px] text-blue-100">
+                  <%= item.version || 'v1.0' %> • <%= item.license || 'Commercial License' %>
+                </span>
+              </div>
+              <h1 class="text-xl sm:text-3xl font-extrabold leading-snug text-white">
+                <%= item.title %>
+              </h1>
+              <% if (item.demoUrl) { %>
+                <div class="mt-4">
+                  <a href="<%= item.demoUrl %>" target="_blank" rel="noreferrer" class="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 px-3.5 py-2 text-xs font-bold text-white transition-colors">
+                    <span>View Live Demo</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                  </a>
+                </div>
+              <% } %>
+            </div>
+
+            <!-- Description, Features & Tech Stack -->
+            <div class="p-5 sm:p-7 space-y-5">
+              <div>
+                <h2 class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">What This Script Does</h2>
+                <p class="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
+                  <%= item.shortDesc %>
+                </p>
+              </div>
+
+              <% if (item.features && item.features.length > 0) { %>
+                <div class="pt-4 border-t border-slate-100">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Key Features Included</h3>
+                  <ul class="space-y-2.5">
+                    <% item.features.forEach(function(feat) { %>
+                      <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
+                        <span class="w-5 h-5 rounded-full bg-blue-50 border border-blue-200 text-blue-600 inline-flex items-center justify-center shrink-0 mt-0.5">
+                          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></svg>
+                        </span>
+                        <span><%= feat %></span>
+                      </li>
+                    <% }); %>
+                  </ul>
+                </div>
+              <% } %>
+
+              <% if (item.techTags && item.techTags.length > 0) { %>
+                <div class="pt-4 border-t border-slate-100">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Tech Stack</h3>
+                  <div class="flex flex-wrap gap-2">
+                    <% item.techTags.forEach(function(tech) { %>
+                      <span class="rounded-lg bg-slate-100 border border-slate-200/80 px-3 py-1 text-xs font-semibold text-slate-700"><%= tech %></span>
+                    <% }); %>
+                  </div>
+                </div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 Columns: Buyer Details, License Plans & Live UPI Payment -->
+        <div class="lg:col-span-5 lg:sticky lg:top-20">
+          <div class="rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 shadow-md p-5 sm:p-6 space-y-5">
+            <div id="scriptOrderFormWrap" class="space-y-5">
+              <!-- Buyer Details -->
+              <div class="space-y-2.5">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-700">Your Details</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label for="scriptBuyerName" class="block text-[11px] font-semibold text-slate-600 mb-1">Full Name *</label>
+                    <input
+                      type="text"
+                      id="scriptBuyerName"
+                      placeholder="Enter your name"
+                      class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+                    />
+                    <p id="scriptBuyerNameError" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+                  </div>
+                  <div>
+                    <label for="scriptBuyerEmail" class="block text-[11px] font-semibold text-slate-600 mb-1">Email Address *</label>
+                    <input
+                      type="email"
+                      id="scriptBuyerEmail"
+                      placeholder="you@example.com"
+                      class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+                    />
+                    <p id="scriptBuyerEmailError" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+                  </div>
+                  <div>
+                    <label for="scriptBuyerPhone" class="block text-[11px] font-semibold text-slate-600 mb-1">Phone Number *</label>
+                    <input
+                      type="tel"
+                      id="scriptBuyerPhone"
+                      placeholder="+91 98765 43210"
+                      class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+                    />
+                    <p id="scriptBuyerPhoneError" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+                  </div>
+                  <div>
+                    <label for="scriptBuyerWhatsapp" class="block text-[11px] font-semibold text-slate-600 mb-1">WhatsApp Number *</label>
+                    <input
+                      type="tel"
+                      id="scriptBuyerWhatsapp"
+                      placeholder="+91 98765 43210"
+                      class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+                    />
+                    <p id="scriptBuyerWhatsappError" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3 Plan Radio Options (Strictly Dynamic from Admin Panel) -->
+              <%
+                const p1M = (item.price || '').trim();
+                const p3M = (item.price3Months || '').trim();
+                const pPerm = (item.pricePermanent || '').trim();
+                const availablePlans = [
+                  p1M ? { value: '1 Month', desc: '1 month access & updates', price: p1M } : null,
+                  p3M ? { value: '3 Months', desc: '3 months priority support', price: p3M } : null,
+                  pPerm ? { value: 'Permanent', desc: 'Lifetime full source code', price: pPerm } : null
+                ].filter(Boolean);
+                const firstPlan = availablePlans[0] || { value: '1 Month', price: '' };
+              %>
+              <div class="space-y-2.5">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-700">Select License Plan</div>
+
+                <div class="grid grid-cols-1 gap-2" id="scriptPlanOptions">
+                  <label class="script-plan-option <%= p1M ? '' : 'hidden ' %>flex items-center justify-between gap-3 rounded-xl <%= firstPlan.value === '1 Month' ? 'border-2 border-blue-600 bg-blue-50/50' : 'border border-slate-200 hover:border-blue-300 bg-white' %> px-3.5 py-2.5 cursor-pointer transition-all">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <input type="radio" name="scriptPlan" value="1 Month" <%= firstPlan.value === '1 Month' ? 'checked' : '' %> <%= p1M ? '' : 'disabled' %> class="w-4 h-4 text-blue-600 accent-blue-600 shrink-0" />
+                      <div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-900">1 Month</div>
+                        <div class="text-[11px] text-slate-500">1 month access &amp; updates</div>
+                      </div>
+                    </div>
+                    <span id="planPrice1Month" class="text-sm sm:text-base font-extrabold text-slate-900 shrink-0"><%= p1M %></span>
+                  </label>
+
+                  <label class="script-plan-option <%= p3M ? '' : 'hidden ' %>flex items-center justify-between gap-3 rounded-xl <%= firstPlan.value === '3 Months' ? 'border-2 border-blue-600 bg-blue-50/50' : 'border border-slate-200 hover:border-blue-300 bg-white' %> px-3.5 py-2.5 cursor-pointer transition-all">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <input type="radio" name="scriptPlan" value="3 Months" <%= firstPlan.value === '3 Months' ? 'checked' : '' %> <%= p3M ? '' : 'disabled' %> class="w-4 h-4 text-blue-600 accent-blue-600 shrink-0" />
+                      <div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-900">3 Months</div>
+                        <div class="text-[11px] text-slate-500">3 months priority support</div>
+                      </div>
+                    </div>
+                    <span id="planPrice3Months" class="text-sm sm:text-base font-extrabold text-slate-900 shrink-0"><%= p3M %></span>
+                  </label>
+
+                  <label class="script-plan-option <%= pPerm ? '' : 'hidden ' %>flex items-center justify-between gap-3 rounded-xl <%= firstPlan.value === 'Permanent' ? 'border-2 border-blue-600 bg-blue-50/50' : 'border border-slate-200 hover:border-blue-300 bg-white' %> px-3.5 py-2.5 cursor-pointer transition-all">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <input type="radio" name="scriptPlan" value="Permanent" <%= firstPlan.value === 'Permanent' ? 'checked' : '' %> <%= pPerm ? '' : 'disabled' %> class="w-4 h-4 text-blue-600 accent-blue-600 shrink-0" />
+                      <div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-900">Permanent</div>
+                        <div class="text-[11px] text-slate-500">Lifetime full source code</div>
+                      </div>
+                    </div>
+                    <span id="planPricePermanent" class="text-sm sm:text-base font-extrabold text-blue-600 shrink-0"><%= pPerm %></span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Pay & Get Button -->
+              <button
+                type="button"
+                id="scriptPayGetBtn"
+                data-wa="<%= mktWaNum %>"
+                class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-5 py-3 text-sm font-bold text-white shadow-md shadow-blue-600/20 transition-colors cursor-pointer"
+              >
+                <span id="scriptPayGetText"><%= firstPlan.price ? ('Pay & Get • ' + firstPlan.price + ' (' + firstPlan.value + ')') : 'Pay & Get' %></span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7 7 7-7 7"/></svg>
+              </button>
+            </div>
+
+            <!-- Live UPI QR Payment View (shown after clicking Pay & Get) -->
+            <div id="scriptQrPaymentView" class="hidden space-y-4 text-center rounded-2xl bg-slate-50 border border-emerald-200 p-4 sm:p-5">
+              <div id="scriptQrPendingHeader" class="space-y-4">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">Scan &amp; Pay via UPI</span>
+                  <span id="scriptQrTimer" class="font-mono font-bold text-slate-700 bg-white border border-slate-200 px-2.5 py-1 rounded-full">03:00</span>
+                </div>
+
+                <div>
+                  <div class="text-xs text-slate-500">Exact Payable Amount</div>
+                  <div id="scriptQrAmount" class="text-2xl font-extrabold text-slate-900 mt-0.5">₹0.00</div>
+                  <div class="mt-2 inline-flex items-center gap-2 rounded-lg bg-white border border-slate-200 px-3 py-1">
+                    <span id="scriptQrOrderId" class="text-[11px] font-mono font-semibold text-slate-600"></span>
+                    <button type="button" id="scriptCopyOrderIdBtn" class="text-[10px] font-bold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded cursor-pointer transition-colors">
+                      Copy
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="scriptQrImageWrap" class="inline-block bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <img id="scriptQrImg" src="" alt="UPI Payment QR" class="w-52 h-52 mx-auto block" />
+              </div>
+              <p id="scriptQrExpireNote" class="text-xs font-semibold text-amber-700">
+                Make payment before expiration of QR code
+              </p>
+
+              <div id="scriptQrExpiredBox" class="hidden rounded-2xl bg-red-50 border border-red-200 p-5 space-y-3">
+                <div class="text-sm font-bold text-red-700">QR Code Expired</div>
+                <p class="text-xs text-red-600">This 3-minute payment session has expired. Do not pay on the old QR.</p>
+                <button type="button" id="scriptQrRefreshBtn" class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2.5 text-xs font-bold text-white cursor-pointer transition-colors">
+                  ↻ Generate New QR Code
+                </button>
+              </div>
+
+              <div id="scriptQrSuccessBox" class="hidden rounded-2xl bg-white border border-slate-200 shadow-lg overflow-hidden text-left">
+                <!-- Emerald Receipt Header -->
+                <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-3.5 text-white flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-full bg-white/20 border border-white/30 flex items-center justify-center shrink-0">
+                      <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></svg>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-xs sm:text-sm font-extrabold leading-tight truncate">Payment Verified</div>
+                      <div class="text-[10px] sm:text-[11px] text-emerald-100 leading-tight">Order confirmed &amp; recorded</div>
+                    </div>
+                  </div>
+                  <span class="rounded-full bg-white/20 border border-white/30 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0">
+                    Paid
+                  </span>
+                </div>
+
+                <div class="p-4 space-y-3.5">
+                  <!-- Product & Plan Summary -->
+                  <div class="pb-3 border-b border-dashed border-slate-200 space-y-2.5">
+                    <div>
+                      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Product</div>
+                      <div id="scriptSuccessProduct" class="text-xs sm:text-sm font-bold text-slate-900 leading-snug mt-0.5"></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                      <div class="rounded-xl bg-blue-50/70 border border-blue-100 px-3 py-2">
+                        <div class="text-[10px] font-semibold text-blue-600 uppercase">License Plan</div>
+                        <div id="scriptSuccessPlan" class="text-xs font-extrabold text-slate-900 mt-0.5"></div>
+                      </div>
+                      <div class="rounded-xl bg-emerald-50/70 border border-emerald-100 px-3 py-2">
+                        <div class="text-[10px] font-semibold text-emerald-700 uppercase">Amount Paid</div>
+                        <div id="scriptSuccessAmount" class="text-xs font-extrabold text-emerald-700 mt-0.5"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Transaction Reference Grid -->
+                  <div class="grid grid-cols-2 gap-2">
+                    <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-2.5 py-2 min-w-0">
+                      <div class="text-[10px] font-semibold text-slate-400 uppercase">Order ID</div>
+                      <div id="scriptSuccessOrderId" class="font-mono text-[10px] sm:text-[11px] font-semibold text-slate-700 truncate mt-0.5"></div>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-2.5 py-2 min-w-0">
+                      <div class="text-[10px] font-semibold text-slate-400 uppercase">UTR / Ref</div>
+                      <div id="scriptSuccessUtr" class="font-mono text-[10px] sm:text-[11px] font-semibold text-slate-700 truncate mt-0.5"></div>
+                    </div>
+                  </div>
+
+                  <!-- Delivery Notice -->
+                  <div class="rounded-xl bg-blue-50/80 border border-blue-200/70 p-3 flex items-start gap-2.5">
+                    <svg class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    <p id="scriptQrSuccessDelivery" class="text-[11px] sm:text-xs text-slate-700 leading-relaxed"></p>
+                  </div>
+
+                  <!-- Action Buttons -->
+                  <div class="flex flex-col gap-2 pt-0.5">
+                    <a id="scriptQrDownloadBtn" href="#" class="hidden w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-colors">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+                      <span>Download Source Code (.zip)</span>
+                    </a>
+                    <a id="scriptQrWhatsappBtn" href="#" target="_blank" rel="noreferrer" class="hidden w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-colors">
+                      <span>Get Access / Support on WhatsApp</span>
+                    </a>
+                    <a href="/marketplace" id="scriptQrDoneBtn" class="w-full inline-flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700 transition-colors">
+                      Done &amp; Back to Store
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div id="scriptQrStatusBox" class="rounded-xl bg-blue-50 border border-blue-200 px-4 py-2.5 text-xs font-semibold text-blue-700">
+                Waiting for payment confirmation...
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('partials/footer') %>
+  <script src="/js/main.js" defer></script>
+</body>
+</html>

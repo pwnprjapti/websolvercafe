@@ -40,6 +40,8 @@ import {
   getOrderById,
   addOrder,
   updateOrderStatus,
+  claimPendingOrderAsPaid,
+  isUtrAlreadyUsed,
   deleteOrder,
   getSettings,
   updateSettings,
@@ -213,6 +215,14 @@ const leadRateLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many inquiries received from this IP address. Please wait before submitting again.' }
+});
+
+const webhookRateLimiter = rateLimit({
+  windowMs: 5 * 60 * 1000, // 5 minutes
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { status: 'error', message: 'Too many requests. Please slow down.' }
 });
 
 // Rate Limiter: Protect Sensitive Admin Operations (Password change, Factory Reset)
@@ -478,6 +488,57 @@ app.get('/marketplace', async (req, res) => {
   }
 });
 
+// Dedicated Marketplace Product & Checkout Page (SSR)
+app.get('/marketplace/:id', async (req, res) => {
+  try {
+    const [siteSettings, services, marketplace] = await Promise.all([
+      getSettings(),
+      getServices(),
+      getMarketplace()
+    ]);
+
+    const targetId = String(req.params.id || '').trim();
+    const item = (marketplace || []).find((m) => String(m.id) === targetId);
+    if (!item) {
+      return res.status(404).render('404', { siteSettings, services });
+    }
+
+    res.render('marketplace-product', {
+      siteSettings,
+      services,
+      item
+    });
+  } catch (err) {
+    console.error('[Error] Rendering marketplace product page:', err.message);
+    res.status(500).send('Internal Server Error');
+  }
+});
+
+// Single Project Detail Page (SSR)
+app.get('/portfolio/:id', async (req, res) => {
+  try {
+    const [siteSettings, services, portfolio] = await Promise.all([
+      getSettings(),
+      getServices(),
+      getPortfolio()
+    ]);
+
+    const project = (portfolio || []).find(p => String(p.id) === String(req.params.id));
+    if (!project) {
+      return res.status(404).render('404', { siteSettings, services });
+    }
+
+    res.render('portfolio-detail', {
+      siteSettings,
+      services,
+      project
+    });
+  } catch (err) {
+    console.error('Error loading project detail:', err);
+    res.status(500).send('Internal Server Error');
+  }
+});
+
 // Client Portfolio Page (SSR - View All)
 app.get('/portfolio', async (req, res) => {
   try {
@@ -617,12 +678,10 @@ import {
 // 7b. Marketplace Order Submission API + Dynamic UPI QR Generation
 app.post('/api/orders', leadRateLimiter, async (req, res) => {
   try {
-    const { scriptId, scriptTitle, plan, price, name, email, phone, whatsapp } = req.body;
+    const { scriptId, scriptTitle, plan, name, email, phone, whatsapp } = req.body;
 
     if (
-      typeof scriptTitle !== 'string' ||
       typeof plan !== 'string' ||
-      typeof price !== 'string' ||
       typeof name !== 'string' ||
       typeof email !== 'string' ||
       typeof phone !== 'string' ||
@@ -632,15 +691,14 @@ app.post('/api/orders', leadRateLimiter, async (req, res) => {
     }
 
     const cleanName = name.trim().slice(0, 100);
-    const cleanEmail = email.trim().slice(0, 120);
+    const cleanEmail = email.trim().toLowerCase().slice(0, 120);
     const cleanPhone = phone.trim().slice(0, 30);
     const cleanWhatsapp = whatsapp.trim().slice(0, 30);
-    const cleanScriptTitle = scriptTitle.trim().slice(0, 160);
     const cleanPlan = plan.trim().slice(0, 40);
-    const cleanPrice = price.trim().slice(0, 40);
     const cleanScriptId = typeof scriptId === 'string' ? scriptId.trim().slice(0, 60) : '';
+    const cleanScriptTitleInput = typeof scriptTitle === 'string' ? scriptTitle.trim().slice(0, 160) : '';
 
-    if (!cleanName || !cleanEmail || !cleanPhone || !cleanWhatsapp || !cleanScriptTitle) {
+    if (!cleanName || !cleanEmail || !cleanPhone || !cleanWhatsapp || (!cleanScriptId && !cleanScriptTitleInput)) {
       return res.status(400).json({ error: 'All buyer and script fields are required.' });
     }
 
@@ -649,20 +707,81 @@ app.post('/api/orders', leadRateLimiter, async (req, res) => {
       return res.status(400).json({ error: 'Please enter a valid email address.' });
     }
 
-    const siteSettings = await getSettings();
+    const allowedPlans = ['1 Month', '3 Months', 'Permanent'];
+    if (!allowedPlans.includes(cleanPlan)) {
+      return res.status(400).json({ error: 'Invalid license plan selected.' });
+    }
+
+    // Server-side authoritative product & price lookup (never trust client price)
+    const [siteSettings, marketplace, existingOrders] = await Promise.all([
+      getSettings(),
+      getMarketplace(),
+      getOrders()
+    ]);
+
+    const product = (marketplace || []).find(
+      (m) => (cleanScriptId && String(m.id) === cleanScriptId) || (cleanScriptTitleInput && m.title === cleanScriptTitleInput)
+    );
+    if (!product) {
+      return res.status(404).json({ error: 'Selected product was not found.' });
+    }
+
+    const serverPriceMap = {
+      '1 Month': String(product.price || '').trim(),
+      '3 Months': String(product.price3Months || '').trim(),
+      'Permanent': String(product.pricePermanent || '').trim()
+    };
+    const authoritativePrice = serverPriceMap[cleanPlan];
+    if (!authoritativePrice) {
+      return res.status(400).json({ error: `The ${cleanPlan} plan is not enabled for this product.` });
+    }
+
+    const baseAmount = parsePriceAmount(authoritativePrice);
+    if (!Number.isFinite(baseAmount) || baseAmount <= 0 || baseAmount > 1000000) {
+      return res.status(400).json({ error: 'Invalid product amount configured.' });
+    }
+
     const upiId = String(siteSettings.upiId || process.env.MERCHANT_UPI_ID || '').trim();
     const merchantName = String(siteSettings.upiMerchantName || process.env.MERCHANT_NAME || siteSettings.companyName || 'WebSolverCafe').trim();
-    const mcc = String(siteSettings.upiMcc || process.env.MERCHANT_MCC || '5411').trim();
-    const orderId = 'ord-' + Date.now();
-    const baseAmount = parsePriceAmount(cleanPrice);
+    const mcc = String(siteSettings.upiMcc || process.env.MERCHANT_MCC || '').trim();
 
+    // Reuse an active (< 180s) pending order for the same buyer + product + plan to prevent sequential ₹0.01 hijacking
+    const nowMs = Date.now();
+    const activeExisting = (existingOrders || []).find((o) => {
+      if ((o.status || 'pending') !== 'pending') return false;
+      if (String(o.email || '').trim().toLowerCase() !== cleanEmail) return false;
+      if (String(o.scriptId || '') !== String(product.id || '')) return false;
+      if (String(o.plan || '') !== cleanPlan) return false;
+      const createdMs = o.createdTimestamp ? Number(o.createdTimestamp) : Date.parse(o.createdAt || '') || 0;
+      return createdMs > 0 && (nowMs - createdMs) < 180000;
+    });
+
+    if (activeExisting && activeExisting.payableAmount && activeExisting.upiUrl && activeExisting.qrImage) {
+      const createdMs = Number(activeExisting.createdTimestamp);
+      const remainingSecs = Math.max(15, Math.ceil((180000 - (nowMs - createdMs)) / 1000));
+      return res.status(200).json({
+        success: true,
+        reused: true,
+        order: activeExisting,
+        payment: {
+          orderId: activeExisting.id,
+          amount: activeExisting.payableAmount,
+          upiId,
+          merchantName,
+          upiUrl: activeExisting.upiUrl,
+          qrImage: activeExisting.qrImage,
+          expiresIn: remainingSecs
+        }
+      });
+    }
+
+    const orderId = 'ord-' + nowMs;
     let payment = null;
     let payableAmount = '';
     let upiUrl = '';
     let qrImage = '';
 
-    if (upiId && upiId.includes('@') && baseAmount > 0) {
-      const existingOrders = await getOrders();
+    if (upiId && upiId.includes('@')) {
       payableAmount = generateUniquePayableAmount(baseAmount, existingOrders);
       const payload = buildUpiPayload({
         upiId,
@@ -686,14 +805,14 @@ app.post('/api/orders', leadRateLimiter, async (req, res) => {
 
     const newOrder = await addOrder({
       id: orderId,
-      scriptId: cleanScriptId,
-      scriptTitle: cleanScriptTitle,
+      scriptId: String(product.id || ''),
+      scriptTitle: String(product.title || ''),
       plan: cleanPlan,
-      price: cleanPrice,
+      price: authoritativePrice,
       payableAmount,
       upiUrl,
       qrImage,
-      createdTimestamp: Date.now(),
+      createdTimestamp: nowMs,
       name: cleanName,
       email: cleanEmail,
       phone: cleanPhone,
@@ -755,7 +874,7 @@ app.get('/api/orders/:id/status', async (req, res) => {
 });
 
 // 7c-bis. Secure Tokenized ZIP Download for Paid Permanent Orders
-app.get('/api/orders/:id/download', async (req, res) => {
+app.get('/api/orders/:id/download', webhookRateLimiter, async (req, res) => {
   try {
     const token = typeof req.query.token === 'string' ? req.query.token.trim() : '';
     if (!token || token.length < 32 || token.length > 128) {
@@ -806,7 +925,7 @@ app.get('/api/orders/:id/download', async (req, res) => {
 });
 
 // 7d. Payment Capture Android App Webhook (SMS & Notification Auto-Verification)
-app.all(['/api/upi-webhook', '/api/upi-webhook/api/sms-webhook.php', '/api/sms-webhook.php'], async (req, res) => {
+app.all(['/api/upi-webhook', '/api/upi-webhook/api/sms-webhook.php', '/api/sms-webhook.php'], webhookRateLimiter, async (req, res) => {
   try {
     const siteSettings = await getSettings();
     const expectedSecret = String(siteSettings.upiWebhookSecret || process.env.APP_WEBHOOK_SECRET || '').trim();
@@ -818,7 +937,14 @@ app.all(['/api/upi-webhook', '/api/upi-webhook/api/sms-webhook.php', '/api/sms-w
       ''
     ).trim();
 
-    if (!expectedSecret || !providedSecret || providedSecret !== expectedSecret) {
+    const expectedBuf = Buffer.from(expectedSecret, 'utf8');
+    const providedBuf = Buffer.from(providedSecret, 'utf8');
+    if (
+      !expectedSecret ||
+      !providedSecret ||
+      expectedBuf.length !== providedBuf.length ||
+      !crypto.timingSafeEqual(expectedBuf, providedBuf)
+    ) {
       return res.status(403).json({ status: 'error', message: 'Invalid webhook secret' });
     }
 
@@ -840,49 +966,75 @@ app.all(['/api/upi-webhook', '/api/upi-webhook/api/sms-webhook.php', '/api/sms-w
     }
 
     const { amount, utr } = extractAmountAndUtr(message);
-    if (!amount) {
-      return res.json({ status: 'success', matched: false, message: 'No amount detected' });
+    if (!amount || amount <= 0 || amount > 1000000) {
+      return res.json({ status: 'success', matched: false, message: 'No valid amount detected' });
+    }
+
+    // Reject duplicate UTRs to prevent replay / double-spending
+    if (utr && await isUtrAlreadyUsed(utr)) {
+      return res.json({
+        status: 'success',
+        matched: false,
+        message: 'Duplicate UTR ignored'
+      });
     }
 
     const checkAmt = amount.toFixed(2);
-    const sixtyMinsAgo = Date.now() - 60 * 60 * 1000;
+    const nowMs = Date.now();
+    // Tight 3-minute matching window (matches 180s QR expiry)
+    const threeMinsAgo = nowMs - 180 * 1000;
+    const rawMsgTs = Number(req.body?.timestamp || req.query?.timestamp || 0);
+    const msgTs = Number.isFinite(rawMsgTs) && rawMsgTs > 1000000000000 ? rawMsgTs : 0;
+
     const orders = await getOrders();
     const matchedOrder = orders.find((o) => {
       if ((o.status || 'pending') !== 'pending') return false;
       const oAmt = o.payableAmount ? Number(o.payableAmount).toFixed(2) : null;
       if (oAmt !== checkAmt) return false;
       const createdMs = o.createdTimestamp ? Number(o.createdTimestamp) : Date.parse(o.createdAt || '') || 0;
-      return createdMs === 0 || createdMs >= sixtyMinsAgo;
+      if (createdMs <= 0 || createdMs < threeMinsAgo) return false;
+      // Reject pre-checkout payments if SMS timestamp is earlier than checkout creation (-5s tolerance)
+      if (msgTs > 0 && msgTs < createdMs - 5000) return false;
+      return true;
     });
 
     if (!matchedOrder) {
       return res.json({
         status: 'success',
         matched: false,
-        message: 'Notification recorded (no matching pending order)',
+        message: 'Notification recorded (no matching active pending order)',
         data: { amount: checkAmt, utr: utr || '' }
       });
     }
 
-    const finalUtr = utr || ('AUTO_' + Date.now());
+    const finalUtr = utr || ('AUTO_' + nowMs);
     const paidAt = new Date().toLocaleString();
-    await updateOrderStatus(matchedOrder.id, 'paid', {
+    // Atomic pending -> paid claim prevents duplicate webhook race conditions
+    const claimedOrder = await claimPendingOrderAsPaid(matchedOrder.id, {
       utr: finalUtr,
       paidAt,
       paymentMethod: 'UPI'
     });
 
+    if (!claimedOrder) {
+      return res.json({
+        status: 'success',
+        matched: false,
+        message: 'Order already claimed or no longer pending'
+      });
+    }
+
     // Auto-email ZIP file if Permanent plan was purchased
-    deliverPermanentOrderZip({ ...matchedOrder, status: 'paid', utr: finalUtr, paidAt });
+    deliverPermanentOrderZip(claimedOrder);
 
     return res.json({
       status: 'success',
       matched: true,
-      message: `Payment of ₹${checkAmt} verified for order ${matchedOrder.id}`,
+      message: `Payment of ₹${checkAmt} verified for order ${claimedOrder.id}`,
       data: {
         amount: checkAmt,
         utr: finalUtr,
-        order_id: matchedOrder.id
+        order_id: claimedOrder.id
       }
     });
   } catch (err) {
